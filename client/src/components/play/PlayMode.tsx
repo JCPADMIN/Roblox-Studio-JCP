@@ -48,8 +48,8 @@ export function PlayMode() {
                           currentWorld?.name?.toUpperCase().includes('COURSE');
     
     if (isBuiltInGame) {
-      // Load and play background music for built-in games
-      const audio = new Audio('/sounds/background.mp3');
+      // Load and play Crab Rave for built-in games
+      const audio = new Audio('/sounds/crab-rave.mp3');
       setBackgroundMusic(audio);
       playBackgroundMusic(true);
       
