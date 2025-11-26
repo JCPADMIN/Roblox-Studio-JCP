@@ -24,6 +24,7 @@ export interface WorldObject {
   script?: string;
   meshAssetId?: string;
   audioAssets?: string[];
+  anchored?: boolean;
 }
 
 export interface ServerScript {

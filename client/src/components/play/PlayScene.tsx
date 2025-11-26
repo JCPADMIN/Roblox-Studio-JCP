@@ -132,37 +132,37 @@ function PlayerAvatar({ scale, armSwing, legSwing }: any) {
   return (
     <group scale={scale}>
       {/* Body */}
-      <mesh position={[0, 0, 0]} castShadow receiveShadow>
+      <mesh position={[0, 0, 0]}>
         <boxGeometry args={[0.6, 1, 0.4]} />
         <meshStandardMaterial color="#ff9d5c" />
       </mesh>
       
       {/* Head */}
-      <mesh position={[0, 0.7, 0]} castShadow receiveShadow>
+      <mesh position={[0, 0.7, 0]}>
         <boxGeometry args={[0.6, 0.6, 0.6]} />
         <meshStandardMaterial color="#ff9d5c" />
       </mesh>
       
       {/* Left Arm */}
-      <mesh position={[-0.4, 0.3, 0]} rotation={[armSwing, 0, 0]} castShadow receiveShadow>
+      <mesh position={[-0.4, 0.3, 0]} rotation={[armSwing, 0, 0]}>
         <boxGeometry args={[0.3, 0.8, 0.3]} />
         <meshStandardMaterial color="#ff9d5c" />
       </mesh>
       
       {/* Right Arm */}
-      <mesh position={[0.4, 0.3, 0]} rotation={[-armSwing, 0, 0]} castShadow receiveShadow>
+      <mesh position={[0.4, 0.3, 0]} rotation={[-armSwing, 0, 0]}>
         <boxGeometry args={[0.3, 0.8, 0.3]} />
         <meshStandardMaterial color="#ff9d5c" />
       </mesh>
       
       {/* Left Leg */}
-      <mesh position={[-0.2, -0.5, 0]} rotation={[legSwing, 0, 0]} castShadow receiveShadow>
+      <mesh position={[-0.2, -0.5, 0]} rotation={[legSwing, 0, 0]}>
         <boxGeometry args={[0.3, 0.8, 0.3]} />
         <meshStandardMaterial color="#446688" />
       </mesh>
       
       {/* Right Leg */}
-      <mesh position={[0.2, -0.5, 0]} rotation={[-legSwing, 0, 0]} castShadow receiveShadow>
+      <mesh position={[0.2, -0.5, 0]} rotation={[-legSwing, 0, 0]}>
         <boxGeometry args={[0.3, 0.8, 0.3]} />
         <meshStandardMaterial color="#446688" />
       </mesh>
@@ -314,6 +314,7 @@ export function PlayScene() {
     
     for (const obj of objects) {
       if (obj.type === "spawn") continue;
+      if (obj.anchored === false) continue;
       const box = getObjectAABB(obj);
       const overlapX = newX + playerRadius > box.minX && newX - playerRadius < box.maxX;
       const overlapZ = newZ + playerRadius > box.minZ && newZ - playerRadius < box.maxZ;
