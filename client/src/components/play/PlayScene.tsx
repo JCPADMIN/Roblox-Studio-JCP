@@ -240,8 +240,11 @@ export function PlayScene() {
   useFrame(({ camera }, dt) => {
     if (!playerRef.current) return;
 
-    const { forward, backward, left, right, jump, sprint } = getKeys();
+    const { forward, backward, left, right, jump, sprint, rotateLeft, rotateRight } = getKeys();
     let yaw = camera.rotation.order === "YXZ" ? camera.rotation.y : 0;
+    
+    if (rotateLeft) yaw += settings.arrowRotationSpeed;
+    if (rotateRight) yaw -= settings.arrowRotationSpeed;
     
     const mobileCameraState = useMobileCamera.getState();
     playerPitch.current += mobileCameraState.lookY;
