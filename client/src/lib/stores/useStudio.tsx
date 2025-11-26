@@ -117,6 +117,7 @@ interface StudioState {
   setWorldSettings: (settings: Partial<WorldSettings>) => void;
   newWorld: () => void;
   loadWorld: (world: World) => void;
+  setCurrentWorld: (world: World) => void;
   getCurrentWorld: () => World;
   clearAll: () => void;
   exportWorldAsJson: () => string;
@@ -320,6 +321,10 @@ export const useStudio = create<StudioState>()(
         mode: "studio",
         worldSettings: world.settings || { ...defaultSettings }
       });
+    },
+    
+    setCurrentWorld: (world) => {
+      set({ currentWorld: world });
     },
     
     getCurrentWorld: () => {

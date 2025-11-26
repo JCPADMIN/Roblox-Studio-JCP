@@ -110,11 +110,11 @@ export function MobileTouchControls() {
   }, []);
 
   return (
-    <div className="md:hidden absolute inset-0 pointer-events-none">
+    <div className="lg:hidden absolute inset-0 pointer-events-none">
       {/* Left side - Movement buttons */}
-      <div className="absolute bottom-4 left-4 pointer-events-auto">
-        <div className="grid grid-cols-2 gap-2">
-          <button className="w-14 h-14 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition"
+      <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 pointer-events-auto">
+        <div className="grid grid-cols-2 gap-1 sm:gap-2">
+          <button className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition text-sm sm:text-base"
             onTouchStart={(e) => {
               const event = new KeyboardEvent('keydown', { code: 'KeyW' });
               document.dispatchEvent(event);
@@ -126,7 +126,7 @@ export function MobileTouchControls() {
             ↑
           </button>
           <div></div>
-          <button className="w-14 h-14 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition"
+          <button className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition text-sm sm:text-base"
             onTouchStart={() => {
               const event = new KeyboardEvent('keydown', { code: 'KeyA' });
               document.dispatchEvent(event);
@@ -137,7 +137,7 @@ export function MobileTouchControls() {
             }}>
             ←
           </button>
-          <button className="w-14 h-14 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition"
+          <button className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition text-sm sm:text-base"
             onTouchStart={() => {
               const event = new KeyboardEvent('keydown', { code: 'KeyD' });
               document.dispatchEvent(event);
@@ -149,7 +149,7 @@ export function MobileTouchControls() {
             →
           </button>
         </div>
-        <button className="w-full mt-2 px-4 py-2 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition"
+        <button className="w-full mt-1 sm:mt-2 px-4 py-2 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition text-sm"
           onTouchStart={() => {
             const event = new KeyboardEvent('keydown', { code: 'KeyS' });
             document.dispatchEvent(event);
@@ -163,8 +163,8 @@ export function MobileTouchControls() {
       </div>
 
       {/* Right side - Action buttons */}
-      <div className="absolute bottom-4 right-4 pointer-events-auto flex gap-2">
-        <button className="w-14 h-14 bg-green-500/60 rounded-lg font-bold text-white hover:bg-green-600 active:bg-green-700 transition"
+      <div className="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 pointer-events-auto flex gap-1 sm:gap-2">
+        <button className="w-12 h-12 sm:w-14 sm:h-14 bg-green-500/60 rounded-lg font-bold text-white hover:bg-green-600 active:bg-green-700 transition text-sm sm:text-base"
           onTouchStart={() => {
             const event = new KeyboardEvent('keydown', { code: 'Space' });
             document.dispatchEvent(event);

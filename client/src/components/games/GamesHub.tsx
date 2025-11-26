@@ -60,6 +60,11 @@ export function GamesHub() {
       newWorld();
       const objects = game.generator();
       setObjects(objects);
+      // Set the current world with the game name so audio system can detect it
+      const { setCurrentWorld, getCurrentWorld } = useStudio.getState();
+      const currentWorldData = getCurrentWorld();
+      currentWorldData.name = game.name;
+      setCurrentWorld(currentWorldData);
     }
     setMode('play');
   };
