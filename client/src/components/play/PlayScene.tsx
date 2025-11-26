@@ -215,6 +215,12 @@ function Player() {
     };
   }, []);
   
+  useEffect(() => {
+    if (playerRef.current) {
+      camera.position.set(0, 5, 10);
+    }
+  }, [camera]);
+
   useFrame((state, delta) => {
     if (!playerRef.current) return;
     
@@ -341,17 +347,17 @@ function Player() {
     
     playerRef.current.position.set(newX, newY, newZ);
     
-    // Third-person camera - smooth follow
+    // Third-person camera - follow behind player
     const camOffsetX = Math.sin(playerYaw.current) * cameraDistance;
     const camOffsetZ = Math.cos(playerYaw.current) * cameraDistance;
-    const camOffsetY = Math.sin(playerPitch.current) * cameraDistance * 0.5;
+    const camOffsetY = Math.sin(playerPitch.current) * (cameraDistance * 0.4);
     
     const targetCamX = newX - camOffsetX;
     const targetCamY = newY + cameraHeight + camOffsetY;
     const targetCamZ = newZ - camOffsetZ;
     
-    // Smooth camera movement
-    camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.15);
+    // Direct camera update instead of lerp for better responsiveness
+    camera.position.set(targetCamX, targetCamY, targetCamZ);
     camera.lookAt(newX, newY + 0.8, newZ);
   });
   

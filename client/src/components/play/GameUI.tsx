@@ -19,39 +19,21 @@ export function GameUI({ score = 0, coins = 0, timeElapsed = 0 }: GameUIProps) {
 
   return (
     <>
-      {/* Top HUD */}
-      <div className="fixed top-4 left-4 right-4 flex justify-between items-start z-30 pointer-events-none">
+      {/* Top Center - Title & Timer */}
+      <div className="fixed top-4 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-3 z-20 pointer-events-none">
         <div className="bg-gradient-to-r from-purple-600/90 to-pink-600/90 backdrop-blur-md px-6 py-3 rounded-lg border border-purple-400/50 shadow-lg">
           <h1 className="text-white font-bold text-xl">Obstacle Course</h1>
-          <p className="text-purple-200 text-sm">Complete all sections to finish!</p>
+          <p className="text-purple-200 text-sm text-center">Complete all sections to finish!</p>
         </div>
 
-        <div className="space-y-2">
-          <div className="bg-slate-900/80 backdrop-blur-md px-6 py-3 rounded-lg border border-slate-700/50 shadow-lg flex items-center gap-4 text-white">
-            <div className="flex items-center gap-2">
-              <span className="text-yellow-400">⏱️</span>
-              <span className="font-bold">{formatTime(timeElapsed)}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom HUD - Score & Controls */}
-      <div className="fixed bottom-4 left-4 bg-slate-900/80 backdrop-blur-md px-6 py-4 rounded-lg border border-slate-700/50 shadow-lg pointer-events-none z-30">
-        <div className="flex flex-col gap-3 text-white">
-          <div className="flex items-center gap-3">
-            <Coins className="w-5 h-5 text-yellow-400" />
-            <span className="font-bold text-lg">{score.toLocaleString()}</span>
-          </div>
-          <div className="text-xs text-slate-400 space-y-1">
-            <p>WASD - Move | SPACE - Jump</p>
-            <p>SHIFT - Sprint | ESC - Exit</p>
-          </div>
+        <div className="bg-slate-900/80 backdrop-blur-md px-6 py-2 rounded-lg border border-slate-700/50 shadow-lg flex items-center gap-2 text-white">
+          <span className="text-yellow-400">⏱️</span>
+          <span className="font-bold">{formatTime(timeElapsed)}</span>
         </div>
       </div>
 
       {/* Bottom Right - Settings */}
-      <div className="fixed bottom-4 right-4 flex gap-2 pointer-events-auto z-30">
+      <div className="fixed bottom-4 right-4 flex gap-2 pointer-events-auto z-20">
         <button
           onClick={() => setMusicEnabled(!musicEnabled)}
           className="bg-slate-900/80 backdrop-blur-md p-3 rounded-lg border border-slate-700/50 shadow-lg text-white hover:bg-slate-800 transition"
