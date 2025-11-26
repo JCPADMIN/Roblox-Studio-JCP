@@ -1,0 +1,120 @@
+import { useStudio } from "@/lib/stores/useStudio";
+import { X, Pencil, Home, Move, MousePointer } from "lucide-react";
+import { useState, useEffect } from "react";
+
+export function PlayHUD() {
+  const { setMode, currentWorld } = useStudio();
+  const [isLocked, setIsLocked] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(true);
+  
+  useEffect(() => {
+    const handleLockChange = () => {
+      setIsLocked(document.pointerLockElement !== null);
+      if (document.pointerLockElement !== null) {
+        setShowInstructions(false);
+      }
+    };
+    
+    document.addEventListener('pointerlockchange', handleLockChange);
+    return () => document.removeEventListener('pointerlockchange', handleLockChange);
+  }, []);
+  
+  const handleExit = () => {
+    document.exitPointerLock();
+    setMode("studio");
+  };
+  
+  return (
+    <>
+      {isLocked && (
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+          <div className="w-6 h-6 relative">
+            <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-white/80 -translate-y-1/2" />
+            <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white/80 -translate-x-1/2" />
+          </div>
+        </div>
+      )}
+      
+      <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+        <div className="bg-black/50 backdrop-blur-sm px-4 py-2 rounded-lg">
+          <h1 className="text-white font-bold">
+            {currentWorld?.name || "Untitled World"}
+          </h1>
+        </div>
+        
+        <div className="flex gap-2">
+          <button
+            onClick={() => {
+              document.exitPointerLock();
+              setMode("home");
+            }}
+            className="bg-black/50 backdrop-blur-sm px-4 py-2 rounded-lg text-white hover:bg-black/70 transition flex items-center gap-2"
+          >
+            <Home className="w-4 h-4" />
+            Home
+          </button>
+          
+          <button
+            onClick={handleExit}
+            className="bg-blue-600/80 backdrop-blur-sm px-4 py-2 rounded-lg text-white hover:bg-blue-500 transition flex items-center gap-2"
+          >
+            <Pencil className="w-4 h-4" />
+            Edit
+          </button>
+        </div>
+      </div>
+      
+      {showInstructions && !isLocked && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="bg-slate-800 rounded-2xl p-8 max-w-md text-center shadow-2xl border border-slate-700">
+            <MousePointer className="w-16 h-16 mx-auto mb-4 text-blue-400" />
+            <h2 className="text-2xl font-bold text-white mb-4">Click to Play</h2>
+            <p className="text-slate-300 mb-6">
+              Click anywhere to start exploring your world
+            </p>
+            
+            <div className="grid grid-cols-2 gap-4 text-left mb-6">
+              <div className="bg-slate-700/50 rounded-lg p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <kbd className="bg-slate-600 px-2 py-1 rounded text-xs text-white">W A S D</kbd>
+                </div>
+                <p className="text-sm text-slate-400">Move around</p>
+              </div>
+              
+              <div className="bg-slate-700/50 rounded-lg p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <kbd className="bg-slate-600 px-2 py-1 rounded text-xs text-white">SPACE</kbd>
+                </div>
+                <p className="text-sm text-slate-400">Jump</p>
+              </div>
+              
+              <div className="bg-slate-700/50 rounded-lg p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <kbd className="bg-slate-600 px-2 py-1 rounded text-xs text-white">SHIFT</kbd>
+                </div>
+                <p className="text-sm text-slate-400">Sprint</p>
+              </div>
+              
+              <div className="bg-slate-700/50 rounded-lg p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <kbd className="bg-slate-600 px-2 py-1 rounded text-xs text-white">ESC</kbd>
+                </div>
+                <p className="text-sm text-slate-400">Unlock cursor</p>
+              </div>
+            </div>
+            
+            <p className="text-slate-500 text-sm">
+              Press ESC anytime to unlock your cursor
+            </p>
+          </div>
+        </div>
+      )}
+      
+      {isLocked && (
+        <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-4 py-2 rounded-lg text-white/70 text-sm">
+          <p>Press <kbd className="bg-white/20 px-2 py-0.5 rounded mx-1">ESC</kbd> to unlock cursor</p>
+        </div>
+      )}
+    </>
+  );
+}
