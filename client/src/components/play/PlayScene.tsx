@@ -217,7 +217,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       )}
 
       {/* Left Arm Joint */}
-      <group position={[-0.25, 0.78 + jumpBob * 0.3, 0]} rotation={[armSwing * 0.6 - jumpBob * 1.5, 0, 0]}>
+      <group position={[-0.25, 0.78 + jumpBob * 1.2, jumpBob * 0.3]} rotation={[armSwing * 0.6 - jumpBob * 0.8, 0, 0]}>
         <mesh position={[0, -0.25, 0]} scale={[0.12, 0.5, 0.12]} castShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.armsColor} />
@@ -225,7 +225,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       </group>
 
       {/* Right Arm Joint */}
-      <group position={[0.25, 0.78 + jumpBob * 0.3, 0]} rotation={[-armSwing * 0.6 + jumpBob * 1.5, 0, 0]}>
+      <group position={[0.25, 0.78 + jumpBob * 1.2, jumpBob * 0.3]} rotation={[-armSwing * 0.6 + jumpBob * 0.8, 0, 0]}>
         <mesh position={[0, -0.25, 0]} scale={[0.12, 0.5, 0.12]} castShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.armsColor} />
