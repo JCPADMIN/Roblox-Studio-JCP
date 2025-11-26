@@ -157,91 +157,10 @@ export function ProfilePage() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Avatar Preview */}
-              <div className="flex items-center justify-center">
-                <AvatarPreview avatar={avatar} />
-              </div>
-
-              {/* Color Pickers */}
-              {false && (
-              <div className="space-y-4">
-              </div>
-              )}
-                <div>
-                  <label className="text-white text-sm font-semibold block mb-2">Skin Color</label>
-                  <input
-                    type="color"
-                    value={avatar.skinColor}
-                    onChange={e => setAvatar({ ...avatar, skinColor: e.target.value })}
-                    className="w-full h-12 rounded-lg cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-white text-sm font-semibold block mb-2">Shirt Color</label>
-                  <input
-                    type="color"
-                    value={avatar.shirtColor}
-                    onChange={e => setAvatar({ ...avatar, shirtColor: e.target.value })}
-                    className="w-full h-12 rounded-lg cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-white text-sm font-semibold block mb-2">Pants Color</label>
-                  <input
-                    type="color"
-                    value={avatar.pantsColor}
-                    onChange={e => setAvatar({ ...avatar, pantsColor: e.target.value })}
-                    className="w-full h-12 rounded-lg cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-white text-sm font-semibold block mb-2">Hat Color</label>
-                  <input
-                    type="color"
-                    value={avatar.hatColor}
-                    onChange={e => setAvatar({ ...avatar, hatColor: e.target.value })}
-                    className="w-full h-12 rounded-lg cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-white text-sm font-semibold block mb-2">Hat Type</label>
-                  <select
-                    value={avatar.hatType}
-                    onChange={e => setAvatar({ ...avatar, hatType: e.target.value as any })}
-                    className="w-full bg-slate-700 text-white px-4 py-2 rounded-lg border border-slate-600 focus:border-purple-500 outline-none"
-                  >
-                    <option value="none">None</option>
-                    <option value="cap">Cap</option>
-                    <option value="crown">Crown</option>
-                    <option value="visor">Visor</option>
-                  </select>
-                </div>
-
-                <div className="flex gap-2 pt-4">
-                  <button
-                    onClick={() => {
-                      updateAvatar(avatar);
-                      setIsEditing(false);
-                    }}
-                    className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded-lg transition"
-                  >
-                    Save Changes
-                  </button>
-                  <button
-                    onClick={() => setIsEditing(false)}
-                    className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 rounded-lg transition"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+            <div className="flex items-center justify-center">
+              <AvatarPreview avatar={avatar} />
+            </div>
+          )}
         </div>
       </div>
     </div>
