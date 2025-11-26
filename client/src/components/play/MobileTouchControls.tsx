@@ -175,16 +175,27 @@ export function MobileTouchControls() {
         <div className="text-center text-white text-xs font-bold mt-2">Move</div>
       </div>
 
-      {/* Jump Button - Bottom Right */}
-      <button
-        onTouchStart={() => dispatchKey('Space', 'keydown')}
-        onTouchEnd={() => dispatchKey('Space', 'keyup')}
-        onMouseDown={() => dispatchKey('Space', 'keydown')}
-        onMouseUp={() => dispatchKey('Space', 'keyup')}
-        className="absolute bottom-4 right-4 pointer-events-auto px-6 py-3 bg-green-500/70 hover:bg-green-600/70 text-white font-bold rounded-lg shadow-lg active:scale-95 transition-transform lg:hidden"
-      >
-        JUMP
-      </button>
+      {/* Action Buttons - Bottom Right */}
+      <div className="absolute bottom-4 right-4 pointer-events-auto flex gap-2 flex-col lg:hidden">
+        <button
+          onTouchStart={() => dispatchKey('Space', 'keydown')}
+          onTouchEnd={() => dispatchKey('Space', 'keyup')}
+          onMouseDown={() => dispatchKey('Space', 'keydown')}
+          onMouseUp={() => dispatchKey('Space', 'keyup')}
+          className="px-6 py-3 bg-green-500/70 hover:bg-green-600/70 text-white font-bold rounded-lg shadow-lg active:scale-95 transition-transform"
+        >
+          JUMP
+        </button>
+        <button
+          onTouchStart={() => dispatchKey('ShiftLeft', 'keydown')}
+          onTouchEnd={() => dispatchKey('ShiftLeft', 'keyup')}
+          onMouseDown={() => dispatchKey('ShiftLeft', 'keydown')}
+          onMouseUp={() => dispatchKey('ShiftLeft', 'keyup')}
+          className="px-4 py-2 bg-orange-500/70 hover:bg-orange-600/70 text-white font-bold rounded-lg shadow-lg active:scale-95 transition-transform text-sm"
+        >
+          SPRINT
+        </button>
+      </div>
 
       {/* Info text */}
       <div className="absolute top-4 left-1/2 transform -translate-x-1/2 text-white text-xs bg-black/50 px-3 py-2 rounded-lg pointer-events-none lg:hidden">

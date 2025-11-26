@@ -1,29 +1,42 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSurvivalStats } from '@/lib/stores/useSurvivalStats';
+import { useEatingNotification } from '@/lib/stores/useEatingNotification';
 import { Gamepad2 } from 'lucide-react';
 
 export function SurvivalUI() {
   const { health, maxHealth, food, maxFood, stamina, maxStamina, updateHealth, updateFood, updateStamina } = useSurvivalStats();
+  const { notifications } = useEatingNotification();
+  const [isSleeping, setIsSleeping] = useState(false);
 
   // Simulate survival mechanics
   useEffect(() => {
     const interval = setInterval(() => {
-      // Food decreases over time
-      updateFood(-0.2);
-      
-      // If food is low, health decreases
-      if (food < 20) {
-        updateHealth(-0.1);
-      }
-      
-      // Stamina regenerates when not sprinting
-      if (stamina < maxStamina) {
-        updateStamina(0.5);
+      if (isSleeping) {
+        // Sleeping restores food and stamina
+        updateFood(0.5);
+        updateStamina(1);
+      } else {
+        // Food decreases over time
+        updateFood(-0.2);
+        
+        // If food is low, health decreases
+        if (food < 20) {
+          updateHealth(-0.1);
+        }
+        
+        // Stamina regenerates when not sprinting
+        if (stamina < maxStamina) {
+          updateStamina(0.5);
+        }
       }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [food, stamina, maxStamina, updateFood, updateHealth, updateStamina]);
+  }, [food, stamina, maxStamina, isSleeping, updateFood, updateHealth, updateStamina]);
+
+  const handleSleep = () => {
+    setIsSleeping(!isSleeping);
+  };
 
   const healthPercent = (health / maxHealth) * 100;
   const foodPercent = (food / maxFood) * 100;
