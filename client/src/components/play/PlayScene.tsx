@@ -4,6 +4,7 @@ import { useKeyboardControls, Sky, useTexture } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
 import { useProfile } from "@/lib/stores/useProfile";
+import { useMobileCamera } from "@/lib/stores/useMobileCamera";
 import { luaEngine } from "@/lib/luaEngine";
 import * as THREE from "three";
 
@@ -402,6 +403,7 @@ function Player() {
     
     const dt = Math.min(delta, 0.05);
     const keys = getKeys();
+    const { lookX, lookY } = useMobileCamera.getState();
     
     // Handle arrow key rotation with adjustable speed
     if (keys.rotateLeft) {
@@ -409,6 +411,13 @@ function Player() {
     }
     if (keys.rotateRight) {
       playerYaw.current -= settings.arrowRotationSpeed;
+    }
+    
+    // Handle mobile camera joystick
+    if (lookX !== 0 || lookY !== 0) {
+      playerYaw.current -= lookX;
+      playerPitch.current -= lookY;
+      playerPitch.current = Math.max(-Math.PI / 2.5, Math.min(Math.PI / 2.5, playerPitch.current));
     }
     
     const moveSpeed = keys.sprint ? speed * sprintMultiplier : speed;

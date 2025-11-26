@@ -1,21 +1,158 @@
-import { useState } from 'react';
-import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { useMobileCamera } from '@/lib/stores/useMobileCamera';
+
+interface JoystickState {
+  x: number;
+  y: number;
+  active: boolean;
+}
 
 export function MobileTouchControls() {
-  const [pressedKeys, setPressedKeys] = useState<Set<string>>(new Set());
+  const [movementJoystick, setMovementJoystick] = useState<JoystickState>({ x: 0, y: 0, active: false });
+  const [cameraJoystick, setCameraJoystick] = useState<JoystickState>({ x: 0, y: 0, active: false });
+  
+  const movementBaseRef = useRef<HTMLDivElement>(null);
+  const cameraBaseRef = useRef<HTMLDivElement>(null);
+  const movementTouchRef = useRef<number | null>(null);
+  const cameraTouchRef = useRef<number | null>(null);
+  
+  const { setLookDelta } = useMobileCamera();
+  const joystickRadius = 40;
+  const baseRadius = 50;
 
-  const dispatchKeyEvent = (code: string, type: 'keydown' | 'keyup') => {
-    const keyMap: Record<string, string> = {
-      'KeyW': 'w',
-      'KeyA': 'a',
-      'KeyS': 's',
-      'KeyD': 'd',
-      'Space': ' '
-    };
+  // Handle movement joystick
+  const handleMovementStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!movementBaseRef.current) return;
+    
+    const rect = movementBaseRef.current.getBoundingClientRect();
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    
+    movementTouchRef.current = touch.identifier;
+    updateMovementJoystick(touch.clientX - rect.left - centerX, touch.clientY - rect.top - centerY);
+  };
 
+  const handleMovementMove = (e: React.TouchEvent) => {
+    if (movementTouchRef.current === null || !movementBaseRef.current) return;
+    
+    const touch = Array.from(e.touches).find(t => t.identifier === movementTouchRef.current);
+    if (!touch) return;
+    
+    const rect = movementBaseRef.current.getBoundingClientRect();
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    
+    updateMovementJoystick(touch.clientX - rect.left - centerX, touch.clientY - rect.top - centerY);
+  };
+
+  const handleMovementEnd = (e: React.TouchEvent) => {
+    const touch = Array.from(e.changedTouches).find(t => t.identifier === movementTouchRef.current);
+    if (touch) {
+      movementTouchRef.current = null;
+      setMovementJoystick({ x: 0, y: 0, active: false });
+      // Release all keys
+      dispatchKey('KeyW', 'keyup');
+      dispatchKey('KeyA', 'keyup');
+      dispatchKey('KeyS', 'keyup');
+      dispatchKey('KeyD', 'keyup');
+    }
+  };
+
+  const updateMovementJoystick = (x: number, y: number) => {
+    const distance = Math.sqrt(x * x + y * y);
+    let normalizedX = x;
+    let normalizedY = y;
+    
+    if (distance > baseRadius) {
+      normalizedX = (x / distance) * baseRadius;
+      normalizedY = (y / distance) * baseRadius;
+    }
+    
+    setMovementJoystick({ 
+      x: normalizedX, 
+      y: normalizedY, 
+      active: distance > 5 
+    });
+    
+    // Update keys based on joystick position
+    updateMovementKeys(normalizedX, normalizedY);
+  };
+
+  const updateMovementKeys = (x: number, y: number) => {
+    const threshold = baseRadius * 0.4;
+    
+    const forwardActive = y < -threshold;
+    const backwardActive = y > threshold;
+    const leftActive = x < -threshold;
+    const rightActive = x > threshold;
+    
+    // These are relative so we just set active ones
+    forwardActive ? dispatchKey('KeyW', 'keydown') : dispatchKey('KeyW', 'keyup');
+    backwardActive ? dispatchKey('KeyS', 'keydown') : dispatchKey('KeyS', 'keyup');
+    leftActive ? dispatchKey('KeyA', 'keydown') : dispatchKey('KeyA', 'keyup');
+    rightActive ? dispatchKey('KeyD', 'keydown') : dispatchKey('KeyD', 'keyup');
+  };
+
+  // Handle camera joystick
+  const handleCameraStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!cameraBaseRef.current) return;
+    
+    const rect = cameraBaseRef.current.getBoundingClientRect();
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    
+    cameraTouchRef.current = touch.identifier;
+    updateCameraJoystick(touch.clientX - rect.left - centerX, touch.clientY - rect.top - centerY);
+  };
+
+  const handleCameraMove = (e: React.TouchEvent) => {
+    if (cameraTouchRef.current === null || !cameraBaseRef.current) return;
+    
+    const touch = Array.from(e.touches).find(t => t.identifier === cameraTouchRef.current);
+    if (!touch) return;
+    
+    const rect = cameraBaseRef.current.getBoundingClientRect();
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    
+    updateCameraJoystick(touch.clientX - rect.left - centerX, touch.clientY - rect.top - centerY);
+  };
+
+  const handleCameraEnd = (e: React.TouchEvent) => {
+    const touch = Array.from(e.changedTouches).find(t => t.identifier === cameraTouchRef.current);
+    if (touch) {
+      cameraTouchRef.current = null;
+      setCameraJoystick({ x: 0, y: 0, active: false });
+      setLookDelta(0, 0);
+    }
+  };
+
+  const updateCameraJoystick = (x: number, y: number) => {
+    const distance = Math.sqrt(x * x + y * y);
+    let normalizedX = x;
+    let normalizedY = y;
+    
+    if (distance > baseRadius) {
+      normalizedX = (x / distance) * baseRadius;
+      normalizedY = (y / distance) * baseRadius;
+    }
+    
+    setCameraJoystick({ 
+      x: normalizedX, 
+      y: normalizedY, 
+      active: distance > 5 
+    });
+    
+    // Send camera delta (sensitivity adjusted)
+    setLookDelta(normalizedX * 0.1, normalizedY * 0.1);
+  };
+
+  const dispatchKey = (code: string, type: 'keydown' | 'keyup') => {
     const event = new KeyboardEvent(type, {
       code,
-      key: keyMap[code] || code,
+      key: code === 'KeyW' ? 'w' : code === 'KeyA' ? 'a' : code === 'KeyS' ? 's' : code === 'KeyD' ? 'd' : code,
       bubbles: true,
       cancelable: true
     });
@@ -23,136 +160,78 @@ export function MobileTouchControls() {
     document.dispatchEvent(event);
   };
 
-  const handleButtonDown = (code: string) => {
-    setPressedKeys(prev => new Set(prev).add(code));
-    dispatchKeyEvent(code, 'keydown');
-  };
-
-  const handleButtonUp = (code: string) => {
-    setPressedKeys(prev => {
-      const next = new Set(prev);
-      next.delete(code);
-      return next;
-    });
-    dispatchKeyEvent(code, 'keyup');
-  };
-
-  const isPressed = (code: string) => pressedKeys.has(code);
-
   return (
     <div className="lg:hidden fixed inset-0 pointer-events-none">
-      {/* Left side - Movement controls */}
-      <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 pointer-events-auto">
-        <div className="flex flex-col gap-1 sm:gap-2">
-          {/* Forward button */}
-          <button
-            onMouseDown={() => handleButtonDown('KeyW')}
-            onMouseUp={() => handleButtonUp('KeyW')}
-            onTouchStart={(e) => {
-              e.preventDefault();
-              handleButtonDown('KeyW');
-            }}
-            onTouchEnd={(e) => {
-              e.preventDefault();
-              handleButtonUp('KeyW');
-            }}
-            className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg font-bold text-white transition flex items-center justify-center transform active:scale-95 ${
-              isPressed('KeyW')
-                ? 'bg-blue-600 shadow-lg shadow-blue-500/50'
-                : 'bg-blue-500/70 hover:bg-blue-600/70'
+      {/* Movement Joystick - Left Side */}
+      <div 
+        ref={movementBaseRef}
+        onTouchStart={handleMovementStart}
+        onTouchMove={handleMovementMove}
+        onTouchEnd={handleMovementEnd}
+        className="absolute bottom-4 left-4 pointer-events-auto"
+        style={{ width: '140px', height: '140px' }}
+      >
+        <div className="relative w-full h-full">
+          {/* Base circle */}
+          <div 
+            className="absolute inset-0 bg-blue-500/30 rounded-full border-2 border-blue-400/50"
+          />
+          
+          {/* Joystick stick */}
+          <div
+            className={`absolute w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full shadow-lg transition-colors ${
+              movementJoystick.active ? 'shadow-blue-500/50' : ''
             }`}
-          >
-            <ChevronUp className="w-6 h-6 sm:w-8 sm:h-8" />
-          </button>
-
-          {/* Left and Right buttons */}
-          <div className="flex gap-1 sm:gap-2">
-            <button
-              onMouseDown={() => handleButtonDown('KeyA')}
-              onMouseUp={() => handleButtonUp('KeyA')}
-              onTouchStart={(e) => {
-                e.preventDefault();
-                handleButtonDown('KeyA');
-              }}
-              onTouchEnd={(e) => {
-                e.preventDefault();
-                handleButtonUp('KeyA');
-              }}
-              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg font-bold text-white transition flex items-center justify-center transform active:scale-95 ${
-                isPressed('KeyA')
-                  ? 'bg-blue-600 shadow-lg shadow-blue-500/50'
-                  : 'bg-blue-500/70 hover:bg-blue-600/70'
-              }`}
-            >
-              <ChevronLeft className="w-6 h-6 sm:w-8 sm:h-8" />
-            </button>
-
-            <button
-              onMouseDown={() => handleButtonDown('KeyD')}
-              onMouseUp={() => handleButtonUp('KeyD')}
-              onTouchStart={(e) => {
-                e.preventDefault();
-                handleButtonDown('KeyD');
-              }}
-              onTouchEnd={(e) => {
-                e.preventDefault();
-                handleButtonUp('KeyD');
-              }}
-              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg font-bold text-white transition flex items-center justify-center transform active:scale-95 ${
-                isPressed('KeyD')
-                  ? 'bg-blue-600 shadow-lg shadow-blue-500/50'
-                  : 'bg-blue-500/70 hover:bg-blue-600/70'
-              }`}
-            >
-              <ChevronRight className="w-6 h-6 sm:w-8 sm:h-8" />
-            </button>
-          </div>
-
-          {/* Backward button */}
-          <button
-            onMouseDown={() => handleButtonDown('KeyS')}
-            onMouseUp={() => handleButtonUp('KeyS')}
-            onTouchStart={(e) => {
-              e.preventDefault();
-              handleButtonDown('KeyS');
+            style={{
+              left: `${70 + movementJoystick.x - 40}px`,
+              top: `${70 + movementJoystick.y - 40}px`,
+              transition: movementJoystick.active ? 'none' : 'all 0.3s ease-out'
             }}
-            onTouchEnd={(e) => {
-              e.preventDefault();
-              handleButtonUp('KeyS');
-            }}
-            className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg font-bold text-white transition flex items-center justify-center transform active:scale-95 ${
-              isPressed('KeyS')
-                ? 'bg-blue-600 shadow-lg shadow-blue-500/50'
-                : 'bg-blue-500/70 hover:bg-blue-600/70'
-            }`}
-          >
-            <ChevronDown className="w-6 h-6 sm:w-8 sm:h-8" />
-          </button>
+          />
         </div>
+        <div className="text-center text-white text-xs font-bold mt-2">Move</div>
       </div>
 
-      {/* Right side - Action controls */}
-      <div className="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 pointer-events-auto flex gap-1 sm:gap-2 flex-col">
-        <button
-          onMouseDown={() => handleButtonDown('Space')}
-          onMouseUp={() => handleButtonUp('Space')}
-          onTouchStart={(e) => {
-            e.preventDefault();
-            handleButtonDown('Space');
-          }}
-          onTouchEnd={(e) => {
-            e.preventDefault();
-            handleButtonUp('Space');
-          }}
-          className={`px-4 py-3 sm:px-6 sm:py-4 rounded-lg font-bold text-white transition transform active:scale-95 ${
-            isPressed('Space')
-              ? 'bg-green-600 shadow-lg shadow-green-500/50'
-              : 'bg-green-500/70 hover:bg-green-600/70'
-          }`}
-        >
-          JUMP
-        </button>
+      {/* Camera Joystick - Right Side */}
+      <div 
+        ref={cameraBaseRef}
+        onTouchStart={handleCameraStart}
+        onTouchMove={handleCameraMove}
+        onTouchEnd={handleCameraEnd}
+        className="absolute bottom-4 right-4 pointer-events-auto"
+        style={{ width: '140px', height: '140px' }}
+      >
+        <div className="relative w-full h-full">
+          {/* Base circle */}
+          <div 
+            className="absolute inset-0 bg-purple-500/30 rounded-full border-2 border-purple-400/50"
+          />
+          
+          {/* Joystick stick */}
+          <div
+            className={`absolute w-20 h-20 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full shadow-lg transition-colors ${
+              cameraJoystick.active ? 'shadow-purple-500/50' : ''
+            }`}
+            style={{
+              left: `${70 + cameraJoystick.x - 40}px`,
+              top: `${70 + cameraJoystick.y - 40}px`,
+              transition: cameraJoystick.active ? 'none' : 'all 0.3s ease-out'
+            }}
+          />
+        </div>
+        <div className="text-center text-white text-xs font-bold mt-2">Look</div>
       </div>
+
+      {/* Jump Button - Below Camera */}
+      <button
+        onTouchStart={() => dispatchKey('Space', 'keydown')}
+        onTouchEnd={() => dispatchKey('Space', 'keyup')}
+        onMouseDown={() => dispatchKey('Space', 'keydown')}
+        onMouseUp={() => dispatchKey('Space', 'keyup')}
+        className="absolute bottom-4 right-40 pointer-events-auto px-6 py-3 bg-green-500/70 hover:bg-green-600/70 text-white font-bold rounded-lg shadow-lg active:scale-95 transition-transform lg:hidden"
+      >
+        JUMP
+      </button>
     </div>
   );
 }
