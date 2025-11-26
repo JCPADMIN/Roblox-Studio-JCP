@@ -1,146 +1,425 @@
-import React, { useEffect, useState } from 'react';
-import { useSurvivalStats } from '@/lib/stores/useSurvivalStats';
-import { useEatingNotification } from '@/lib/stores/useEatingNotification';
-import { Gamepad2 } from 'lucide-react';
+import { useRef, useEffect, useMemo, useState } from "react";
+import { useThree, useFrame } from "@react-three/fiber";
+import { useKeyboardControls, Sky, useTexture } from "@react-three/drei";
+import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
+import { useGameSettings } from "@/lib/stores/useGameSettings";
+import { useProfile } from "@/lib/stores/useProfile";
+import { useMobileCamera } from "@/lib/stores/useMobileCamera";
+import { useSurvivalStats } from "@/lib/stores/useSurvivalStats";
+import { useEatingNotification } from "@/lib/stores/useEatingNotification";
+import { luaEngine } from "@/lib/luaEngine";
+import * as THREE from "three";
 
-export function SurvivalUI() {
-  const { health, maxHealth, food, maxFood, stamina, maxStamina, updateHealth, updateFood, updateStamina } = useSurvivalStats();
-  const { notifications } = useEatingNotification();
-  const [isSleeping, setIsSleeping] = useState(false);
+function createStairsGeometry(): THREE.BufferGeometry {
+  const steps = 6;
+  const stepHeight = 1 / steps;
+  const stepDepth = 1 / steps;
+  
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  
+  for (let i = 0; i < steps; i++) {
+    const y = -0.5 + stepHeight * i + stepHeight / 2;
+    const z = -0.5 + stepDepth * i + stepDepth / 2;
+    const height = stepHeight;
+    const depth = 1 - stepDepth * i;
+    
+    const box = new THREE.BoxGeometry(1, height, depth);
+    box.translate(0, y + height / 2, z + depth / 2 - 0.5);
+    
+    const posAttr = box.getAttribute('position');
+    const normAttr = box.getAttribute('normal');
+    const idxAttr = box.getIndex();
+    
+    const offset = positions.length / 3;
+    
+    for (let j = 0; j < posAttr.count; j++) {
+      positions.push(posAttr.getX(j), posAttr.getY(j), posAttr.getZ(j));
+      normals.push(normAttr.getX(j), normAttr.getY(j), normAttr.getZ(j));
+    }
+    
+    if (idxAttr) {
+      for (let j = 0; j < idxAttr.count; j++) {
+        indices.push(idxAttr.getX(j) + offset);
+      }
+    }
+  }
+  
+  const mergedGeometry = new THREE.BufferGeometry();
+  mergedGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  mergedGeometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  mergedGeometry.setIndex(indices);
+  
+  return mergedGeometry;
+}
 
-  // Simulate survival mechanics
+function WorldObjectMesh({ object }: { object: WorldObject }) {
+  const stairsGeometry = useMemo(() => createStairsGeometry(), []);
+  const grassTexture = useTexture("/textures/grass.png");
+  
+  grassTexture.magFilter = THREE.NearestFilter;
+  grassTexture.minFilter = THREE.NearestFilter;
+  grassTexture.wrapS = THREE.RepeatWrapping;
+  grassTexture.wrapT = THREE.RepeatWrapping;
+  
+  const geometry = useMemo(() => {
+    switch (object.type) {
+      case "cube":
+        return new THREE.BoxGeometry(1, 1, 1);
+      case "sphere":
+        return new THREE.SphereGeometry(0.5, 32, 32);
+      case "cylinder":
+        return new THREE.CylinderGeometry(0.5, 0.5, 1, 32);
+      case "platform":
+        return new THREE.BoxGeometry(1, 1, 1);
+      case "wedge":
+        return new THREE.ConeGeometry(0.5, 1, 4);
+      case "ramp":
+        return new THREE.BoxGeometry(1, 1, 1);
+      case "stairs":
+        return stairsGeometry;
+      case "arch":
+        return new THREE.TorusGeometry(0.5, 0.15, 16, 32, Math.PI);
+      case "spawn":
+        return new THREE.CylinderGeometry(0.5, 0.5, 0.1, 32);
+      case "torus":
+        return new THREE.TorusGeometry(0.35, 0.15, 16, 32);
+      case "cone":
+        return new THREE.ConeGeometry(0.5, 1, 32);
+      default:
+        return new THREE.BoxGeometry(1, 1, 1);
+    }
+  }, [object.type, stairsGeometry]);
+  
+  const rotation = object.rotation.map(r => r * Math.PI / 180) as [number, number, number];
+  const rampRotation: [number, number, number] = object.type === "ramp" 
+    ? [rotation[0] - Math.PI / 6, rotation[1], rotation[2]]
+    : rotation;
+  
+  const isBaseplate = object.id === "baseplate";
+  const usesTexture = object.type === "platform" && isBaseplate;
+  
+  return (
+    <mesh
+      position={object.position}
+      rotation={object.type === "ramp" ? rampRotation : rotation}
+      scale={object.scale}
+      castShadow
+      receiveShadow
+      geometry={geometry}
+    >
+      {usesTexture ? (
+        <meshStandardMaterial 
+          map={grassTexture}
+          roughness={0.8}
+          metalness={0}
+        />
+      ) : (
+        <meshStandardMaterial 
+          color={object.color}
+          roughness={0.7}
+          metalness={0}
+          emissive={object.type === "spawn" ? object.color : undefined}
+          emissiveIntensity={object.type === "spawn" ? 0.3 : 0}
+        />
+      )}
+    </mesh>
+  );
+}
+
+function PlayerAvatar({ scale, armSwing, legSwing }: any) {
+  return (
+    <group scale={scale}>
+      {/* Body */}
+      <mesh position={[0, 0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.6, 1, 0.4]} />
+        <meshStandardMaterial color="#ff9d5c" />
+      </mesh>
+      
+      {/* Head */}
+      <mesh position={[0, 0.7, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.6, 0.6, 0.6]} />
+        <meshStandardMaterial color="#ff9d5c" />
+      </mesh>
+      
+      {/* Left Arm */}
+      <mesh position={[-0.4, 0.3, 0]} rotation={[armSwing, 0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.3, 0.8, 0.3]} />
+        <meshStandardMaterial color="#ff9d5c" />
+      </mesh>
+      
+      {/* Right Arm */}
+      <mesh position={[0.4, 0.3, 0]} rotation={[-armSwing, 0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.3, 0.8, 0.3]} />
+        <meshStandardMaterial color="#ff9d5c" />
+      </mesh>
+      
+      {/* Left Leg */}
+      <mesh position={[-0.2, -0.5, 0]} rotation={[legSwing, 0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.3, 0.8, 0.3]} />
+        <meshStandardMaterial color="#446688" />
+      </mesh>
+      
+      {/* Right Leg */}
+      <mesh position={[0.2, -0.5, 0]} rotation={[-legSwing, 0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.3, 0.8, 0.3]} />
+        <meshStandardMaterial color="#446688" />
+      </mesh>
+    </group>
+  );
+}
+
+export function PlayScene() {
+  const { objects } = useStudio();
+  const { camera } = useThree();
+  const settings = useGameSettings((s) => s.settings);
+  const { updateFood, updateHealth } = useSurvivalStats();
+  const { addNotification } = useEatingNotification();
+  const { profile } = useProfile();
+  
+  const playerRef = useRef<THREE.Group>(null);
+  const velocity = useRef({ x: 0, y: 0, z: 0 });
+  const playerPitch = useRef(0);
+  const isGrounded = useRef(true);
+  const armSwing = useRef(0);
+  const legSwing = useRef(0);
+  const animationTime = useRef(0);
+  const [animState, setAnimState] = useState({ armSwing: 0, legSwing: 0 });
+  const collectedBerries = useRef<Set<string>>(new Set());
+
+  const playerRadius = 0.3;
+  const playerHeight = 1.8;
+  const moveSpeed = 6;
+  const sprintSpeed = 10;
+  const gravity = 15;
+  const jumpForce = 6;
+
+  const [, getKeys] = useKeyboardControls();
+  const { setLookDelta } = useMobileCamera();
+
+  const getObjectAABB = (obj: WorldObject) => {
+    const sx = obj.scale[0] / 2;
+    const sy = obj.scale[1] / 2;
+    const sz = obj.scale[2] / 2;
+    return {
+      minX: obj.position[0] - sx,
+      maxX: obj.position[0] + sx,
+      minY: obj.position[1] - sy,
+      maxY: obj.position[1] + sy,
+      minZ: obj.position[2] - sz,
+      maxZ: obj.position[2] + sz,
+    };
+  };
+
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (isSleeping) {
-        // Sleeping restores food and stamina
-        updateFood(0.5);
-        updateStamina(1);
-      } else {
-        // Food decreases over time
-        updateFood(-0.2);
-        
-        // If food is low, health decreases
-        if (food < 20) {
-          updateHealth(-0.1);
+    const handleMouseMove = (e: MouseEvent) => {
+      const sensitivity = settings.mouseSensitivity;
+      setLookDelta(e.movementX * sensitivity, e.movementY * sensitivity);
+    };
+
+    const handleMouseDown = () => {
+      document.addEventListener("mousemove", handleMouseMove);
+    };
+
+    const handleMouseUp = () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+    };
+
+    document.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("mouseup", handleMouseUp);
+
+    return () => {
+      document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, [settings.mouseSensitivity, setLookDelta]);
+
+  useFrame(({ camera }, dt) => {
+    if (!playerRef.current) return;
+
+    const { forward, back, left, right, jump, sprint } = getKeys();
+    let yaw = camera.rotation.order === "YXZ" ? camera.rotation.y : 0;
+    
+    playerPitch.current += useMobileCamera.getState().lookDelta.y;
+    playerPitch.current = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, playerPitch.current));
+    
+    yaw += useMobileCamera.getState().lookDelta.x;
+    
+    useMobileCamera.getState().setLookDelta(0, 0);
+
+    camera.rotation.order = "YXZ";
+    camera.rotation.y = yaw;
+    camera.rotation.x = playerPitch.current;
+
+    let moveX = 0;
+    let moveZ = 0;
+    
+    const currentMoveSpeed = sprint ? sprintSpeed : moveSpeed;
+    
+    if (forward) {
+      moveX -= Math.sin(yaw) * currentMoveSpeed;
+      moveZ -= Math.cos(yaw) * currentMoveSpeed;
+    }
+    if (back) {
+      moveX += Math.sin(yaw) * currentMoveSpeed;
+      moveZ += Math.cos(yaw) * currentMoveSpeed;
+    }
+    if (left) {
+      moveX -= Math.cos(yaw) * currentMoveSpeed;
+      moveZ += Math.sin(yaw) * currentMoveSpeed;
+    }
+    if (right) {
+      moveX += Math.cos(yaw) * currentMoveSpeed;
+      moveZ -= Math.sin(yaw) * currentMoveSpeed;
+    }
+    
+    const length = Math.sqrt(moveX * moveX + moveZ * moveZ);
+    if (length > 0) {
+      moveX = (moveX / length) * currentMoveSpeed;
+      moveZ = (moveZ / length) * currentMoveSpeed;
+    }
+    
+    const isMoving = length > 0;
+    if (isMoving) {
+      animationTime.current += dt * (sprint ? 2 : 1);
+      armSwing.current = Math.sin(animationTime.current * 4) * (sprint ? 1.5 : 1);
+      legSwing.current = Math.sin(animationTime.current * 4) * (sprint ? 1.2 : 1);
+    } else {
+      animationTime.current = 0;
+      armSwing.current *= 0.9;
+      legSwing.current *= 0.9;
+    }
+    
+    setAnimState({ armSwing: armSwing.current, legSwing: legSwing.current });
+    
+    velocity.current.x = moveX;
+    velocity.current.z = moveZ;
+    velocity.current.y += gravity * dt;
+    
+    if (jump && isGrounded.current) {
+      velocity.current.y = jumpForce;
+      isGrounded.current = false;
+    }
+    
+    const currentPos = playerRef.current.position;
+    let newX = currentPos.x + velocity.current.x * dt;
+    let newY = currentPos.y + velocity.current.y * dt;
+    let newZ = currentPos.z + velocity.current.z * dt;
+    
+    isGrounded.current = false;
+    let groundLevel = 0;
+    
+    for (const obj of objects) {
+      if (obj.type === "spawn") continue;
+      const box = getObjectAABB(obj);
+      const overlapX = newX + playerRadius > box.minX && newX - playerRadius < box.maxX;
+      const overlapZ = newZ + playerRadius > box.minZ && newZ - playerRadius < box.maxZ;
+      
+      if (overlapX && overlapZ) {
+        if (newY - playerHeight / 2 <= box.maxY && currentPos.y - playerHeight / 2 >= box.maxY - 0.1) {
+          groundLevel = Math.max(groundLevel, box.maxY);
         }
         
-        // Stamina regenerates when not sprinting
-        if (stamina < maxStamina) {
-          updateStamina(0.5);
+        if (newY - playerHeight / 2 < box.maxY && newY + playerHeight / 2 > box.minY) {
+          const wasAbove = currentPos.y - playerHeight / 2 >= box.maxY - 0.1;
+          if (wasAbove) {
+            newY = box.maxY + playerHeight / 2;
+            velocity.current.y = 0;
+            isGrounded.current = true;
+            groundLevel = Math.max(groundLevel, box.maxY);
+          } else {
+            const overlapLeft = (newX + playerRadius) - box.minX;
+            const overlapRight = box.maxX - (newX - playerRadius);
+            const overlapFront = (newZ + playerRadius) - box.minZ;
+            const overlapBack = box.maxZ - (newZ - playerRadius);
+            
+            if (Math.min(overlapLeft, overlapRight) < Math.min(overlapFront, overlapBack)) {
+              newX = overlapLeft < overlapRight ? box.minX - playerRadius : box.maxX + playerRadius;
+            } else {
+              newZ = overlapFront < overlapBack ? box.minZ - playerRadius : box.maxZ + playerRadius;
+            }
+          }
         }
       }
-    }, 1000);
 
-    return () => clearInterval(interval);
-  }, [food, stamina, maxStamina, isSleeping, updateFood, updateHealth, updateStamina]);
+      // Berry collection logic
+      if ((obj.name?.includes('Berry') || obj.id?.includes('food')) && obj.type === 'sphere') {
+        const dist = Math.sqrt(
+          (newX - obj.position[0]) ** 2 +
+          (newY - obj.position[1]) ** 2 +
+          (newZ - obj.position[2]) ** 2
+        );
 
-  const handleSleep = () => {
-    setIsSleeping(!isSleeping);
-  };
+        if (dist < 1.5 && !collectedBerries.current.has(obj.id)) {
+          collectedBerries.current.add(obj.id);
+          const berryValue = 15;
+          updateFood(berryValue);
+          addNotification(berryValue, window.innerWidth / 2, window.innerHeight / 2);
+        }
+      }
+    }
+    
+    if (newY - playerHeight / 2 <= groundLevel) {
+      newY = groundLevel + playerHeight / 2;
+      velocity.current.y = 0;
+      isGrounded.current = true;
+    }
+    
+    if (newY < playerHeight / 2) {
+      newY = playerHeight / 2;
+      velocity.current.y = 0;
+      isGrounded.current = true;
+    }
+    
+    playerRef.current.position.set(newX, newY, newZ);
+    
+    const camOffsetX = Math.sin(yaw) * settings.cameraDistance;
+    const camOffsetZ = Math.cos(yaw) * settings.cameraDistance;
+    const camOffsetY = -Math.sin(playerPitch.current) * (settings.cameraDistance * 0.3);
+    
+    camera.position.x = newX + camOffsetX;
+    camera.position.y = newY + settings.cameraHeight + camOffsetY;
+    camera.position.z = newZ + camOffsetZ;
+    camera.lookAt(newX, newY + 0.8, newZ);
+  });
+  
+  return (
+    <group ref={playerRef} rotation={[0, 0, 0]}>
+      <PlayerAvatar scale={1} armSwing={animState.armSwing} legSwing={animState.legSwing} />
+    </group>
+  );
+}
 
-  const healthPercent = (health / maxHealth) * 100;
-  const foodPercent = (food / maxFood) * 100;
-  const staminaPercent = (stamina / maxStamina) * 100;
+function getSkyboxProps(skybox: SkyboxType) {
+  switch (skybox) {
+    case "day":
+      return { sunPosition: [100, 100, 50] as [number, number, number] };
+    case "sunset":
+      return { sunPosition: [100, 10, 50] as [number, number, number] };
+    case "night":
+      return { sunPosition: [-100, -20, 50] as [number, number, number] };
+    case "dawn":
+      return { sunPosition: [100, 5, 50] as [number, number, number] };
+    default:
+      return { sunPosition: [100, 100, 50] as [number, number, number] };
+  }
+}
 
-  const getHealthColor = () => {
-    if (healthPercent > 60) return 'bg-green-500';
-    if (healthPercent > 30) return 'bg-yellow-500';
-    return 'bg-red-500';
-  };
-
-  const getFoodColor = () => {
-    if (foodPercent > 60) return 'bg-blue-500';
-    if (foodPercent > 30) return 'bg-orange-500';
-    return 'bg-red-500';
-  };
+export function PlaySceneContainer() {
+  const { objects, skybox } = useStudio();
+  const skyboxProps = getSkyboxProps(skybox);
 
   return (
-    <div className="fixed top-20 left-4 z-30 pointer-events-none lg:top-4">
-      {/* Health Bar */}
-      <div className="bg-black/60 backdrop-blur-md rounded-lg p-3 mb-3 border border-red-500/50 shadow-lg">
-        <div className="text-red-400 text-sm font-bold mb-1">❤️ Health</div>
-        <div className="w-40 h-4 bg-slate-700 rounded-full overflow-hidden">
-          <div
-            className={`h-full ${getHealthColor()} transition-all duration-200`}
-            style={{ width: `${healthPercent}%` }}
-          />
-        </div>
-        <div className="text-xs text-slate-300 mt-1">{Math.max(0, Math.floor(health))}/{maxHealth}</div>
-      </div>
-
-      {/* Food Bar */}
-      <div className="bg-black/60 backdrop-blur-md rounded-lg p-3 mb-3 border border-orange-500/50 shadow-lg">
-        <div className="text-orange-400 text-sm font-bold mb-1">🍖 Food</div>
-        <div className="w-40 h-4 bg-slate-700 rounded-full overflow-hidden">
-          <div
-            className={`h-full ${getFoodColor()} transition-all duration-200`}
-            style={{ width: `${foodPercent}%` }}
-          />
-        </div>
-        <div className="text-xs text-slate-300 mt-1">{Math.max(0, Math.floor(food))}/{maxFood}</div>
-      </div>
-
-      {/* Stamina Bar */}
-      <div className="bg-black/60 backdrop-blur-md rounded-lg p-3 border border-blue-500/50 shadow-lg">
-        <div className="text-blue-400 text-sm font-bold mb-1">⚡ Stamina</div>
-        <div className="w-40 h-4 bg-slate-700 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-blue-500 transition-all duration-200"
-            style={{ width: `${staminaPercent}%` }}
-          />
-        </div>
-        <div className="text-xs text-slate-300 mt-1">{Math.max(0, Math.floor(stamina))}/{maxStamina}</div>
-      </div>
-
-      {/* Tips */}
-      <div className="bg-black/60 backdrop-blur-md rounded-lg p-3 mt-3 border border-slate-600/50 shadow-lg text-xs text-slate-400 max-w-40">
-        <div className="font-bold text-slate-300 mb-1">💡 Tips:</div>
-        <ul className="space-y-1">
-          <li>• Find red berries to eat</li>
-          <li>• Health drops if hungry</li>
-          <li>• Sprint uses stamina</li>
-        </ul>
-      </div>
-
-      {/* Sleep Button */}
-      <button
-        onClick={handleSleep}
-        className={`absolute bottom-24 left-4 pointer-events-auto px-4 py-2 rounded-lg font-bold transition-transform active:scale-95 lg:hidden ${
-          isSleeping
-            ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50'
-            : 'bg-slate-700 hover:bg-slate-600 text-white'
-        }`}
-      >
-        {isSleeping ? '😴 RESTING' : '😴 REST'}
-      </button>
-
-      {/* Eating Notifications */}
-      {notifications.map((notif) => (
-        <div
-          key={notif.id}
-          className="fixed pointer-events-none font-bold text-xl text-green-400 drop-shadow-lg"
-          style={{
-            left: `${notif.position.x}px`,
-            top: `${notif.position.y}px`,
-            animation: 'bounce 1s ease-out forwards',
-          }}
-        >
-          +{notif.amount} 🍖
-        </div>
+    <>
+      <PlayScene />
+      <Sky {...skyboxProps} />
+      <directionalLight position={[100, 100, 50]} intensity={1} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
+      <ambientLight intensity={0.4} />
+      {objects.map((obj) => (
+        <WorldObjectMesh key={obj.id} object={obj} />
       ))}
-
-      <style>{`
-        @keyframes bounce {
-          0% {
-            transform: translateY(0) scale(1);
-            opacity: 1;
-          }
-          100% {
-            transform: translateY(-50px) scale(0.5);
-            opacity: 0;
-          }
-        }
-      `}</style>
-    </div>
+    </>
   );
 }
