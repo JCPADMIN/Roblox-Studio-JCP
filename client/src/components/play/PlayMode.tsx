@@ -4,6 +4,7 @@ import { KeyboardControls } from "@react-three/drei";
 import { PlayScene } from "./PlayScene";
 import { PlayHUD } from "./PlayHUD";
 import { PlayerGuiRenderer } from "./PlayerGuiRenderer";
+import { MobileTouchControls } from "./MobileTouchControls";
 
 const controls = [
   { name: "forward", keys: ["KeyW", "ArrowUp"] },
@@ -37,6 +38,7 @@ export function PlayMode() {
             <PlayScene />
           </Suspense>
         </Canvas>
+        <MobileTouchControls />
         <PlayerGuiRenderer />
         <PlayHUD />
       </KeyboardControls>
