@@ -119,34 +119,68 @@ export class LuaEngine {
   private luaToJs(luaCode: string): string {
     let jsCode = luaCode;
 
-    // Convert Lua comments
-    jsCode = jsCode.replace(/--\[\[[\s\S]*?\]\]/g, '/*$&*/');
+    // Convert Lua comments (do this first)
+    jsCode = jsCode.replace(/--\[\[[\s\S]*?\]\]/g, '/*MULTILINE*/');
     jsCode = jsCode.replace(/--(.*)$/gm, '//$1');
 
-    // Convert Lua function syntax to JS
-    jsCode = jsCode.replace(/function\s+(\w+)\s*\((.*?)\)/g, 'function $1($2)');
+    // Convert local keyword to const/let
+    jsCode = jsCode.replace(/\blocal\s+/g, 'let ');
 
-    // Convert table syntax
-    jsCode = jsCode.replace(/\{([\s\S]*?)\}/g, '({$1})');
-    jsCode = jsCode.replace(/(\w+)\.(\w+)\s*=/g, '$1[$2] =');
-
-    // Convert Lua's .. (concat) to JS
-    jsCode = jsCode.replace(/\.\./g, '+');
+    // Convert Lua's method call syntax (obj:method) to (obj.method)
+    jsCode = jsCode.replace(/(\w+):(\w+)\s*\(/g, '$1.$2(');
 
     // Convert Lua's ~= (not equal) to !=
     jsCode = jsCode.replace(/~=/g, '!=');
 
-    // Convert Lua's 'and', 'or', 'not'
+    // Convert Lua's 'and', 'or', 'not' (use word boundaries to avoid partial matches)
     jsCode = jsCode.replace(/\band\b/g, '&&');
     jsCode = jsCode.replace(/\bor\b/g, '||');
     jsCode = jsCode.replace(/\bnot\b/g, '!');
 
-    // Convert Lua's 'then' blocks
-    jsCode = jsCode.replace(/if\s+(.*?)\s+then/g, 'if ($1) {');
-    jsCode = jsCode.replace(/end/g, '}');
+    // Convert if/then/elseif/else/end blocks
+    jsCode = jsCode.replace(/\bif\s+(.*?)\s+then/g, 'if ($1) {');
+    jsCode = jsCode.replace(/\belseif\s+(.*?)\s+then/g, '} else if ($1) {');
+    jsCode = jsCode.replace(/\belse\b/g, '} else {');
+    jsCode = jsCode.replace(/\bend\b/g, '}');
 
-    // Convert Lua's 'for' loops
-    jsCode = jsCode.replace(/for\s+(\w+)\s*=\s*(.+?)\s*,\s*(.+?)\s+do/g, 'for (let $1 = $2; $1 <= $3; $1++)');
+    // Convert while loops
+    jsCode = jsCode.replace(/\bwhile\s+(.*?)\s+do/g, 'while ($1) {');
+
+    // Convert repeat-until loops
+    jsCode = jsCode.replace(/\brepeat\b/g, 'do {');
+    jsCode = jsCode.replace(/\buntil\s+(.*?)$/gm, '} while (!($1))');
+
+    // Convert for loops (numeric)
+    jsCode = jsCode.replace(/for\s+(\w+)\s*=\s*(\d+)\s*,\s*(\d+)\s+do/g, 'for (let $1 = $2; $1 <= $3; $1++) {');
+
+    // Convert for loops (with step)
+    jsCode = jsCode.replace(/for\s+(\w+)\s*=\s*(.+?)\s*,\s*(.+?)\s*,\s*(.+?)\s+do/g, 'for (let $1 = $2; $1 <= $3; $1 += $4) {');
+
+    // Convert Lua function syntax to JS
+    jsCode = jsCode.replace(/\bfunction\s+(\w+)\s*\((.*?)\)\s*\{/g, 'function $1($2) {');
+    jsCode = jsCode.replace(/\bfunction\s+(\w+)\s*\((.*?)\)/g, 'function $1($2)');
+
+    // Convert table creation safely (only when followed by key:value pairs)
+    jsCode = jsCode.replace(/(\w+)\s*=\s*\{([\s\S]*?)\}/g, (match, varName, content) => {
+      if (content.includes(':') || content.includes(',')) {
+        return `${varName} = {${content}}`;
+      }
+      return match;
+    });
+
+    // Convert Lua's string concatenation (..) to JS concatenation
+    // Use a safer approach that won't break other code
+    jsCode = jsCode.replace(/("[^"]*"\.\.[\s\S]*?[\s\S]*?")|('[^']*'\.\.[\s\S]*?[\s\S]*?')/g, (match) => {
+      return match.replace(/\.\./g, ' + ');
+    });
+    jsCode = jsCode.replace(/(\w+)\s*\.\.\s*(\w+)/g, '$1 + $2');
+
+    // Convert nil to null
+    jsCode = jsCode.replace(/\bnil\b/g, 'null');
+
+    // Convert true/false (Lua uses lowercase)
+    jsCode = jsCode.replace(/\btrue\b/g, 'true');
+    jsCode = jsCode.replace(/\bfalse\b/g, 'false');
 
     return jsCode;
   }
