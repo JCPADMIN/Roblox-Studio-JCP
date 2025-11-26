@@ -3,7 +3,7 @@ import { useThree, useFrame } from "@react-three/fiber";
 import { useKeyboardControls, Sky, useTexture } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
-import { useProfile } from "@/lib/stores/useProfile";
+import { useProfile, PlayerAvatar } from "@/lib/stores/useProfile";
 import { useMobileCamera } from "@/lib/stores/useMobileCamera";
 import { useSurvivalStats } from "@/lib/stores/useSurvivalStats";
 import { useEatingNotification } from "@/lib/stores/useEatingNotification";
@@ -128,44 +128,159 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
   );
 }
 
-function PlayerAvatar({ scale, armSwing, legSwing, jumpBob = 0 }: any) {
+function PlayerAvatar({ scale, armSwing, legSwing, jumpBob = 0, avatar }: any) {
+  // Fallback avatar if not provided
+  const defaultAvatar: PlayerAvatar = {
+    skinColor: '#f4a460',
+    shirtColor: '#ffff00',
+    pantsColor: '#0000ff',
+    shoesColor: '#8B4513',
+    hairType: 'short',
+    hairColor: '#8B7355',
+    eyeColor: '#000000',
+    skinTone: 'tan',
+    hatType: 'none',
+    hatColor: '#ff0000',
+    glassesType: 'none',
+    glassesColor: '#000000',
+    scarfColor: '#ff0000',
+    shoulderpadType: 'none',
+    shoulderpadColor: '#808080',
+    bodyType: 'normal',
+    armsColor: '#f4a460',
+    pattern: 'none',
+    patternColor: '#000000'
+  };
+
+  const currentAvatar = avatar || defaultAvatar;
+
   return (
     <group scale={scale} position={[0, jumpBob, 0]}>
-      {/* Body */}
-      <mesh position={[0, 0, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.6, 1, 0.4]} />
-        <meshStandardMaterial color="#ff9d5c" />
-      </mesh>
-      
       {/* Head */}
-      <mesh position={[0, 0.7, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.6, 0.6, 0.6]} />
-        <meshStandardMaterial color="#ff9d5c" />
+      <mesh position={[0, 1.1, 0]} scale={[0.35, 0.35, 0.35]} castShadow receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={currentAvatar.skinColor} />
       </mesh>
-      
-      {/* Left Arm */}
-      <mesh position={[-0.4, 0.3, 0]} rotation={[armSwing, 0, 0]} castShadow>
-        <boxGeometry args={[0.3, 0.8, 0.3]} />
-        <meshStandardMaterial color="#ff9d5c" />
+
+      {/* Eyes */}
+      <mesh position={[-0.08, 1.12, 0.18]} castShadow>
+        <boxGeometry args={[0.05, 0.05, 0.02]} />
+        <meshStandardMaterial color={currentAvatar.eyeColor} />
       </mesh>
-      
-      {/* Right Arm */}
-      <mesh position={[0.4, 0.3, 0]} rotation={[-armSwing, 0, 0]} castShadow>
-        <boxGeometry args={[0.3, 0.8, 0.3]} />
-        <meshStandardMaterial color="#ff9d5c" />
+      <mesh position={[0.08, 1.12, 0.18]} castShadow>
+        <boxGeometry args={[0.05, 0.05, 0.02]} />
+        <meshStandardMaterial color={currentAvatar.eyeColor} />
       </mesh>
-      
-      {/* Left Leg */}
-      <mesh position={[-0.2, -0.5, 0]} rotation={[legSwing, 0, 0]} castShadow>
-        <boxGeometry args={[0.3, 0.8, 0.3]} />
-        <meshStandardMaterial color="#446688" />
+
+      {/* Hair */}
+      <mesh position={[0, 1.28, 0]} scale={[0.38, 0.22, 0.36]} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={currentAvatar.hairColor} />
       </mesh>
-      
-      {/* Right Leg */}
-      <mesh position={[0.2, -0.5, 0]} rotation={[-legSwing, 0, 0]} castShadow>
-        <boxGeometry args={[0.3, 0.8, 0.3]} />
-        <meshStandardMaterial color="#446688" />
+
+      {/* Glasses */}
+      {currentAvatar.glassesType !== 'none' && (
+        <>
+          <mesh position={[-0.08, 1.12, 0.19]} castShadow>
+            <boxGeometry args={[0.07, 0.07, 0.05]} />
+            <meshStandardMaterial color={currentAvatar.glassesColor} />
+          </mesh>
+          <mesh position={[0.08, 1.12, 0.19]} castShadow>
+            <boxGeometry args={[0.07, 0.07, 0.05]} />
+            <meshStandardMaterial color={currentAvatar.glassesColor} />
+          </mesh>
+        </>
+      )}
+
+      {/* Torso */}
+      <mesh position={[0, 0.68, 0]} scale={[0.3, 0.55, 0.25]} castShadow receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={currentAvatar.shirtColor} />
       </mesh>
+
+      {/* Shoulder Pads */}
+      {currentAvatar.shoulderpadType !== 'none' && (
+        <>
+          <mesh position={[-0.22, 0.8, 0]} scale={[0.14, 0.18, 0.14]} castShadow>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial color={currentAvatar.shoulderpadColor} />
+          </mesh>
+          <mesh position={[0.22, 0.8, 0]} scale={[0.14, 0.18, 0.14]} castShadow>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial color={currentAvatar.shoulderpadColor} />
+          </mesh>
+        </>
+      )}
+
+      {/* Left Arm with swing animation */}
+      <mesh position={[-0.25, 0.68, 0]} scale={[0.12, 0.5, 0.12]} rotation={[armSwing * 0.5, 0, 0]} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={currentAvatar.armsColor} />
+      </mesh>
+
+      {/* Right Arm with swing animation */}
+      <mesh position={[0.25, 0.68, 0]} scale={[0.12, 0.5, 0.12]} rotation={[-armSwing * 0.5, 0, 0]} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={currentAvatar.armsColor} />
+      </mesh>
+
+      {/* Left Leg with swing animation */}
+      <mesh position={[-0.1, 0.28, 0]} scale={[0.15, 0.5, 0.15]} rotation={[legSwing * 0.5, 0, 0]} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={currentAvatar.pantsColor} />
+      </mesh>
+
+      {/* Right Leg with swing animation */}
+      <mesh position={[0.1, 0.28, 0]} scale={[0.15, 0.5, 0.15]} rotation={[-legSwing * 0.5, 0, 0]} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={currentAvatar.pantsColor} />
+      </mesh>
+
+      {/* Left Foot */}
+      <mesh position={[-0.1, -0.07, 0]} scale={[0.17, 0.12, 0.17]} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={currentAvatar.shoesColor} />
+      </mesh>
+
+      {/* Right Foot */}
+      <mesh position={[0.1, -0.07, 0]} scale={[0.17, 0.12, 0.17]} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={currentAvatar.shoesColor} />
+      </mesh>
+
+      {/* Hat */}
+      {currentAvatar.hatType !== 'none' && (
+        <>
+          {currentAvatar.hatType === 'cap' && (
+            <mesh position={[0, 1.36, 0.07]} scale={[0.38, 0.16, 0.26]} castShadow>
+              <boxGeometry args={[1, 1, 1]} />
+              <meshStandardMaterial color={currentAvatar.hatColor} />
+            </mesh>
+          )}
+          {currentAvatar.hatType === 'crown' && (
+            <>
+              <mesh position={[0, 1.32, 0]} scale={[0.36, 0.1, 0.34]} castShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} />
+              </mesh>
+              <mesh position={[-0.1, 1.38, 0]} scale={[0.08, 0.18, 0.08]} castShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} />
+              </mesh>
+              <mesh position={[0.1, 1.38, 0]} scale={[0.08, 0.18, 0.08]} castShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} />
+              </mesh>
+            </>
+          )}
+          {(currentAvatar.hatType === 'beanie' || currentAvatar.hatType === 'visor') && (
+            <mesh position={[0, 1.3, 0]} scale={[0.38, 0.14, 0.34]} castShadow>
+              <boxGeometry args={[1, 1, 1]} />
+              <meshStandardMaterial color={currentAvatar.hatColor} />
+            </mesh>
+          )}
+        </>
+      )}
     </group>
   );
 }
@@ -408,7 +523,13 @@ export function PlayScene() {
   
   return (
     <group ref={playerRef} rotation={[0, 0, 0]}>
-      <PlayerAvatar scale={1} armSwing={animState.armSwing} legSwing={animState.legSwing} jumpBob={animState.jumpBob} />
+      <PlayerAvatar 
+        scale={1} 
+        armSwing={animState.armSwing} 
+        legSwing={animState.legSwing} 
+        jumpBob={animState.jumpBob}
+        avatar={profile?.avatar}
+      />
     </group>
   );
 }
