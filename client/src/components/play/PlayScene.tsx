@@ -1,6 +1,6 @@
 import { useRef, useEffect, useMemo } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
-import { useKeyboardControls, PointerLockControls, Sky } from "@react-three/drei";
+import { useKeyboardControls, PointerLockControls, Sky, useTexture } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import { luaEngine } from "@/lib/luaEngine";
 import * as THREE from "three";
@@ -51,6 +51,12 @@ function createStairsGeometry(): THREE.BufferGeometry {
 
 function WorldObjectMesh({ object }: { object: WorldObject }) {
   const stairsGeometry = useMemo(() => createStairsGeometry(), []);
+  const grassTexture = useTexture("/textures/grass.png");
+  
+  grassTexture.magFilter = THREE.NearestFilter;
+  grassTexture.minFilter = THREE.NearestFilter;
+  grassTexture.wrapS = THREE.RepeatWrapping;
+  grassTexture.wrapT = THREE.RepeatWrapping;
   
   const geometry = useMemo(() => {
     switch (object.type) {
@@ -86,6 +92,9 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
     ? [rotation[0] - Math.PI / 6, rotation[1], rotation[2]]
     : rotation;
   
+  const isBaseplate = object.id === "baseplate";
+  const usesTexture = (object.type === "platform" || object.type === "baseplate") && isBaseplate;
+  
   return (
     <mesh
       position={object.position}
@@ -95,11 +104,21 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
       receiveShadow
       geometry={geometry}
     >
-      <meshStandardMaterial 
-        color={object.color}
-        emissive={object.type === "spawn" ? object.color : undefined}
-        emissiveIntensity={object.type === "spawn" ? 0.3 : 0}
-      />
+      {usesTexture ? (
+        <meshStandardMaterial 
+          map={grassTexture}
+          roughness={0.8}
+          metalness={0}
+        />
+      ) : (
+        <meshStandardMaterial 
+          color={object.color}
+          roughness={0.7}
+          metalness={0}
+          emissive={object.type === "spawn" ? object.color : undefined}
+          emissiveIntensity={object.type === "spawn" ? 0.3 : 0}
+        />
+      )}
     </mesh>
   );
 }

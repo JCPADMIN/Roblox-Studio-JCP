@@ -60,8 +60,8 @@ export function TutorialOverlay() {
   const tutorial = tutorials[currentStep as keyof typeof tutorials];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-slate-900 rounded-lg p-6 max-w-md w-full mx-4 border border-slate-700 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md">
+      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-6 max-w-md w-full mx-4 border border-slate-700 shadow-2xl transform transition-all">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-white">{tutorial.title}</h2>
           <button
@@ -74,8 +74,8 @@ export function TutorialOverlay() {
 
         <p className="text-sm text-slate-300 mb-4">{tutorial.description}</p>
 
-        <div className="bg-blue-900/20 border border-blue-600/30 rounded-lg p-4 mb-6">
-          <p className="text-sm text-blue-200">{tutorial.highlights}</p>
+        <div className="bg-gradient-to-r from-blue-900/40 to-blue-800/40 border border-blue-500/40 rounded-lg p-4 mb-6 backdrop-blur-sm">
+          <p className="text-sm text-blue-100 font-medium">{tutorial.highlights}</p>
         </div>
 
         <div className="flex items-center justify-between">

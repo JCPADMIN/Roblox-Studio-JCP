@@ -105,7 +105,7 @@ const defaultObjects: WorldObject[] = [
     position: [0, -0.5, 0],
     rotation: [0, 0, 0],
     scale: [50, 1, 50],
-    color: "#3d8c40",
+    color: "#2d5a2d",
     name: "Baseplate"
   }
 ];
