@@ -128,7 +128,7 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
   );
 }
 
-function PlayerAvatar({ scale, armSwing, legSwing, jumpBob = 0, avatar }: any) {
+function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: any) {
   // Fallback avatar if not provided
   const defaultAvatar: PlayerAvatar = {
     skinColor: '#f4a460',
@@ -523,7 +523,7 @@ export function PlayScene() {
   
   return (
     <group ref={playerRef} rotation={[0, 0, 0]}>
-      <PlayerAvatar 
+      <PlayerAvatarModel
         scale={1} 
         armSwing={animState.armSwing} 
         legSwing={animState.legSwing} 
