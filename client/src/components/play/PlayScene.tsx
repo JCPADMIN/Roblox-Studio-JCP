@@ -233,45 +233,45 @@ function PlayerAvatar({ scale, armSwing = 0, legSwing = 0 }: PlayerAvatarProps) 
         </>
       )}
 
-      {/* Left Arm - Animated */}
-      <group ref={leftArmRef}>
-        <mesh position={[-0.25 * scale, 0.41 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
+      {/* Left Arm - Animated (rotates around shoulder) */}
+      <group ref={leftArmRef} position={[-0.25 * scale, 0.41 * scale, 0]}>
+        <mesh position={[0, -0.25 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.armsColor} />
         </mesh>
       </group>
 
-      {/* Right Arm - Animated (opposite swing) */}
-      <group ref={rightArmRef}>
-        <mesh position={[0.25 * scale, 0.41 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
+      {/* Right Arm - Animated (rotates around shoulder) */}
+      <group ref={rightArmRef} position={[0.25 * scale, 0.41 * scale, 0]}>
+        <mesh position={[0, -0.25 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.armsColor} />
         </mesh>
       </group>
 
-      {/* Left Leg - Animated */}
-      <group ref={leftLegRef}>
-        <mesh position={[-0.1 * scale, 0.01 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
+      {/* Left Leg - Animated (rotates around hip) */}
+      <group ref={leftLegRef} position={[-0.1 * scale, 0.01 * scale, 0]}>
+        <mesh position={[0, -0.25 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.pantsColor} />
         </mesh>
 
         {/* Left Foot */}
-        <mesh position={[-0.1 * scale, -0.34 * scale, 0]} scale={[0.17 * scale, 0.12 * scale, 0.17 * scale]}>
+        <mesh position={[0, -0.35 * scale, 0]} scale={[0.17 * scale, 0.12 * scale, 0.17 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.shoesColor} />
         </mesh>
       </group>
 
-      {/* Right Leg - Animated (opposite swing) */}
-      <group ref={rightLegRef}>
-        <mesh position={[0.1 * scale, 0.01 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
+      {/* Right Leg - Animated (rotates around hip) */}
+      <group ref={rightLegRef} position={[0.1 * scale, 0.01 * scale, 0]}>
+        <mesh position={[0, -0.25 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.pantsColor} />
         </mesh>
 
         {/* Right Foot */}
-        <mesh position={[0.1 * scale, -0.34 * scale, 0]} scale={[0.17 * scale, 0.12 * scale, 0.17 * scale]}>
+        <mesh position={[0, -0.35 * scale, 0]} scale={[0.17 * scale, 0.12 * scale, 0.17 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.shoesColor} />
         </mesh>
