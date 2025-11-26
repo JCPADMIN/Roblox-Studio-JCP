@@ -236,6 +236,15 @@ export function PlayScene() {
     };
   }, [settings.mouseSensitivity, setLookDelta]);
 
+  useEffect(() => {
+    if (playerRef.current && objects.length > 0) {
+      const spawn = objects.find(o => o.type === 'spawn');
+      if (spawn) {
+        playerRef.current.position.set(spawn.position[0], spawn.position[1] + 1, spawn.position[2]);
+      }
+    }
+  }, [objects]);
+
   useFrame(({ camera }, dt) => {
     if (!playerRef.current) return;
 
@@ -410,8 +419,8 @@ function getSkyboxProps(skybox: SkyboxType) {
 }
 
 export function PlaySceneContainer() {
-  const { objects, skybox } = useStudio();
-  const skyboxProps = getSkyboxProps(skybox);
+  const { objects } = useStudio();
+  const skyboxProps = getSkyboxProps("day");
 
   return (
     <>
