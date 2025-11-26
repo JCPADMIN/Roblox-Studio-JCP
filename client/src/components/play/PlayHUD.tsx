@@ -158,7 +158,7 @@ export function PlayHUD() {
             <p>Press <kbd className="bg-white/20 px-2 py-0.5 rounded mx-1">ESC</kbd> to unlock cursor</p>
           </div>
           
-          <div className="absolute bottom-20 sm:bottom-4 right-2 sm:right-4 flex flex-col sm:flex-row gap-2 sm:gap-4">
+          <div className="absolute bottom-20 sm:bottom-4 right-2 sm:right-20 flex flex-col sm:flex-row gap-2 sm:gap-4">
             <div className="bg-black/60 backdrop-blur-sm px-3 sm:px-4 py-2 sm:py-3 rounded-lg flex items-center gap-2 sm:gap-3">
               <Heart className="w-4 sm:w-5 h-4 sm:h-5 text-red-500" />
               <div className="w-16 sm:w-24 h-5 sm:h-6 bg-slate-700 rounded-full overflow-hidden">

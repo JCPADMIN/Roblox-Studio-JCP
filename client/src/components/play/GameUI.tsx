@@ -19,21 +19,16 @@ export function GameUI({ score = 0, coins = 0, timeElapsed = 0 }: GameUIProps) {
 
   return (
     <>
-      {/* Top Center - Title & Timer */}
-      <div className="fixed top-4 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-3 z-20 pointer-events-none">
-        <div className="bg-gradient-to-r from-purple-600/90 to-pink-600/90 backdrop-blur-md px-6 py-3 rounded-lg border border-purple-400/50 shadow-lg">
-          <h1 className="text-white font-bold text-xl">Obstacle Course</h1>
-          <p className="text-purple-200 text-sm text-center">Complete all sections to finish!</p>
-        </div>
-
+      {/* Top Center - Timer Only */}
+      <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-20 pointer-events-none">
         <div className="bg-slate-900/80 backdrop-blur-md px-6 py-2 rounded-lg border border-slate-700/50 shadow-lg flex items-center gap-2 text-white">
           <span className="text-yellow-400">⏱️</span>
           <span className="font-bold">{formatTime(timeElapsed)}</span>
         </div>
       </div>
 
-      {/* Bottom Right - Settings */}
-      <div className="fixed bottom-4 right-4 flex gap-2 pointer-events-auto z-20">
+      {/* Top Right - Shop Button */}
+      <div className="fixed top-4 right-4 pointer-events-auto z-20">
         <button
           onClick={() => setMusicEnabled(!musicEnabled)}
           className="bg-slate-900/80 backdrop-blur-md p-3 rounded-lg border border-slate-700/50 shadow-lg text-white hover:bg-slate-800 transition"
