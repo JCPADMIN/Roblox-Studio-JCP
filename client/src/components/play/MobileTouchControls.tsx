@@ -1,186 +1,156 @@
-import { useEffect, useRef } from 'react';
-
-interface TouchZone {
-  type: 'forward' | 'backward' | 'left' | 'right' | 'jump' | 'fire';
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+import { useState } from 'react';
+import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function MobileTouchControls() {
-  const activeKeysRef = useRef<Set<string>>(new Set());
+  const [pressedKeys, setPressedKeys] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    const touchZones: TouchZone[] = [
-      // Left side - movement (lower left quadrant)
-      { type: 'forward', x: 0, y: 0, width: 0.25, height: 0.25 },
-      { type: 'backward', x: 0, y: 0.25, width: 0.25, height: 0.25 },
-      { type: 'left', x: 0, y: 0.5, width: 0.25, height: 0.25 },
-      { type: 'right', x: 0.25, y: 0.5, width: 0.25, height: 0.25 },
-      // Right side - actions (lower right quadrant)
-      { type: 'jump', x: 0.75, y: 0.5, width: 0.25, height: 0.25 },
-      { type: 'fire', x: 0.75, y: 0.75, width: 0.25, height: 0.25 },
-    ];
-
-    const handleTouchStart = (e: TouchEvent) => {
-      for (let i = 0; i < e.touches.length; i++) {
-        const touch = e.touches[i];
-        const rect = (e.target as HTMLElement).getBoundingClientRect();
-        const relX = (touch.clientX - rect.left) / rect.width;
-        const relY = (touch.clientY - rect.top) / rect.height;
-
-        for (const zone of touchZones) {
-          if (
-            relX >= zone.x &&
-            relX < zone.x + zone.width &&
-            relY >= zone.y &&
-            relY < zone.y + zone.height
-          ) {
-            activeKeysRef.current.add(zone.type);
-            
-            // Simulate key press
-            const keyMap: Record<string, string> = {
-              forward: 'KeyW',
-              backward: 'KeyS',
-              left: 'KeyA',
-              right: 'KeyD',
-              jump: 'Space',
-              fire: 'Mouse1'
-            };
-            
-            const event = new KeyboardEvent('keydown', {
-              code: keyMap[zone.type],
-              key: zone.type === 'jump' ? ' ' : zone.type[0]
-            });
-            document.dispatchEvent(event);
-          }
-        }
-      }
+  const dispatchKeyEvent = (code: string, type: 'keydown' | 'keyup') => {
+    const keyMap: Record<string, string> = {
+      'KeyW': 'w',
+      'KeyA': 'a',
+      'KeyS': 's',
+      'KeyD': 'd',
+      'Space': ' '
     };
 
-    const handleTouchEnd = (e: TouchEvent) => {
-      const rect = (e.target as HTMLElement).getBoundingClientRect();
-      
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        const touch = e.changedTouches[i];
-        const relX = (touch.clientX - rect.left) / rect.width;
-        const relY = (touch.clientY - rect.top) / rect.height;
+    const event = new KeyboardEvent(type, {
+      code,
+      key: keyMap[code] || code,
+      bubbles: true,
+      cancelable: true
+    });
+    window.dispatchEvent(event);
+    document.dispatchEvent(event);
+  };
 
-        for (const zone of touchZones) {
-          if (
-            relX >= zone.x &&
-            relX < zone.x + zone.width &&
-            relY >= zone.y &&
-            relY < zone.y + zone.height
-          ) {
-            activeKeysRef.current.delete(zone.type);
-            
-            const keyMap: Record<string, string> = {
-              forward: 'KeyW',
-              backward: 'KeyS',
-              left: 'KeyA',
-              right: 'KeyD',
-              jump: 'Space',
-              fire: 'Mouse1'
-            };
-            
-            const event = new KeyboardEvent('keyup', {
-              code: keyMap[zone.type],
-              key: zone.type === 'jump' ? ' ' : zone.type[0]
-            });
-            document.dispatchEvent(event);
-          }
-        }
-      }
-    };
+  const handleButtonDown = (code: string) => {
+    setPressedKeys(prev => new Set(prev).add(code));
+    dispatchKeyEvent(code, 'keydown');
+  };
 
-    const canvas = document.querySelector('canvas');
-    if (canvas) {
-      canvas.addEventListener('touchstart', handleTouchStart, false);
-      canvas.addEventListener('touchend', handleTouchEnd, false);
-    }
+  const handleButtonUp = (code: string) => {
+    setPressedKeys(prev => {
+      const next = new Set(prev);
+      next.delete(code);
+      return next;
+    });
+    dispatchKeyEvent(code, 'keyup');
+  };
 
-    return () => {
-      if (canvas) {
-        canvas.removeEventListener('touchstart', handleTouchStart);
-        canvas.removeEventListener('touchend', handleTouchEnd);
-      }
-    };
-  }, []);
+  const isPressed = (code: string) => pressedKeys.has(code);
 
   return (
-    <div className="lg:hidden absolute inset-0 pointer-events-none">
-      {/* Left side - Movement buttons */}
+    <div className="lg:hidden fixed inset-0 pointer-events-none">
+      {/* Left side - Movement controls */}
       <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 pointer-events-auto">
-        <div className="grid grid-cols-2 gap-1 sm:gap-2">
-          <button className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition text-sm sm:text-base"
+        <div className="flex flex-col gap-1 sm:gap-2">
+          {/* Forward button */}
+          <button
+            onMouseDown={() => handleButtonDown('KeyW')}
+            onMouseUp={() => handleButtonUp('KeyW')}
             onTouchStart={(e) => {
-              const event = new KeyboardEvent('keydown', { code: 'KeyW' });
-              document.dispatchEvent(event);
+              e.preventDefault();
+              handleButtonDown('KeyW');
             }}
-            onTouchEnd={() => {
-              const event = new KeyboardEvent('keyup', { code: 'KeyW' });
-              document.dispatchEvent(event);
-            }}>
-            ↑
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              handleButtonUp('KeyW');
+            }}
+            className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg font-bold text-white transition flex items-center justify-center transform active:scale-95 ${
+              isPressed('KeyW')
+                ? 'bg-blue-600 shadow-lg shadow-blue-500/50'
+                : 'bg-blue-500/70 hover:bg-blue-600/70'
+            }`}
+          >
+            <ChevronUp className="w-6 h-6 sm:w-8 sm:h-8" />
           </button>
-          <div></div>
-          <button className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition text-sm sm:text-base"
-            onTouchStart={() => {
-              const event = new KeyboardEvent('keydown', { code: 'KeyA' });
-              document.dispatchEvent(event);
+
+          {/* Left and Right buttons */}
+          <div className="flex gap-1 sm:gap-2">
+            <button
+              onMouseDown={() => handleButtonDown('KeyA')}
+              onMouseUp={() => handleButtonUp('KeyA')}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                handleButtonDown('KeyA');
+              }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                handleButtonUp('KeyA');
+              }}
+              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg font-bold text-white transition flex items-center justify-center transform active:scale-95 ${
+                isPressed('KeyA')
+                  ? 'bg-blue-600 shadow-lg shadow-blue-500/50'
+                  : 'bg-blue-500/70 hover:bg-blue-600/70'
+              }`}
+            >
+              <ChevronLeft className="w-6 h-6 sm:w-8 sm:h-8" />
+            </button>
+
+            <button
+              onMouseDown={() => handleButtonDown('KeyD')}
+              onMouseUp={() => handleButtonUp('KeyD')}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                handleButtonDown('KeyD');
+              }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                handleButtonUp('KeyD');
+              }}
+              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg font-bold text-white transition flex items-center justify-center transform active:scale-95 ${
+                isPressed('KeyD')
+                  ? 'bg-blue-600 shadow-lg shadow-blue-500/50'
+                  : 'bg-blue-500/70 hover:bg-blue-600/70'
+              }`}
+            >
+              <ChevronRight className="w-6 h-6 sm:w-8 sm:h-8" />
+            </button>
+          </div>
+
+          {/* Backward button */}
+          <button
+            onMouseDown={() => handleButtonDown('KeyS')}
+            onMouseUp={() => handleButtonUp('KeyS')}
+            onTouchStart={(e) => {
+              e.preventDefault();
+              handleButtonDown('KeyS');
             }}
-            onTouchEnd={() => {
-              const event = new KeyboardEvent('keyup', { code: 'KeyA' });
-              document.dispatchEvent(event);
-            }}>
-            ←
-          </button>
-          <button className="w-12 h-12 sm:w-14 sm:h-14 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition text-sm sm:text-base"
-            onTouchStart={() => {
-              const event = new KeyboardEvent('keydown', { code: 'KeyD' });
-              document.dispatchEvent(event);
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              handleButtonUp('KeyS');
             }}
-            onTouchEnd={() => {
-              const event = new KeyboardEvent('keyup', { code: 'KeyD' });
-              document.dispatchEvent(event);
-            }}>
-            →
+            className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg font-bold text-white transition flex items-center justify-center transform active:scale-95 ${
+              isPressed('KeyS')
+                ? 'bg-blue-600 shadow-lg shadow-blue-500/50'
+                : 'bg-blue-500/70 hover:bg-blue-600/70'
+            }`}
+          >
+            <ChevronDown className="w-6 h-6 sm:w-8 sm:h-8" />
           </button>
         </div>
-        <button className="w-full mt-1 sm:mt-2 px-4 py-2 bg-blue-500/60 rounded-lg font-bold text-white hover:bg-blue-600 active:bg-blue-700 transition text-sm"
-          onTouchStart={() => {
-            const event = new KeyboardEvent('keydown', { code: 'KeyS' });
-            document.dispatchEvent(event);
-          }}
-          onTouchEnd={() => {
-            const event = new KeyboardEvent('keyup', { code: 'KeyS' });
-            document.dispatchEvent(event);
-          }}>
-          ↓
-        </button>
       </div>
 
-      {/* Right side - Action buttons */}
-      <div className="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 pointer-events-auto flex gap-1 sm:gap-2">
-        <button className="w-12 h-12 sm:w-14 sm:h-14 bg-green-500/60 rounded-lg font-bold text-white hover:bg-green-600 active:bg-green-700 transition text-sm sm:text-base"
-          onTouchStart={() => {
-            const event = new KeyboardEvent('keydown', { code: 'Space' });
-            document.dispatchEvent(event);
+      {/* Right side - Action controls */}
+      <div className="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 pointer-events-auto flex gap-1 sm:gap-2 flex-col">
+        <button
+          onMouseDown={() => handleButtonDown('Space')}
+          onMouseUp={() => handleButtonUp('Space')}
+          onTouchStart={(e) => {
+            e.preventDefault();
+            handleButtonDown('Space');
           }}
-          onTouchEnd={() => {
-            const event = new KeyboardEvent('keyup', { code: 'Space' });
-            document.dispatchEvent(event);
-          }}>
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            handleButtonUp('Space');
+          }}
+          className={`px-4 py-3 sm:px-6 sm:py-4 rounded-lg font-bold text-white transition transform active:scale-95 ${
+            isPressed('Space')
+              ? 'bg-green-600 shadow-lg shadow-green-500/50'
+              : 'bg-green-500/70 hover:bg-green-600/70'
+          }`}
+        >
           JUMP
-        </button>
-        <button className="w-14 h-14 bg-red-500/60 rounded-lg font-bold text-white hover:bg-red-600 active:bg-red-700 transition"
-          onTouchStart={() => {
-            const event = new MouseEvent('click');
-            document.dispatchEvent(event);
-          }}>
-          FIRE
         </button>
       </div>
     </div>
