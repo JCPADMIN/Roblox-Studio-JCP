@@ -12,6 +12,7 @@ import { PlayerList } from "./PlayerList";
 import { useMultiplayer } from "@/lib/stores/useMultiplayer";
 import { useStudio } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
+import { useAudio } from "@/lib/stores/useAudio";
 
 const controls = [
   { name: "forward", keys: ["KeyW", "ArrowUp"] },
@@ -28,6 +29,7 @@ export function PlayMode() {
   const { isMultiplayer, playerName, setPlayerName, joinRoom } = useMultiplayer();
   const { currentWorld } = useStudio();
   const { settings } = useGameSettings();
+  const { setBackgroundMusic, playBackgroundMusic, stopBackgroundMusic } = useAudio();
   const [showRoomSelect, setShowRoomSelect] = useState(isMultiplayer);
   const [playerNameInput, setPlayerNameInput] = useState(playerName);
   const [score, setScore] = useState(0);
@@ -39,6 +41,23 @@ export function PlayMode() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    // Check if this is a built-in game (Obstacle Course)
+    const isBuiltInGame = currentWorld?.name?.toUpperCase().includes('OBSTACLE') || 
+                          currentWorld?.name?.toUpperCase().includes('COURSE');
+    
+    if (isBuiltInGame) {
+      // Load and play background music for built-in games
+      const audio = new Audio('/sounds/background.mp3');
+      setBackgroundMusic(audio);
+      playBackgroundMusic(true);
+      
+      return () => {
+        stopBackgroundMusic();
+      };
+    }
+  }, [currentWorld, setBackgroundMusic, playBackgroundMusic, stopBackgroundMusic]);
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
