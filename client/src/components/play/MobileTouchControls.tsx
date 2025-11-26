@@ -24,7 +24,8 @@ export function MobileTouchControls() {
     ];
 
     const handleTouchStart = (e: TouchEvent) => {
-      for (const touch of e.touches) {
+      for (let i = 0; i < e.touches.length; i++) {
+        const touch = e.touches[i];
         const rect = (e.target as HTMLElement).getBoundingClientRect();
         const relX = (touch.clientX - rect.left) / rect.width;
         const relY = (touch.clientY - rect.top) / rect.height;
@@ -61,7 +62,8 @@ export function MobileTouchControls() {
     const handleTouchEnd = (e: TouchEvent) => {
       const rect = (e.target as HTMLElement).getBoundingClientRect();
       
-      for (const touch of e.changedTouches) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const touch = e.changedTouches[i];
         const relX = (touch.clientX - rect.left) / rect.width;
         const relY = (touch.clientY - rect.top) / rect.height;
 
