@@ -3,6 +3,7 @@ import { useThree, useFrame } from "@react-three/fiber";
 import { useKeyboardControls, Sky, useTexture } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
+import { useProfile } from "@/lib/stores/useProfile";
 import { luaEngine } from "@/lib/luaEngine";
 import * as THREE from "three";
 
@@ -145,6 +146,120 @@ function getObjectAABB(obj: WorldObject): AABB {
     minZ: pz - sz / 2,
     maxZ: pz + sz / 2
   };
+}
+
+function PlayerAvatar({ scale }: { scale: number }) {
+  const { profile } = useProfile();
+  const avatar = profile?.avatar;
+  
+  if (!avatar) return null;
+
+  const bodyScales: Record<string, number> = {
+    slim: 0.7,
+    normal: 1,
+    athletic: 1.2,
+    bulky: 1.4
+  };
+
+  const bodyScale = bodyScales[avatar.bodyType] * scale;
+
+  return (
+    <group>
+      {/* Head */}
+      <mesh position={[0, 0.5 * scale, 0]} scale={0.4 * scale}>
+        <sphereGeometry args={[1, 32, 32]} />
+        <meshStandardMaterial color={avatar.skinColor} />
+      </mesh>
+
+      {/* Hair */}
+      <mesh position={[0, 0.58 * scale, 0]} scale={[0.44 * scale, 0.24 * scale, 0.4 * scale]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={avatar.hairColor} />
+      </mesh>
+
+      {/* Eyes */}
+      <mesh position={[-0.12 * scale, 0.52 * scale, 0.35 * scale]}>
+        <sphereGeometry args={[0.064 * scale, 16, 16]} />
+        <meshStandardMaterial color={avatar.eyeColor} />
+      </mesh>
+      <mesh position={[0.12 * scale, 0.52 * scale, 0.35 * scale]}>
+        <sphereGeometry args={[0.064 * scale, 16, 16]} />
+        <meshStandardMaterial color={avatar.eyeColor} />
+      </mesh>
+
+      {/* Glasses if selected */}
+      {avatar.glassesType !== 'none' && (
+        <>
+          <mesh position={[-0.12 * scale, 0.52 * scale, 0.4 * scale]}>
+            <boxGeometry args={[0.128 * scale, 0.096 * scale, 0.04 * scale]} />
+            <meshStandardMaterial color={avatar.glassesColor} />
+          </mesh>
+          <mesh position={[0.12 * scale, 0.52 * scale, 0.4 * scale]}>
+            <boxGeometry args={[0.128 * scale, 0.096 * scale, 0.04 * scale]} />
+            <meshStandardMaterial color={avatar.glassesColor} />
+          </mesh>
+        </>
+      )}
+
+      {/* Body/Torso */}
+      <mesh position={[0, 0.25 * scale, 0]} scale={[bodyScale * 0.6, 0.8 * scale, bodyScale * 0.4]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={avatar.shirtColor} />
+      </mesh>
+
+      {/* Shoulder Pads if selected */}
+      {avatar.shoulderpadType !== 'none' && (
+        <>
+          <mesh position={[-0.5 * bodyScale, 0.4 * scale, 0]} scale={[0.3 * bodyScale, 0.24 * scale, 0.3 * bodyScale]}>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial color={avatar.shoulderpadColor} />
+          </mesh>
+          <mesh position={[0.5 * bodyScale, 0.4 * scale, 0]} scale={[0.3 * bodyScale, 0.24 * scale, 0.3 * bodyScale]}>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial color={avatar.shoulderpadColor} />
+          </mesh>
+        </>
+      )}
+
+      {/* Arms */}
+      <mesh position={[-0.5 * bodyScale, 0.2 * scale, 0]} scale={[0.16 * scale, 0.56 * scale, 0.16 * scale]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={avatar.armsColor} />
+      </mesh>
+      <mesh position={[0.5 * bodyScale, 0.2 * scale, 0]} scale={[0.16 * scale, 0.56 * scale, 0.16 * scale]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={avatar.armsColor} />
+      </mesh>
+
+      {/* Legs */}
+      <mesh position={[-0.12 * bodyScale, -0.15 * scale, 0]} scale={[0.2 * scale, 0.48 * scale, 0.2 * scale]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={avatar.pantsColor} />
+      </mesh>
+      <mesh position={[0.12 * bodyScale, -0.15 * scale, 0]} scale={[0.2 * scale, 0.48 * scale, 0.2 * scale]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={avatar.pantsColor} />
+      </mesh>
+
+      {/* Shoes */}
+      <mesh position={[-0.12 * bodyScale, -0.35 * scale, 0]} scale={[0.24 * scale, 0.12 * scale, 0.24 * scale]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={avatar.shoesColor} />
+      </mesh>
+      <mesh position={[0.12 * bodyScale, -0.35 * scale, 0]} scale={[0.24 * scale, 0.12 * scale, 0.24 * scale]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={avatar.shoesColor} />
+      </mesh>
+
+      {/* Hat if selected */}
+      {avatar.hatType !== 'none' && (
+        <mesh position={[0, 0.62 * scale, 0]} scale={[0.48 * scale, 0.24 * scale, 0.48 * scale]}>
+          <coneGeometry args={[1, 1, 32]} />
+          <meshStandardMaterial color={avatar.hatColor} />
+        </mesh>
+      )}
+    </group>
+  );
 }
 
 function Player() {
@@ -345,14 +460,7 @@ function Player() {
   
   return (
     <group ref={playerRef}>
-      <mesh castShadow receiveShadow>
-        <capsuleGeometry args={[playerRadius, playerHeight - playerRadius * 2, 4, 8]} />
-        <meshStandardMaterial 
-          color="#FF6B6B" 
-          metalness={0.3}
-          roughness={0.8}
-        />
-      </mesh>
+      <PlayerAvatar scale={1} />
     </group>
   );
 }
