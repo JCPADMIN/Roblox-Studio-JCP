@@ -37,6 +37,14 @@ export function PlayMode() {
   const [score, setScore] = useState(0);
   const [timeElapsed, setTimeElapsed] = useState(0);
 
+  // Determine game type
+  const gameType = currentWorld?.name?.toUpperCase() || '';
+  const isSurvivalGame = gameType.includes('SURVIVAL');
+  const isObstacleCourse = gameType.includes('OBSTACLE') || gameType.includes('COURSE');
+  const isDeathRun = gameType.includes('DEATH');
+  const isCoinCollector = gameType.includes('COIN');
+  const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame;
+
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeElapsed(t => t + 1);
@@ -45,12 +53,8 @@ export function PlayMode() {
   }, []);
 
   useEffect(() => {
-    // Check if this is a built-in game (Obstacle Course)
-    const isBuiltInGame = currentWorld?.name?.toUpperCase().includes('OBSTACLE') || 
-                          currentWorld?.name?.toUpperCase().includes('COURSE');
-    
-    if (isBuiltInGame) {
-      // Load and play Crab Rave for built-in games
+    if (isBuiltInGame && isObstacleCourse) {
+      // Load and play Crab Rave for Obstacle Course
       const audio = new Audio('/sounds/crab-rave.mp3');
       setBackgroundMusic(audio);
       playBackgroundMusic(true);
@@ -59,7 +63,7 @@ export function PlayMode() {
         stopBackgroundMusic();
       };
     }
-  }, [currentWorld, setBackgroundMusic, playBackgroundMusic, stopBackgroundMusic]);
+  }, [isBuiltInGame, isObstacleCourse, setBackgroundMusic, playBackgroundMusic, stopBackgroundMusic]);
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -141,10 +145,10 @@ export function PlayMode() {
         <MobileTouchControls />
         <PlayerGuiRenderer />
         <PlayHUD />
-        <GameUI score={score} timeElapsed={timeElapsed} />
-        <SurvivalUI />
+        {(isObstacleCourse || isDeathRun || isCoinCollector) && <GameUI score={score} timeElapsed={timeElapsed} />}
+        {isSurvivalGame && <SurvivalUI />}
         <GameSettings />
-        <EmotesGUI />
+        {isSurvivalGame && <EmotesGUI />}
         {isMultiplayer && (
           <>
             <MultiplayerChat />
