@@ -6,7 +6,7 @@ import { gameMechanics } from "@/lib/gameMechanics";
 export function PlayHUD() {
   const { setMode, currentWorld } = useStudio();
   const [isLocked, setIsLocked] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(true);
+  const [showInstructions, setShowInstructions] = useState(false);
   const [playerHealth, setPlayerHealth] = useState(100);
   const [projectileCount, setProjectileCount] = useState(0);
   

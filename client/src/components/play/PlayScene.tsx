@@ -3,6 +3,7 @@ import { useThree, useFrame } from "@react-three/fiber";
 import { useKeyboardControls, PointerLockControls, Sky, useTexture } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import { luaEngine } from "@/lib/luaEngine";
+import { GameScreenGui } from "./GameScreenGui";
 import * as THREE from "three";
 
 function createStairsGeometry(): THREE.BufferGeometry {
@@ -185,28 +186,11 @@ function Player() {
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      if (document.pointerLockElement === document.body) {
-        playerYaw.current -= (e.movementX * 0.01);
-      }
+      playerYaw.current -= (e.movementX * 0.006);
     };
 
-    const handlePointerLock = () => {
-      document.addEventListener('mousemove', handleMouseMove);
-    };
-
-    const handlePointerUnlock = () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-    };
-
-    document.addEventListener('pointerlockchange', () => {
-      if (document.pointerLockElement) handlePointerLock();
-      else handlePointerUnlock();
-    });
-
-    document.body.addEventListener('click', () => {
-      document.body.requestPointerLock?.();
-    });
-
+    document.addEventListener('mousemove', handleMouseMove);
+    
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
     };
@@ -376,8 +360,9 @@ function getSkyboxProps(skybox: SkyboxType) {
 }
 
 export function PlayScene() {
-  const { objects, worldSettings, updateObject } = useStudio();
+  const { objects, worldSettings, updateObject, currentWorld } = useStudio();
   const isMountedRef = useRef(true);
+  const isBuiltinGame = currentWorld?.name?.toUpperCase().includes('OBSTACLE') || currentWorld?.name?.toUpperCase().includes('COURSE');
   
   useEffect(() => {
     isMountedRef.current = true;
@@ -419,6 +404,13 @@ export function PlayScene() {
   
   return (
     <>
+      {isBuiltinGame && (
+        <GameScreenGui 
+          gameName="Obstacle Course" 
+          gameDescription="Navigate through 5 challenging sections to reach the finish!"
+        />
+      )}
+      
       <Sky {...skyProps} />
       
       {worldSettings.fogEnabled && (

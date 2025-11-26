@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useStudio } from '@/lib/stores/useStudio';
 import { useProfile } from '@/lib/stores/useProfile';
 import { generateObbyGame } from '@/lib/games/obbyGenerator';
+import { generateDeathrunGame } from '@/lib/games/deathrunGenerator';
+import { generateCoinCollectorGame } from '@/lib/games/coinCollectorGenerator';
 import { Gamepad2, Users, Trophy } from 'lucide-react';
 
 interface Game {
@@ -38,7 +40,8 @@ export function GamesHub() {
       icon: '⚠️',
       playerCount: 8,
       difficulty: 'Hard',
-      type: 'builtin'
+      type: 'builtin',
+      generator: generateDeathrunGame
     },
     {
       id: 'simulator',
@@ -47,7 +50,8 @@ export function GamesHub() {
       icon: '🪙',
       playerCount: 20,
       difficulty: 'Easy',
-      type: 'builtin'
+      type: 'builtin',
+      generator: generateCoinCollectorGame
     },
   ];
 
