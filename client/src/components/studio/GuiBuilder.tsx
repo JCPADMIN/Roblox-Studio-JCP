@@ -1,10 +1,14 @@
 import { usePlayerGui, GuiElementType } from "@/lib/stores/usePlayerGui";
-import { Plus, Trash2, X } from "lucide-react";
-import { useState } from "react";
+import { Plus, Trash2, X, Move, Maximize2 } from "lucide-react";
+import { useState, useRef } from "react";
 
 export function GuiBuilder() {
   const { elements, selectedElementId, addElement, removeElement, updateElement, selectElement } = usePlayerGui();
   const [showPreview, setShowPreview] = useState(false);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [resizing, setResizing] = useState<string | null>(null);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const canvasRef = useRef<HTMLDivElement>(null);
 
   const selectedElement = elements.find(e => e.id === selectedElementId);
   const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -24,6 +28,53 @@ export function GuiBuilder() {
       fontSize: 14,
       visible: true
     });
+  };
+
+  const handleCanvasMouseDown = (e: React.MouseEvent<HTMLDivElement>, elementId: string, action: "move" | "resize") => {
+    e.stopPropagation();
+    const el = elements.find(el => el.id === elementId);
+    if (!el) return;
+
+    selectElement(elementId);
+
+    if (action === "move") {
+      setDragging(elementId);
+      setDragOffset({
+        x: e.clientX - el.x,
+        y: e.clientY - el.y
+      });
+    } else if (action === "resize") {
+      setResizing(elementId);
+      setDragOffset({
+        x: e.clientX,
+        y: e.clientY
+      });
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (dragging) {
+      const el = elements.find(el => el.id === dragging);
+      if (el && canvasRef.current) {
+        const rect = canvasRef.current.getBoundingClientRect();
+        const newX = Math.max(0, Math.min(e.clientX - rect.left - dragOffset.x, rect.width - el.width));
+        const newY = Math.max(0, Math.min(e.clientY - rect.top - dragOffset.y, rect.height - el.height));
+        updateElement(dragging, { x: newX, y: newY });
+      }
+    } else if (resizing) {
+      const el = elements.find(el => el.id === resizing);
+      if (el && canvasRef.current) {
+        const rect = canvasRef.current.getBoundingClientRect();
+        const newWidth = Math.max(30, e.clientX - rect.left - el.x);
+        const newHeight = Math.max(20, e.clientY - rect.top - el.y);
+        updateElement(resizing, { width: newWidth, height: newHeight });
+      }
+    }
+  };
+
+  const handleMouseUp = () => {
+    setDragging(null);
+    setResizing(null);
   };
 
   return (
@@ -113,10 +164,31 @@ export function GuiBuilder() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
+                  <label className="text-xs text-slate-500">X</label>
+                  <input
+                    type="number"
+                    value={Math.round(selectedElement.x)}
+                    onChange={(e) => updateElement(selectedElement.id, { x: parseInt(e.target.value) })}
+                    className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-slate-500">Y</label>
+                  <input
+                    type="number"
+                    value={Math.round(selectedElement.y)}
+                    onChange={(e) => updateElement(selectedElement.id, { y: parseInt(e.target.value) })}
+                    className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
                   <label className="text-xs text-slate-500">Width</label>
                   <input
                     type="number"
-                    value={selectedElement.width}
+                    value={Math.round(selectedElement.width)}
                     onChange={(e) => updateElement(selectedElement.id, { width: parseInt(e.target.value) })}
                     className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
                   />
@@ -125,7 +197,7 @@ export function GuiBuilder() {
                   <label className="text-xs text-slate-500">Height</label>
                   <input
                     type="number"
-                    value={selectedElement.height}
+                    value={Math.round(selectedElement.height)}
                     onChange={(e) => updateElement(selectedElement.id, { height: parseInt(e.target.value) })}
                     className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
                   />
@@ -150,6 +222,34 @@ export function GuiBuilder() {
                 </div>
               </div>
 
+              <div>
+                <label className="text-xs text-slate-500">Text Color</label>
+                <div className="flex gap-2">
+                  <input
+                    type="color"
+                    value={selectedElement.textColor}
+                    onChange={(e) => updateElement(selectedElement.id, { textColor: e.target.value })}
+                    className="w-10 h-8 rounded cursor-pointer"
+                  />
+                  <input
+                    type="text"
+                    value={selectedElement.textColor}
+                    onChange={(e) => updateElement(selectedElement.id, { textColor: e.target.value })}
+                    className="flex-1 px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-500">Font Size</label>
+                <input
+                  type="number"
+                  value={selectedElement.fontSize}
+                  onChange={(e) => updateElement(selectedElement.id, { fontSize: parseInt(e.target.value) })}
+                  className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
+                />
+              </div>
+
               <button
                 onClick={() => removeElement(selectedElement.id)}
                 className="w-full px-2 py-1.5 bg-red-900/30 text-red-300 text-xs rounded hover:bg-red-900/50"
@@ -160,10 +260,18 @@ export function GuiBuilder() {
           )}
         </>
       ) : (
-        <div className="border-2 border-slate-600 rounded bg-black/50 p-4 relative" style={{ width: "100%", height: "300px" }}>
+        <div 
+          ref={canvasRef}
+          onMouseMove={handleCanvasMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+          className="border-2 border-slate-600 rounded bg-black/50 p-4 relative cursor-default select-none" 
+          style={{ width: "100%", height: "300px" }}
+        >
           {elements.filter(e => e.visible).map((el) => (
             <div
               key={el.id}
+              onMouseDown={(e) => handleCanvasMouseDown(e, el.id, "move")}
               style={{
                 position: "absolute",
                 left: `${el.x}px`,
@@ -176,18 +284,45 @@ export function GuiBuilder() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                cursor: "pointer",
+                cursor: dragging === el.id ? "grabbing" : "grab",
                 borderRadius: "4px",
-                border: selectedElementId === el.id ? "2px solid #3b82f6" : "none",
-                userSelect: "none"
+                border: selectedElementId === el.id ? "2px solid #3b82f6" : "1px solid rgba(255,255,255,0.2)",
+                userSelect: "none",
+                overflow: "hidden"
               }}
-              onClick={() => selectElement(el.id)}
+              className="group"
             >
-              {el.text}
+              <div className="pointer-events-none text-center truncate px-2">{el.text}</div>
+              
+              {selectedElementId === el.id && (
+                <div
+                  onMouseDown={(e) => handleCanvasMouseDown(e, el.id, "resize")}
+                  style={{
+                    position: "absolute",
+                    bottom: "0",
+                    right: "0",
+                    width: "12px",
+                    height: "12px",
+                    backgroundColor: "#3b82f6",
+                    cursor: resizing === el.id ? "nwse-resize" : "nwse-resize"
+                  }}
+                  className="opacity-0 group-hover:opacity-100 transition"
+                />
+              )}
             </div>
           ))}
+          
+          {elements.filter(e => e.visible).length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center text-slate-500 text-sm">
+              Click "Editor" to add elements
+            </div>
+          )}
         </div>
       )}
     </div>
   );
+
+  function handleCanvasMouseMove(e: React.MouseEvent<HTMLDivElement>): void {
+    handleMouseMove(e);
+  }
 }
