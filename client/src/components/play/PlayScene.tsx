@@ -337,40 +337,12 @@ function getSkyboxProps(skybox: SkyboxType) {
 
 export function PlayScene() {
   const { objects, worldSettings, updateObject } = useStudio();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const controlsRef = useRef<any>(null);
   const isMountedRef = useRef(true);
   
   useEffect(() => {
     isMountedRef.current = true;
-    
-    const canvas = document.querySelector('canvas');
-    if (canvas) canvasRef.current = canvas;
-    
-    const handlePointerLockRequest = () => {
-      if (!isMountedRef.current || !canvasRef.current || !document.body.contains(canvasRef.current)) return;
-      
-      try {
-        if (!document.pointerLockElement) {
-          canvasRef.current.requestPointerLock?.();
-        }
-      } catch (e) {
-        // Silently ignore pointer lock errors
-      }
-    };
-    
-    // Only attach listener on-demand (after click)
-    const tempListener = (e: Event) => {
-      if ((e.target as HTMLElement)?.tagName === 'CANVAS') {
-        handlePointerLockRequest();
-      }
-    };
-    
-    document.addEventListener('click', tempListener as EventListener, true);
     return () => {
       isMountedRef.current = false;
-      canvasRef.current = null;
-      document.removeEventListener('click', tempListener as EventListener, true);
     };
   }, []);
 
@@ -425,8 +397,6 @@ export function PlayScene() {
         shadow-camera-bottom={-100}
       />
       <hemisphereLight args={["#87CEEB", "#3d8c40", 0.4]} />
-      
-      <PointerLockControls ref={controlsRef} />
       
       <Player />
       
