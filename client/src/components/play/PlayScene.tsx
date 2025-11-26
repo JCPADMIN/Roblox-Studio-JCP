@@ -232,10 +232,10 @@ function Player() {
     
     // Handle arrow key rotation with adjustable speed
     if (keys.rotateLeft) {
-      playerYaw.current -= settings.arrowRotationSpeed;
+      playerYaw.current += settings.arrowRotationSpeed;
     }
     if (keys.rotateRight) {
-      playerYaw.current += settings.arrowRotationSpeed;
+      playerYaw.current -= settings.arrowRotationSpeed;
     }
     
     const moveSpeed = keys.sprint ? speed * sprintMultiplier : speed;
