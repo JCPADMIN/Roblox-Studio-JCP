@@ -61,6 +61,9 @@ export class LuaEngine {
         name: context.name,
       };
 
+      // Convert Lua to JavaScript for execution
+      const jsCode = this.luaToJs(script);
+
       // Create rich scripting context
       const scriptContext = createScriptContext(
         object,
@@ -77,7 +80,7 @@ export class LuaEngine {
         const math = Math;
         const print = scriptContext.print;
         
-        ${script}
+        ${jsCode}
         
         object
       `;
@@ -110,6 +113,42 @@ export class LuaEngine {
       console.error(`Script error for object ${objectId}:`, error);
       return null;
     }
+  }
+
+  // Convert Lua syntax to JavaScript
+  private luaToJs(luaCode: string): string {
+    let jsCode = luaCode;
+
+    // Convert Lua comments
+    jsCode = jsCode.replace(/--\[\[[\s\S]*?\]\]/g, '/*$&*/');
+    jsCode = jsCode.replace(/--(.*)$/gm, '//$1');
+
+    // Convert Lua function syntax to JS
+    jsCode = jsCode.replace(/function\s+(\w+)\s*\((.*?)\)/g, 'function $1($2)');
+
+    // Convert table syntax
+    jsCode = jsCode.replace(/\{([\s\S]*?)\}/g, '({$1})');
+    jsCode = jsCode.replace(/(\w+)\.(\w+)\s*=/g, '$1[$2] =');
+
+    // Convert Lua's .. (concat) to JS
+    jsCode = jsCode.replace(/\.\./g, '+');
+
+    // Convert Lua's ~= (not equal) to !=
+    jsCode = jsCode.replace(/~=/g, '!=');
+
+    // Convert Lua's 'and', 'or', 'not'
+    jsCode = jsCode.replace(/\band\b/g, '&&');
+    jsCode = jsCode.replace(/\bor\b/g, '||');
+    jsCode = jsCode.replace(/\bnot\b/g, '!');
+
+    // Convert Lua's 'then' blocks
+    jsCode = jsCode.replace(/if\s+(.*?)\s+then/g, 'if ($1) {');
+    jsCode = jsCode.replace(/end/g, '}');
+
+    // Convert Lua's 'for' loops
+    jsCode = jsCode.replace(/for\s+(\w+)\s*=\s*(.+?)\s*,\s*(.+?)\s+do/g, 'for (let $1 = $2; $1 <= $3; $1++)');
+
+    return jsCode;
   }
 }
 

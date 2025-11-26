@@ -5,6 +5,7 @@ import { StudioScene } from "./StudioScene";
 import { StudioToolbar } from "./StudioToolbar";
 import { StudioSidebar } from "./StudioSidebar";
 import { PropertiesPanel } from "./PropertiesPanel";
+import { AIAssistant } from "./AIAssistant";
 import { useStudio } from "@/lib/stores/useStudio";
 
 const controls = [
@@ -57,6 +58,7 @@ export function StudioEditor() {
         
         {selectedObjectId && <PropertiesPanel />}
       </div>
+      <AIAssistant />
     </div>
   );
 }
