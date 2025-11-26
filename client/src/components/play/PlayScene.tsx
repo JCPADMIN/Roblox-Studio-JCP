@@ -187,7 +187,6 @@ export function PlayScene() {
   const animationTime = useRef(0);
   const [animState, setAnimState] = useState({ armSwing: 0, legSwing: 0 });
   const collectedBerries = useRef<Set<string>>(new Set());
-  const spawnInitialized = useRef(false);
 
   const playerRadius = 0.3;
   const playerHeight = 1.8;
@@ -237,15 +236,6 @@ export function PlayScene() {
     };
   }, [settings.mouseSensitivity, setLookDelta]);
 
-  useEffect(() => {
-    if (!spawnInitialized.current && playerRef.current && objects.length > 0) {
-      const spawn = objects.find(o => o.type === 'spawn');
-      if (spawn) {
-        playerRef.current.position.set(spawn.position[0], spawn.position[1] + 0.5, spawn.position[2]);
-        spawnInitialized.current = true;
-      }
-    }
-  }, [objects]);
 
   useFrame(({ camera }, dt) => {
     if (!playerRef.current) return;
