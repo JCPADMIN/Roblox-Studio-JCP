@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 
-export type AppMode = "home" | "studio" | "play" | "gallery";
+export type AppMode = "home" | "studio" | "play" | "gallery" | "games" | "profile";
 export type Tool = "select" | "move" | "rotate" | "scale" | "add";
 export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge" | "ramp" | "stairs" | "arch" | "spawn" | "torus" | "cone";
 

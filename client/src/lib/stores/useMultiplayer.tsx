@@ -55,7 +55,9 @@ export const useMultiplayer = create<MultiplayerState>((set, get) => ({
     const state = get();
     const playerId = `player_${Date.now()}`;
     
-    const ws = new WebSocket(`ws://${window.location.host}/ws`);
+    // Use proper protocol: wss for HTTPS, ws for HTTP
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
     
     ws.onopen = () => {
       ws.send(JSON.stringify({

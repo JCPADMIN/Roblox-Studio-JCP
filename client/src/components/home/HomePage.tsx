@@ -2,12 +2,14 @@ import { useStudio } from "@/lib/stores/useStudio";
 import { useWorldStorage } from "@/lib/stores/useWorldStorage";
 import { useTutorial } from "@/lib/stores/useTutorial";
 import { useEffect } from "react";
-import { Play, Pencil, FolderOpen, Plus, Gamepad2, BookOpen } from "lucide-react";
+import { Play, Pencil, FolderOpen, Plus, Gamepad2, BookOpen, User } from "lucide-react";
+import { useProfile } from "@/lib/stores/useProfile";
 
 export function HomePage() {
   const { setMode, newWorld, loadWorld } = useStudio();
   const { worlds, loadWorlds } = useWorldStorage();
   const { startTutorial } = useTutorial();
+  const { profile } = useProfile();
   
   useEffect(() => {
     loadWorlds();
@@ -37,6 +39,20 @@ export function HomePage() {
             <span className="text-2xl font-bold">Roblox Studio</span>
           </div>
           <nav className="flex gap-4">
+            <button
+              onClick={() => setMode("games")}
+              className="px-4 py-2 rounded-lg hover:bg-white/10 transition flex items-center gap-2"
+            >
+              <Gamepad2 className="w-4 h-4" />
+              Games Hub
+            </button>
+            <button
+              onClick={() => setMode("profile")}
+              className="px-4 py-2 rounded-lg hover:bg-white/10 transition flex items-center gap-2"
+            >
+              <User className="w-4 h-4" />
+              {profile ? profile.username : 'Profile'}
+            </button>
             <button
               onClick={startTutorial}
               className="px-4 py-2 rounded-lg hover:bg-white/10 transition flex items-center gap-2"
@@ -102,6 +118,32 @@ export function HomePage() {
               </div>
               <h2 className="text-2xl font-bold">Gallery</h2>
               <p className="text-purple-100/80">Browse saved worlds</p>
+            </div>
+          </button>
+          
+          <button
+            onClick={() => setMode("games")}
+            className="group p-8 bg-gradient-to-br from-orange-600 to-orange-800 rounded-2xl hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-orange-500/30"
+          >
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center group-hover:scale-110 transition">
+                <Gamepad2 className="w-8 h-8" />
+              </div>
+              <h2 className="text-2xl font-bold">Games Hub</h2>
+              <p className="text-orange-100/80">Play built-in games</p>
+            </div>
+          </button>
+          
+          <button
+            onClick={() => setMode("profile")}
+            className="group p-8 bg-gradient-to-br from-pink-600 to-pink-800 rounded-2xl hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-pink-500/30"
+          >
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center group-hover:scale-110 transition">
+                <User className="w-8 h-8" />
+              </div>
+              <h2 className="text-2xl font-bold">Profile</h2>
+              <p className="text-pink-100/80">Customize your avatar</p>
             </div>
           </button>
         </div>
