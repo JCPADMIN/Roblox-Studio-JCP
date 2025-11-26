@@ -26,6 +26,29 @@ export interface WorldObject {
   audioAssets?: string[];
 }
 
+export interface ServerScript {
+  id: string;
+  name: string;
+  code: string;
+  enabled: boolean;
+}
+
+export interface GuiElement {
+  id: string;
+  name: string;
+  type: "TextLabel" | "TextButton" | "Frame" | "ImageLabel";
+  position: [number, number];
+  size: [number, number];
+  properties: Record<string, any>;
+}
+
+export interface ReplicatedData {
+  id: string;
+  key: string;
+  value: any;
+  type: "string" | "number" | "boolean" | "object";
+}
+
 export type SkyboxType = "day" | "sunset" | "night" | "dawn";
 
 export interface WorldSettings {
@@ -73,6 +96,10 @@ interface StudioState {
   worldSettings: WorldSettings;
   clipboard: WorldObject | null;
   importedAssets: ImportedAsset[];
+  serverScripts: ServerScript[];
+  playerGui: GuiElement[];
+  replicatedStorage: ReplicatedData[];
+  selectedServiceTab: "serverScripts" | "playerGui" | "replicatedStorage" | null;
   
   setMode: (mode: AppMode) => void;
   setTool: (tool: Tool) => void;
@@ -96,6 +123,16 @@ interface StudioState {
   importWorldFromJson: (json: string) => boolean;
   addImportedAsset: (asset: ImportedAsset) => void;
   removeImportedAsset: (id: string) => void;
+  addServerScript: (name: string, code: string) => void;
+  updateServerScript: (id: string, updates: Partial<ServerScript>) => void;
+  deleteServerScript: (id: string) => void;
+  addGuiElement: (element: Omit<GuiElement, "id">) => void;
+  updateGuiElement: (id: string, updates: Partial<GuiElement>) => void;
+  deleteGuiElement: (id: string) => void;
+  addReplicatedData: (key: string, value: any) => void;
+  updateReplicatedData: (id: string, value: any) => void;
+  deleteReplicatedData: (id: string) => void;
+  setSelectedServiceTab: (tab: "serverScripts" | "playerGui" | "replicatedStorage" | null) => void;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -125,6 +162,10 @@ export const useStudio = create<StudioState>()(
     worldSettings: { ...defaultSettings },
     clipboard: null,
     importedAssets: [],
+    serverScripts: [],
+    playerGui: [],
+    replicatedStorage: [],
+    selectedServiceTab: null,
     
     setMode: (mode) => set({ mode, selectedObjectId: null }),
     
