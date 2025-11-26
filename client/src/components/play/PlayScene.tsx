@@ -319,20 +319,26 @@ function getSkyboxProps(skybox: SkyboxType) {
 export function PlayScene() {
   const { objects, worldSettings, updateObject } = useStudio();
   const controlsRef = useRef<any>(null);
+  const isActiveMountRef = useRef(true);
   
   useEffect(() => {
+    isActiveMountRef.current = true;
+    
     const handleClick = () => {
-      if (controlsRef.current?.domElement) {
+      if (isActiveMountRef.current && controlsRef.current?.domElement && document.body.contains(controlsRef.current.domElement)) {
         try {
           controlsRef.current.lock();
         } catch (e) {
-          // Silently fail if pointer lock is not available
+          // Silently fail if pointer lock is not available or element not in DOM
         }
       }
     };
     
-    document.addEventListener('click', handleClick);
-    return () => document.removeEventListener('click', handleClick);
+    document.addEventListener('click', handleClick, { capture: true });
+    return () => {
+      isActiveMountRef.current = false;
+      document.removeEventListener('click', handleClick, { capture: true });
+    };
   }, []);
 
   useEffect(() => {

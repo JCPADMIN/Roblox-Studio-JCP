@@ -1,11 +1,13 @@
 import { useStudio } from "@/lib/stores/useStudio";
 import { useWorldStorage } from "@/lib/stores/useWorldStorage";
+import { useTutorial } from "@/lib/stores/useTutorial";
 import { useEffect } from "react";
-import { Play, Pencil, FolderOpen, Plus, Gamepad2 } from "lucide-react";
+import { Play, Pencil, FolderOpen, Plus, Gamepad2, BookOpen } from "lucide-react";
 
 export function HomePage() {
   const { setMode, newWorld, loadWorld } = useStudio();
   const { worlds, loadWorlds } = useWorldStorage();
+  const { startTutorial } = useTutorial();
   
   useEffect(() => {
     loadWorlds();
@@ -35,6 +37,13 @@ export function HomePage() {
             <span className="text-2xl font-bold">Roblox Studio</span>
           </div>
           <nav className="flex gap-4">
+            <button
+              onClick={startTutorial}
+              className="px-4 py-2 rounded-lg hover:bg-white/10 transition flex items-center gap-2"
+            >
+              <BookOpen className="w-4 h-4" />
+              Tutorial
+            </button>
             <button
               onClick={() => setMode("gallery")}
               className="px-4 py-2 rounded-lg hover:bg-white/10 transition flex items-center gap-2"

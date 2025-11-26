@@ -3,6 +3,8 @@ import { HomePage } from "./components/home/HomePage";
 import { StudioEditor } from "./components/studio/StudioEditor";
 import { PlayMode } from "./components/play/PlayMode";
 import { GalleryPage } from "./components/gallery/GalleryPage";
+import { TutorialOverlay } from "./components/tutorial/TutorialOverlay";
+import { TutorialButton } from "./components/tutorial/TutorialButton";
 import "@fontsource/inter";
 
 function App() {
@@ -14,6 +16,9 @@ function App() {
       {mode === "studio" && <StudioEditor />}
       {mode === "play" && <PlayMode />}
       {mode === "gallery" && <GalleryPage />}
+      
+      <TutorialButton />
+      <TutorialOverlay />
     </div>
   );
 }
