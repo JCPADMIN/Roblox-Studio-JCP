@@ -321,8 +321,12 @@ export function PlayScene() {
   
   useEffect(() => {
     const handleClick = () => {
-      if (controlsRef.current) {
-        controlsRef.current.lock();
+      if (controlsRef.current?.domElement) {
+        try {
+          controlsRef.current.lock();
+        } catch (e) {
+          // Silently fail if pointer lock is not available
+        }
       }
     };
     

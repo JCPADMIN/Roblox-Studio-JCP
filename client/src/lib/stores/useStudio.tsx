@@ -5,6 +5,14 @@ export type AppMode = "home" | "studio" | "play" | "gallery";
 export type Tool = "select" | "move" | "rotate" | "scale" | "add";
 export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge" | "ramp" | "stairs" | "arch" | "spawn" | "torus" | "cone";
 
+export interface ImportedAsset {
+  id: string;
+  type: "mesh" | "audio";
+  name: string;
+  url: string;
+  dataUrl?: string;
+}
+
 export interface WorldObject {
   id: string;
   type: ObjectType;
@@ -13,6 +21,9 @@ export interface WorldObject {
   scale: [number, number, number];
   color: string;
   name: string;
+  script?: string;
+  meshAssetId?: string;
+  audioAssets?: string[];
 }
 
 export type SkyboxType = "day" | "sunset" | "night" | "dawn";
@@ -59,6 +70,7 @@ interface StudioState {
   gridSize: number;
   worldSettings: WorldSettings;
   clipboard: WorldObject | null;
+  importedAssets: ImportedAsset[];
   
   setMode: (mode: AppMode) => void;
   setTool: (tool: Tool) => void;
@@ -80,6 +92,8 @@ interface StudioState {
   clearAll: () => void;
   exportWorldAsJson: () => string;
   importWorldFromJson: (json: string) => boolean;
+  addImportedAsset: (asset: ImportedAsset) => void;
+  removeImportedAsset: (id: string) => void;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -108,6 +122,7 @@ export const useStudio = create<StudioState>()(
     gridSize: 1,
     worldSettings: { ...defaultSettings },
     clipboard: null,
+    importedAssets: [],
     
     setMode: (mode) => set({ mode, selectedObjectId: null }),
     
@@ -343,6 +358,18 @@ export const useStudio = create<StudioState>()(
       } catch {
         return false;
       }
+    },
+    
+    addImportedAsset: (asset) => {
+      set((state) => ({
+        importedAssets: [...state.importedAssets, asset]
+      }));
+    },
+    
+    removeImportedAsset: (id) => {
+      set((state) => ({
+        importedAssets: state.importedAssets.filter(a => a.id !== id)
+      }));
     }
   }))
 );

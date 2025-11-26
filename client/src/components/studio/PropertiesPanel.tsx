@@ -1,8 +1,12 @@
 import { useStudio } from "@/lib/stores/useStudio";
 import { X, Move, RotateCcw, Maximize, Palette } from "lucide-react";
+import { useState } from "react";
+import { LuaScriptEditor } from "./LuaScriptEditor";
+import { AssetImporter } from "./AssetImporter";
 
 export function PropertiesPanel() {
   const { objects, selectedObjectId, updateObject, selectObject } = useStudio();
+  const [activeTab, setActiveTab] = useState<"properties" | "script" | "assets">("properties");
   
   const selectedObject = objects.find((obj) => obj.id === selectedObjectId);
   
@@ -42,7 +46,7 @@ export function PropertiesPanel() {
   return (
     <div className="w-72 bg-slate-800 border-l border-slate-700 p-4 overflow-auto">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-white">Properties</h2>
+        <h2 className="text-lg font-semibold text-white">Inspector</h2>
         <button
           onClick={() => selectObject(null)}
           className="p-1 text-slate-400 hover:text-white transition"
@@ -51,7 +55,41 @@ export function PropertiesPanel() {
         </button>
       </div>
       
+      <div className="flex gap-1 mb-4 border-b border-slate-700">
+        <button
+          onClick={() => setActiveTab("properties")}
+          className={`px-3 py-2 text-xs font-medium transition ${
+            activeTab === "properties"
+              ? "text-blue-400 border-b-2 border-blue-400"
+              : "text-slate-400 hover:text-slate-300"
+          }`}
+        >
+          Props
+        </button>
+        <button
+          onClick={() => setActiveTab("script")}
+          className={`px-3 py-2 text-xs font-medium transition ${
+            activeTab === "script"
+              ? "text-blue-400 border-b-2 border-blue-400"
+              : "text-slate-400 hover:text-slate-300"
+          }`}
+        >
+          Script
+        </button>
+        <button
+          onClick={() => setActiveTab("assets")}
+          className={`px-3 py-2 text-xs font-medium transition ${
+            activeTab === "assets"
+              ? "text-blue-400 border-b-2 border-blue-400"
+              : "text-slate-400 hover:text-slate-300"
+          }`}
+        >
+          Assets
+        </button>
+      </div>
+      
       <div className="space-y-4">
+        {activeTab === "properties" && (
         <div>
           <label className="block text-sm text-slate-400 mb-1">Name</label>
           <input
