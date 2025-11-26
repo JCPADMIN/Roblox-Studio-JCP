@@ -11,108 +11,140 @@ interface Avatar3DCustomizerProps {
 
 function Avatar3DModel({ avatar }: { avatar: PlayerAvatar }) {
   const bodyScales: Record<string, number> = {
-    slim: 0.7,
+    slim: 0.8,
     normal: 1,
-    athletic: 1.2,
-    bulky: 1.4
+    athletic: 1.15,
+    bulky: 1.3
   };
 
   const bodyScale = bodyScales[avatar.bodyType];
 
   return (
     <group>
-      {/* Head */}
-      <mesh position={[0, 1.2, 0]} scale={0.5}>
-        <sphereGeometry args={[1, 32, 32]} />
+      {/* Head - Large cube */}
+      <mesh position={[0, 1.0, 0]} scale={[0.45, 0.45, 0.45]}>
+        <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.skinColor} />
       </mesh>
 
-      {/* Hair */}
-      <mesh position={[0, 1.35, 0]} scale={[0.55, 0.3, 0.5]}>
+      {/* Eyes - Flat squares */}
+      <mesh position={[-0.1, 1.05, 0.225]}>
+        <boxGeometry args={[0.1, 0.12, 0.02]} />
+        <meshStandardMaterial color={avatar.eyeColor} />
+      </mesh>
+      <mesh position={[0.1, 1.05, 0.225]}>
+        <boxGeometry args={[0.1, 0.12, 0.02]} />
+        <meshStandardMaterial color={avatar.eyeColor} />
+      </mesh>
+
+      {/* Hair - Cubic block on top */}
+      <mesh position={[0, 1.28, 0]} scale={[0.5, 0.35, 0.48]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.hairColor} />
       </mesh>
 
-      {/* Eyes */}
-      <mesh position={[-0.15, 1.25, 0.45]}>
-        <sphereGeometry args={[0.08, 16, 16]} />
-        <meshStandardMaterial color={avatar.eyeColor} />
-      </mesh>
-      <mesh position={[0.15, 1.25, 0.45]}>
-        <sphereGeometry args={[0.08, 16, 16]} />
-        <meshStandardMaterial color={avatar.eyeColor} />
-      </mesh>
-
-      {/* Glasses if selected */}
+      {/* Glasses if selected - Simple boxes */}
       {avatar.glassesType !== 'none' && (
         <>
-          <mesh position={[-0.15, 1.25, 0.5]}>
-            <boxGeometry args={[0.16, 0.12, 0.05]} />
+          <mesh position={[-0.1, 1.05, 0.23]}>
+            <boxGeometry args={[0.12, 0.14, 0.05]} />
             <meshStandardMaterial color={avatar.glassesColor} />
           </mesh>
-          <mesh position={[0.15, 1.25, 0.5]}>
-            <boxGeometry args={[0.16, 0.12, 0.05]} />
+          <mesh position={[0.1, 1.05, 0.23]}>
+            <boxGeometry args={[0.12, 0.14, 0.05]} />
             <meshStandardMaterial color={avatar.glassesColor} />
           </mesh>
         </>
       )}
 
-      {/* Body/Torso */}
-      <mesh position={[0, 0.6, 0]} scale={[bodyScale * 0.6, 0.8, bodyScale * 0.4]}>
+      {/* Torso - Main body cube */}
+      <mesh position={[0, 0.55, 0]} scale={[bodyScale * 0.5, 0.7, bodyScale * 0.35]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.shirtColor} />
       </mesh>
 
-      {/* Shoulder Pads if selected */}
+      {/* Shoulder Pads */}
       {avatar.shoulderpadType !== 'none' && (
         <>
-          <mesh position={[-0.5 * bodyScale, 0.8, 0]} scale={[0.3 * bodyScale, 0.3, 0.3 * bodyScale]}>
+          <mesh position={[-bodyScale * 0.4, 0.75, 0]} scale={[0.25 * bodyScale, 0.3, 0.25 * bodyScale]}>
             <boxGeometry args={[1, 1, 1]} />
             <meshStandardMaterial color={avatar.shoulderpadColor} />
           </mesh>
-          <mesh position={[0.5 * bodyScale, 0.8, 0]} scale={[0.3 * bodyScale, 0.3, 0.3 * bodyScale]}>
+          <mesh position={[bodyScale * 0.4, 0.75, 0]} scale={[0.25 * bodyScale, 0.3, 0.25 * bodyScale]}>
             <boxGeometry args={[1, 1, 1]} />
             <meshStandardMaterial color={avatar.shoulderpadColor} />
           </mesh>
         </>
       )}
 
-      {/* Arms */}
-      <mesh position={[-0.5 * bodyScale, 0.5, 0]} scale={[0.2, 0.7, 0.2]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={avatar.armsColor} />
-      </mesh>
-      <mesh position={[0.5 * bodyScale, 0.5, 0]} scale={[0.2, 0.7, 0.2]}>
+      {/* Left Arm - Thick cube */}
+      <mesh position={[-bodyScale * 0.4, 0.55, 0]} scale={[0.2 * bodyScale, 0.65, 0.2 * bodyScale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.armsColor} />
       </mesh>
 
-      {/* Legs */}
-      <mesh position={[-0.15 * bodyScale, 0, 0]} scale={[0.25, 0.6, 0.25]}>
+      {/* Right Arm - Thick cube */}
+      <mesh position={[bodyScale * 0.4, 0.55, 0]} scale={[0.2 * bodyScale, 0.65, 0.2 * bodyScale]}>
         <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={avatar.pantsColor} />
+        <meshStandardMaterial color={avatar.armsColor} />
       </mesh>
-      <mesh position={[0.15 * bodyScale, 0, 0]} scale={[0.25, 0.6, 0.25]}>
+
+      {/* Left Leg - Thick cube */}
+      <mesh position={[-bodyScale * 0.15, 0.1, 0]} scale={[0.22, 0.6, 0.22]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.pantsColor} />
       </mesh>
 
-      {/* Shoes */}
-      <mesh position={[-0.15 * bodyScale, -0.35, 0]} scale={[0.3, 0.15, 0.3]}>
+      {/* Right Leg - Thick cube */}
+      <mesh position={[bodyScale * 0.15, 0.1, 0]} scale={[0.22, 0.6, 0.22]}>
         <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={avatar.shoesColor} />
+        <meshStandardMaterial color={avatar.pantsColor} />
       </mesh>
-      <mesh position={[0.15 * bodyScale, -0.35, 0]} scale={[0.3, 0.15, 0.3]}>
+
+      {/* Left Foot */}
+      <mesh position={[-bodyScale * 0.15, -0.3, 0]} scale={[0.26, 0.2, 0.3]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.shoesColor} />
       </mesh>
 
-      {/* Hat if selected */}
+      {/* Right Foot */}
+      <mesh position={[bodyScale * 0.15, -0.3, 0]} scale={[0.26, 0.2, 0.3]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={avatar.shoesColor} />
+      </mesh>
+
+      {/* Hat - Cubic design */}
       {avatar.hatType !== 'none' && (
-        <mesh position={[0, 1.5, 0]} scale={[0.6, 0.3, 0.6]}>
-          <coneGeometry args={[1, 1, 32]} />
-          <meshStandardMaterial color={avatar.hatColor} />
-        </mesh>
+        <>
+          {avatar.hatType === 'cap' && (
+            <mesh position={[0, 1.35, 0.1]} scale={[0.5, 0.25, 0.35]}>
+              <boxGeometry args={[1, 1, 1]} />
+              <meshStandardMaterial color={avatar.hatColor} />
+            </mesh>
+          )}
+          {avatar.hatType === 'crown' && (
+            <>
+              <mesh position={[0, 1.35, 0]} scale={[0.48, 0.15, 0.45]}>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={avatar.hatColor} />
+              </mesh>
+              <mesh position={[-0.15, 1.45, 0]} scale={[0.12, 0.25, 0.12]}>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={avatar.hatColor} />
+              </mesh>
+              <mesh position={[0.15, 1.45, 0]} scale={[0.12, 0.25, 0.12]}>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={avatar.hatColor} />
+              </mesh>
+            </>
+          )}
+          {(avatar.hatType === 'beanie' || avatar.hatType === 'visor') && (
+            <mesh position={[0, 1.3, 0]} scale={[0.5, 0.2, 0.45]}>
+              <boxGeometry args={[1, 1, 1]} />
+              <meshStandardMaterial color={avatar.hatColor} />
+            </mesh>
+          )}
+        </>
       )}
     </group>
   );
@@ -270,25 +302,6 @@ export function Avatar3DCustomizer({ avatar, onAvatarChange }: Avatar3DCustomize
                 <span className="text-slate-300">{avatar.eyeColor}</span>
               </div>
             </div>
-
-            <div>
-              <label className="block text-white font-bold mb-2">Skin Tone</label>
-              <div className="grid grid-cols-2 gap-2">
-                {['light', 'medium', 'dark', 'tan'].map((tone) => (
-                  <button
-                    key={tone}
-                    onClick={() => updateAvatar('skinTone', tone as any)}
-                    className={`py-2 px-3 rounded font-bold transition ${
-                      avatar.skinTone === tone
-                        ? 'bg-blue-500 text-white'
-                        : 'bg-slate-600 text-slate-300 hover:bg-slate-500'
-                    }`}
-                  >
-                    {tone.charAt(0).toUpperCase() + tone.slice(1)}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         );
 
@@ -298,7 +311,7 @@ export function Avatar3DCustomizer({ avatar, onAvatarChange }: Avatar3DCustomize
             <div>
               <label className="block text-white font-bold mb-2">Hat</label>
               <div className="grid grid-cols-2 gap-2 mb-3">
-                {['none', 'cap', 'crown', 'visor', 'beanie', 'tophat'].map((type) => (
+                {['none', 'cap', 'crown', 'visor', 'beanie'].map((type) => (
                   <button
                     key={type}
                     onClick={() => updateAvatar('hatType', type as any)}
@@ -328,7 +341,7 @@ export function Avatar3DCustomizer({ avatar, onAvatarChange }: Avatar3DCustomize
             <div>
               <label className="block text-white font-bold mb-2">Glasses</label>
               <div className="grid grid-cols-2 gap-2 mb-3">
-                {['none', 'round', 'square', 'aviator', 'sunglasses'].map((type) => (
+                {['none', 'round', 'square', 'aviator'].map((type) => (
                   <button
                     key={type}
                     onClick={() => updateAvatar('glassesType', type as any)}
@@ -394,11 +407,11 @@ export function Avatar3DCustomizer({ avatar, onAvatarChange }: Avatar3DCustomize
 
   return (
     <div className="flex flex-col lg:flex-row gap-6">
-      {/* 3D Preview - Left Side */}
+      {/* 3D Preview */}
       <div className="lg:w-2/5 flex flex-col items-center">
         <div className="w-full bg-gradient-to-b from-slate-600 to-slate-800 rounded-lg overflow-hidden border-4 border-blue-500 h-96">
-          <Canvas camera={{ position: [0, 0, 2.5], fov: 50 }}>
-            <ambientLight intensity={0.7} />
+          <Canvas camera={{ position: [0, 0, 2.2], fov: 50 }}>
+            <ambientLight intensity={0.8} />
             <directionalLight position={[5, 5, 5]} intensity={1} castShadow />
             <Avatar3DModel avatar={avatar} />
             <OrbitControls autoRotate autoRotateSpeed={3} />
@@ -407,7 +420,7 @@ export function Avatar3DCustomizer({ avatar, onAvatarChange }: Avatar3DCustomize
         <div className="mt-3 text-center text-slate-300 text-sm">Drag to rotate • Scroll to zoom</div>
       </div>
 
-      {/* Customization Panel - Right Side */}
+      {/* Customization Panel */}
       <div className="lg:w-3/5">
         {/* Tab Navigation */}
         <div className="flex gap-2 mb-6 bg-slate-700 p-2 rounded-lg">
