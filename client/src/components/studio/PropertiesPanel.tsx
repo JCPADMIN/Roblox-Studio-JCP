@@ -3,10 +3,11 @@ import { X, Move, RotateCcw, Maximize, Palette } from "lucide-react";
 import { useState } from "react";
 import { LuaScriptEditor } from "./LuaScriptEditor";
 import { AssetImporter } from "./AssetImporter";
+import { GuiBuilder } from "./GuiBuilder";
 
 export function PropertiesPanel() {
   const { objects, selectedObjectId, updateObject, selectObject } = useStudio();
-  const [activeTab, setActiveTab] = useState<"properties" | "script" | "assets">("properties");
+  const [activeTab, setActiveTab] = useState<"properties" | "script" | "assets" | "gui">("properties");
   
   const selectedObject = objects.find((obj) => obj.id === selectedObjectId);
   
@@ -55,10 +56,10 @@ export function PropertiesPanel() {
         </button>
       </div>
       
-      <div className="flex gap-1 mb-4 border-b border-slate-700">
+      <div className="flex gap-1 mb-4 border-b border-slate-700 overflow-x-auto">
         <button
           onClick={() => setActiveTab("properties")}
-          className={`px-3 py-2 text-xs font-medium transition ${
+          className={`px-3 py-2 text-xs font-medium transition whitespace-nowrap ${
             activeTab === "properties"
               ? "text-blue-400 border-b-2 border-blue-400"
               : "text-slate-400 hover:text-slate-300"
@@ -68,7 +69,7 @@ export function PropertiesPanel() {
         </button>
         <button
           onClick={() => setActiveTab("script")}
-          className={`px-3 py-2 text-xs font-medium transition ${
+          className={`px-3 py-2 text-xs font-medium transition whitespace-nowrap ${
             activeTab === "script"
               ? "text-blue-400 border-b-2 border-blue-400"
               : "text-slate-400 hover:text-slate-300"
@@ -78,13 +79,23 @@ export function PropertiesPanel() {
         </button>
         <button
           onClick={() => setActiveTab("assets")}
-          className={`px-3 py-2 text-xs font-medium transition ${
+          className={`px-3 py-2 text-xs font-medium transition whitespace-nowrap ${
             activeTab === "assets"
               ? "text-blue-400 border-b-2 border-blue-400"
               : "text-slate-400 hover:text-slate-300"
           }`}
         >
           Assets
+        </button>
+        <button
+          onClick={() => setActiveTab("gui")}
+          className={`px-3 py-2 text-xs font-medium transition whitespace-nowrap ${
+            activeTab === "gui"
+              ? "text-blue-400 border-b-2 border-blue-400"
+              : "text-slate-400 hover:text-slate-300"
+          }`}
+        >
+          GUI
         </button>
       </div>
       
@@ -227,6 +238,10 @@ export function PropertiesPanel() {
         
         {activeTab === "assets" && (
           <AssetImporter />
+        )}
+        
+        {activeTab === "gui" && (
+          <GuiBuilder />
         )}
       </div>
     </div>

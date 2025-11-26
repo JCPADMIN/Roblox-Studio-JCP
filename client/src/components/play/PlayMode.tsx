@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import { PlayScene } from "./PlayScene";
 import { PlayHUD } from "./PlayHUD";
+import { PlayerGuiRenderer } from "./PlayerGuiRenderer";
 
 const controls = [
   { name: "forward", keys: ["KeyW", "ArrowUp"] },
@@ -36,6 +37,7 @@ export function PlayMode() {
             <PlayScene />
           </Suspense>
         </Canvas>
+        <PlayerGuiRenderer />
         <PlayHUD />
       </KeyboardControls>
     </div>
