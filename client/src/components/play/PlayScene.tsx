@@ -155,7 +155,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
   const currentAvatar = avatar || defaultAvatar;
 
   return (
-    <group scale={scale} position={[0, jumpBob, 0]}>
+    <group scale={scale} position={[0, jumpBob, 0]} rotation={[0, Math.PI, 0]}>
       {/* Head */}
       <mesh position={[0, 1.1, 0]} scale={[0.35, 0.35, 0.35]} castShadow receiveShadow>
         <boxGeometry args={[1, 1, 1]} />
@@ -217,7 +217,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       )}
 
       {/* Left Arm Joint */}
-      <group position={[-0.25, 0.78, 0]} rotation={[armSwing * 0.6, 0, 0]}>
+      <group position={[-0.25, 0.78 + jumpBob * 0.3, 0]} rotation={[armSwing * 0.6 - jumpBob * 1.5, 0, 0]}>
         <mesh position={[0, -0.25, 0]} scale={[0.12, 0.5, 0.12]} castShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.armsColor} />
@@ -225,7 +225,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       </group>
 
       {/* Right Arm Joint */}
-      <group position={[0.25, 0.78, 0]} rotation={[-armSwing * 0.6, 0, 0]}>
+      <group position={[0.25, 0.78 + jumpBob * 0.3, 0]} rotation={[-armSwing * 0.6 + jumpBob * 1.5, 0, 0]}>
         <mesh position={[0, -0.25, 0]} scale={[0.12, 0.5, 0.12]} castShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.armsColor} />
