@@ -93,7 +93,7 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
     : rotation;
   
   const isBaseplate = object.id === "baseplate";
-  const usesTexture = (object.type === "platform" || object.type === "baseplate") && isBaseplate;
+  const usesTexture = object.type === "platform" && isBaseplate;
   
   return (
     <mesh
@@ -337,30 +337,44 @@ function getSkyboxProps(skybox: SkyboxType) {
 
 export function PlayScene() {
   const { objects, worldSettings, updateObject } = useStudio();
-  const controlsRef = useRef<any>(null);
-  const isActiveMountRef = useRef(true);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const isMountedRef = useRef(true);
   
   useEffect(() => {
-    isActiveMountRef.current = true;
+    isMountedRef.current = true;
     
-    const handleClick = () => {
-      if (isActiveMountRef.current && controlsRef.current?.domElement && document.body.contains(controlsRef.current.domElement)) {
-        try {
-          controlsRef.current.lock();
-        } catch (e) {
-          // Silently fail if pointer lock is not available or element not in DOM
+    const canvas = document.querySelector('canvas');
+    if (canvas) canvasRef.current = canvas;
+    
+    const handlePointerLockRequest = () => {
+      if (!isMountedRef.current || !canvasRef.current || !document.body.contains(canvasRef.current)) return;
+      
+      try {
+        if (!document.pointerLockElement) {
+          canvasRef.current.requestPointerLock?.();
         }
+      } catch (e) {
+        // Silently ignore pointer lock errors
       }
     };
     
-    document.addEventListener('click', handleClick, { capture: true });
+    // Only attach listener on-demand (after click)
+    const tempListener = (e: PointerEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'CANVAS') {
+        handlePointerLockRequest();
+      }
+    };
+    
+    document.addEventListener('click', tempListener, true);
     return () => {
-      isActiveMountRef.current = false;
-      document.removeEventListener('click', handleClick, { capture: true });
+      isMountedRef.current = false;
+      canvasRef.current = null;
+      document.removeEventListener('click', tempListener, true);
     };
   }, []);
 
   useEffect(() => {
+    luaEngine.setAllObjects(objects);
     objects.forEach((obj) => {
       if (obj.script) {
         luaEngine.addScript(obj.id, obj.script);

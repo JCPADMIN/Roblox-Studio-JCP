@@ -1,4 +1,6 @@
 import { WorldObject } from './stores/useStudio';
+import { createScriptContext } from './scriptingAPI';
+import { gameMechanics } from './gameMechanics';
 
 export interface LuaObjectContext {
   position: [number, number, number];
@@ -13,7 +15,9 @@ export interface LuaObjectContext {
 export class LuaEngine {
   private scripts: Map<string, string> = new Map();
   private contexts: Map<string, LuaObjectContext> = new Map();
+  private allObjects: WorldObject[] = [];
   private deltaTime: number = 0;
+  private projectileCallback: (speed: number, damage: number) => void = () => {};
 
   addScript(objectId: string, script: string) {
     this.scripts.set(objectId, script);
@@ -25,6 +29,14 @@ export class LuaEngine {
 
   updateContext(objectId: string, context: LuaObjectContext) {
     this.contexts.set(objectId, { ...context });
+  }
+
+  setAllObjects(objects: WorldObject[]) {
+    this.allObjects = objects;
+  }
+
+  setProjectileCallback(callback: (speed: number, damage: number) => void) {
+    this.projectileCallback = callback;
   }
 
   getContext(objectId: string): LuaObjectContext | undefined {
@@ -39,27 +51,39 @@ export class LuaEngine {
     if (!context) return null;
 
     try {
-      // Simple script execution with basic variable substitution
-      // Supports: object.position, object.rotation, object.scale, dt (deltaTime)
+      const object: WorldObject = {
+        id: context.id,
+        type: context.type as any,
+        position: [...context.position],
+        rotation: [...context.rotation],
+        scale: [...context.scale],
+        color: "#FFFFFF",
+        name: context.name,
+      };
+
+      // Create rich scripting context
+      const scriptContext = createScriptContext(
+        object,
+        this.deltaTime,
+        this.allObjects,
+        (speed, damage) => this.projectileCallback(speed, damage)
+      );
+
       const executeCode = `
-        const object = {
-          position: [${context.position[0]}, ${context.position[1]}, ${context.position[2]}],
-          rotation: [${context.rotation[0]}, ${context.rotation[1]}, ${context.rotation[2]}],
-          scale: [${context.scale[0]}, ${context.scale[1]}, ${context.scale[2]}],
-          id: "${context.id}",
-          type: "${context.type}",
-          name: "${context.name}"
-        };
-        const dt = ${this.deltaTime};
+        const object = scriptContext.object;
+        const dt = scriptContext.dt;
+        const world = scriptContext.world;
+        const game = scriptContext.game;
         const math = Math;
+        const print = scriptContext.print;
         
         ${script}
         
         object
       `;
 
-      // Use Function constructor for execution in isolated scope
-      const result = new Function(executeCode)();
+      // Execute with full context
+      const result = new Function('scriptContext', executeCode)(scriptContext);
 
       // Return updated properties
       if (result) {
@@ -83,7 +107,7 @@ export class LuaEngine {
 
       return null;
     } catch (error) {
-      console.error(`Lua script error for object ${objectId}:`, error);
+      console.error(`Script error for object ${objectId}:`, error);
       return null;
     }
   }

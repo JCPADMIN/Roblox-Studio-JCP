@@ -1,11 +1,14 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { X, Pencil, Home, Move, MousePointer } from "lucide-react";
+import { Pencil, Home, MousePointer, Heart, Zap } from "lucide-react";
 import { useState, useEffect } from "react";
+import { gameMechanics } from "@/lib/gameMechanics";
 
 export function PlayHUD() {
   const { setMode, currentWorld } = useStudio();
   const [isLocked, setIsLocked] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
+  const [playerHealth, setPlayerHealth] = useState(100);
+  const [projectileCount, setProjectileCount] = useState(0);
   
   useEffect(() => {
     const handleLockChange = () => {
@@ -15,8 +18,20 @@ export function PlayHUD() {
       }
     };
     
+    const updateGameState = () => {
+      const health = gameMechanics.getHealth('player');
+      setPlayerHealth(health.current);
+      const projectiles = gameMechanics.getProjectiles();
+      setProjectileCount(projectiles.length);
+    };
+
+    const interval = setInterval(updateGameState, 100);
+    
     document.addEventListener('pointerlockchange', handleLockChange);
-    return () => document.removeEventListener('pointerlockchange', handleLockChange);
+    return () => {
+      document.removeEventListener('pointerlockchange', handleLockChange);
+      clearInterval(interval);
+    };
   }, []);
   
   const handleExit = () => {
@@ -111,9 +126,31 @@ export function PlayHUD() {
       )}
       
       {isLocked && (
-        <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-4 py-2 rounded-lg text-white/70 text-sm">
-          <p>Press <kbd className="bg-white/20 px-2 py-0.5 rounded mx-1">ESC</kbd> to unlock cursor</p>
-        </div>
+        <>
+          <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-4 py-2 rounded-lg text-white/70 text-sm">
+            <p>Press <kbd className="bg-white/20 px-2 py-0.5 rounded mx-1">ESC</kbd> to unlock cursor</p>
+          </div>
+          
+          <div className="absolute bottom-4 right-4 flex gap-4">
+            <div className="bg-black/60 backdrop-blur-sm px-4 py-3 rounded-lg flex items-center gap-3">
+              <Heart className="w-5 h-5 text-red-500" />
+              <div className="w-24 h-6 bg-slate-700 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-gradient-to-r from-green-500 to-red-500 transition-all duration-200"
+                  style={{ width: `${Math.max(0, playerHealth)}%` }}
+                />
+              </div>
+              <span className="text-white font-semibold text-sm">{Math.max(0, Math.floor(playerHealth))}</span>
+            </div>
+            
+            {projectileCount > 0 && (
+              <div className="bg-black/60 backdrop-blur-sm px-4 py-3 rounded-lg flex items-center gap-2">
+                <Zap className="w-5 h-5 text-yellow-400" />
+                <span className="text-white font-semibold text-sm">{projectileCount}</span>
+              </div>
+            )}
+          </div>
+        </>
       )}
     </>
   );
