@@ -1,4 +1,4 @@
-import { useRef, useEffect, useMemo } from "react";
+import { useRef, useEffect, useMemo, useState } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import { useKeyboardControls, Sky, useTexture } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
@@ -148,11 +148,20 @@ function getObjectAABB(obj: WorldObject): AABB {
   };
 }
 
-function PlayerAvatar({ scale }: { scale: number }) {
+interface PlayerAvatarProps {
+  scale: number;
+  armSwing?: number;
+  legSwing?: number;
+}
+
+function PlayerAvatar({ scale, armSwing = 0, legSwing = 0 }: PlayerAvatarProps) {
   const { profile } = useProfile();
   const avatar = profile?.avatar;
   
   if (!avatar) return null;
+
+  const armSwingRad = armSwing * Math.PI * 0.4; // Max 40 degrees swing
+  const legSwingRad = legSwing * Math.PI * 0.35; // Max 35 degrees swing
 
   return (
     <group>
@@ -212,41 +221,49 @@ function PlayerAvatar({ scale }: { scale: number }) {
         </>
       )}
 
-      {/* Left Arm - Slim */}
-      <mesh position={[-0.25 * scale, 0.41 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={avatar.armsColor} />
-      </mesh>
+      {/* Left Arm - Animated */}
+      <group rotation={[armSwingRad, 0, 0]}>
+        <mesh position={[-0.25 * scale, 0.41 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={avatar.armsColor} />
+        </mesh>
+      </group>
 
-      {/* Right Arm - Slim */}
-      <mesh position={[0.25 * scale, 0.41 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={avatar.armsColor} />
-      </mesh>
+      {/* Right Arm - Animated (opposite swing) */}
+      <group rotation={[-armSwingRad, 0, 0]}>
+        <mesh position={[0.25 * scale, 0.41 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={avatar.armsColor} />
+        </mesh>
+      </group>
 
-      {/* Left Leg - Slim */}
-      <mesh position={[-0.1 * scale, 0.01 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={avatar.pantsColor} />
-      </mesh>
+      {/* Left Leg - Animated */}
+      <group rotation={[legSwingRad, 0, 0]}>
+        <mesh position={[-0.1 * scale, 0.01 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={avatar.pantsColor} />
+        </mesh>
 
-      {/* Right Leg - Slim */}
-      <mesh position={[0.1 * scale, 0.01 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={avatar.pantsColor} />
-      </mesh>
+        {/* Left Foot */}
+        <mesh position={[-0.1 * scale, -0.34 * scale, 0]} scale={[0.17 * scale, 0.12 * scale, 0.17 * scale]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={avatar.shoesColor} />
+        </mesh>
+      </group>
 
-      {/* Left Foot */}
-      <mesh position={[-0.1 * scale, -0.34 * scale, 0]} scale={[0.17 * scale, 0.12 * scale, 0.17 * scale]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={avatar.shoesColor} />
-      </mesh>
+      {/* Right Leg - Animated (opposite swing) */}
+      <group rotation={[-legSwingRad, 0, 0]}>
+        <mesh position={[0.1 * scale, 0.01 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={avatar.pantsColor} />
+        </mesh>
 
-      {/* Right Foot */}
-      <mesh position={[0.1 * scale, -0.34 * scale, 0]} scale={[0.17 * scale, 0.12 * scale, 0.17 * scale]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={avatar.shoesColor} />
-      </mesh>
+        {/* Right Foot */}
+        <mesh position={[0.1 * scale, -0.34 * scale, 0]} scale={[0.17 * scale, 0.12 * scale, 0.17 * scale]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={avatar.shoesColor} />
+        </mesh>
+      </group>
 
       {/* Hat */}
       {avatar.hatType !== 'none' && (
@@ -296,6 +313,9 @@ function Player() {
   const playerYaw = useRef(0);
   const playerPitch = useRef(0);
   const isInitialized = useRef(false);
+  const animationTime = useRef(0);
+  const armSwing = useRef(0);
+  const legSwing = useRef(0);
   
   const playerRadius = 0.4;
   const playerHeight = 1.8;
@@ -405,6 +425,25 @@ function Player() {
       moveZ = (moveZ / length) * moveSpeed;
     }
     
+    // Update animation based on movement
+    const isMoving = length > 0;
+    if (isMoving) {
+      animationTime.current += dt * (keys.sprint ? 2 : 1);
+      armSwing.current = Math.sin(animationTime.current * 4) * (keys.sprint ? 1.5 : 1);
+      legSwing.current = Math.sin(animationTime.current * 4) * (keys.sprint ? 1.2 : 1);
+    } else {
+      animationTime.current = 0;
+      armSwing.current *= 0.9;
+      legSwing.current *= 0.9;
+    }
+    
+    // Update avatar animation
+    if (playerRef.current.children[0]) {
+      const avatarGroup = playerRef.current.children[0] as THREE.Group;
+      avatarGroup.userData.armSwing = armSwing.current;
+      avatarGroup.userData.legSwing = legSwing.current;
+    }
+    
     velocity.current.x = moveX;
     velocity.current.z = moveZ;
     velocity.current.y += gravity * dt;
@@ -483,7 +522,27 @@ function Player() {
   
   return (
     <group ref={playerRef}>
-      <PlayerAvatar scale={1} />
+      <PlayerAvatarAnimated scale={1} />
+    </group>
+  );
+}
+
+function PlayerAvatarAnimated({ scale }: { scale: number }) {
+  const playerRef = useRef<THREE.Group>(null);
+  const [armSwing, setArmSwing] = useState(0);
+  const [legSwing, setLegSwing] = useState(0);
+
+  useFrame(() => {
+    if (playerRef.current?.parent && playerRef.current.parent instanceof THREE.Group) {
+      const parent = playerRef.current.parent;
+      setArmSwing(parent.userData.armSwing || 0);
+      setLegSwing(parent.userData.legSwing || 0);
+    }
+  });
+
+  return (
+    <group ref={playerRef}>
+      <PlayerAvatar scale={scale} armSwing={armSwing} legSwing={legSwing} />
     </group>
   );
 }
