@@ -216,10 +216,13 @@ function Player() {
   }, []);
   
   useEffect(() => {
+    // Initialize camera on mount - Player will control it in useFrame
     if (playerRef.current) {
-      camera.position.set(0, 5, 10);
+      const spawnPoint = getSpawnPoint();
+      camera.position.set(spawnPoint[0] - 5, spawnPoint[1] + 2.5, spawnPoint[2] + 5);
+      camera.lookAt(spawnPoint[0], spawnPoint[1], spawnPoint[2]);
     }
-  }, [camera]);
+  }, []);
 
   useFrame((state, delta) => {
     if (!playerRef.current) return;
