@@ -146,6 +146,29 @@ export function GameSettings() {
                   </span>
                 </div>
               </div>
+
+              {/* Touch Sensitivity (Mobile Swipe) */}
+              <div>
+                <label className="block text-white font-semibold mb-2">
+                  Touch Sensitivity (Mobile Swipe)
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min="0.002"
+                    max="0.03"
+                    step="0.001"
+                    value={settings.touchSensitivity}
+                    onChange={(e) =>
+                      updateSetting("touchSensitivity", parseFloat(e.target.value))
+                    }
+                    className="flex-1 h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <span className="text-slate-300 font-mono w-12">
+                    {settings.touchSensitivity.toFixed(3)}
+                  </span>
+                </div>
+              </div>
             </div>
 
             {/* Buttons */}

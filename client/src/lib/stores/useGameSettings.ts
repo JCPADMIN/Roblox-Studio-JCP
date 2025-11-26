@@ -5,6 +5,7 @@ export interface GameSettings {
   cameraDistance: number;
   cameraHeight: number;
   mouseSensitivity: number;
+  touchSensitivity: number;
   fov: number;
 }
 
@@ -19,6 +20,7 @@ const defaultSettings: GameSettings = {
   cameraDistance: 5,
   cameraHeight: 2.5,
   mouseSensitivity: 0.005,
+  touchSensitivity: 0.01,
   fov: 75,
 };
 

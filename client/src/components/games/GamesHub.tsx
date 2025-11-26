@@ -4,6 +4,7 @@ import { useProfile } from '@/lib/stores/useProfile';
 import { generateObbyGame } from '@/lib/games/obbyGenerator';
 import { generateDeathrunGame } from '@/lib/games/deathrunGenerator';
 import { generateCoinCollectorGame } from '@/lib/games/coinCollectorGenerator';
+import { generateSurvivalGame } from '@/lib/games/survivalGenerator';
 import { Gamepad2, Users, Trophy } from 'lucide-react';
 
 interface Game {
@@ -52,6 +53,16 @@ export function GamesHub() {
       difficulty: 'Easy',
       type: 'builtin',
       generator: generateCoinCollectorGame
+    },
+    {
+      id: 'survival',
+      name: 'Survival',
+      description: 'Survive in the wilderness with food, health, and stamina',
+      icon: '🏕️',
+      playerCount: 15,
+      difficulty: 'Medium',
+      type: 'builtin',
+      generator: generateSurvivalGame
     },
   ];
 

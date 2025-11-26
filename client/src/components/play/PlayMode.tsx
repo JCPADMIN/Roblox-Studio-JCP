@@ -5,6 +5,7 @@ import { PlayScene } from "./PlayScene";
 import { PlayHUD } from "./PlayHUD";
 import { GameUI } from "./GameUI";
 import { GameSettings } from "./GameSettings";
+import { SurvivalUI } from "./SurvivalUI";
 import { PlayerGuiRenderer } from "./PlayerGuiRenderer";
 import { MobileTouchControls } from "./MobileTouchControls";
 import { MultiplayerChat } from "./MultiplayerChat";
@@ -140,6 +141,7 @@ export function PlayMode() {
         <PlayerGuiRenderer />
         <PlayHUD />
         <GameUI score={score} timeElapsed={timeElapsed} />
+        <SurvivalUI />
         <GameSettings />
         {isMultiplayer && (
           <>

@@ -1,95 +1,94 @@
-# Roblox Studio Clone
+# Roblox Studio Clone - Survival Game Edition
 
 ## Overview
-A simplified 3D world builder and player inspired by Roblox Studio. Users can create 3D worlds using basic primitives, manipulate objects, and then play/explore their creations in first-person mode.
+A comprehensive 3D world builder with survival game mechanics. Users can create worlds in Studio mode, play survival games with health/food/stamina systems, and experience first-person/third-person gameplay on desktop and mobile.
 
-## Recent Changes
-- **Nov 26, 2025**: Multi-device responsive improvements and Crab Rave integration
-  - Fixed Crab Rave background music for built-in games (Obstacle Course)
-  - Added `setCurrentWorld` function to properly set world name for game detection
-  - Made entire UI responsive for mobile, tablet, and desktop devices
-  - Touch controls optimized for all screen sizes
-  - Game UI (timer, shop, music button) scales appropriately on all devices
-  - Buttons and spacing responsive with `sm:` breakpoints
+## Recent Changes (Nov 26, 2025)
+- **Survival Game Mode**: Full survival mechanics with health, food, stamina systems
+  - Food depletes over time; health drops if hungry
+  - Stamina regenerates when not sprinting
+  - Visual health bars with color indicators (green/yellow/red)
+  - Wilderness environment with trees, food sources, water, shelter, enemies (placeholder)
+- **Touch Sensitivity Setting**: Added to Settings panel for mobile swipe camera control
+  - Separate from mouse sensitivity for better mobile UX
+  - Adjustable range: 0.002 - 0.03
+- **Mobile Swipe Camera**: Full-screen swipe to look around, uses touchSensitivity setting
+- **Movement Joystick**: Left-side virtual joystick for WASD movement on mobile
+- **Responsive UI**: All game UI (health bars, timer, shop) scales for mobile/tablet/desktop
 
 ## Project Architecture
 
 ### Tech Stack
-- **Frontend**: React, Three.js, React Three Fiber, Tailwind CSS (responsive design)
+- **Frontend**: React, Three.js, React Three Fiber, Tailwind CSS
 - **Backend**: Express.js
 - **State Management**: Zustand
 - **Build**: Vite
-- **Audio**: HTML5 Audio API with loop support
+- **Audio**: HTML5 Audio API
 
 ### Directory Structure
 ```
-client/
-├── src/
-│   ├── components/
-│   │   ├── home/         # Home page
-│   │   ├── studio/       # 3D editor components
-│   │   ├── play/         # Play mode components (mobile touch controls)
-│   │   ├── games/        # Built-in games hub
-│   │   ├── gallery/      # World gallery
-│   │   └── ui/           # Shared UI components
-│   ├── lib/
-│   │   ├── stores/       # Zustand stores (useAudio, useStudio, etc)
-│   │   └── utils.ts      # Utility functions
-│   └── App.tsx           # Main app router
-├── public/
-│   ├── textures/         # Available textures
-│   └── sounds/           # Audio files (background.mp3, crab-rave.mp3, etc)
-server/
-├── app.ts                # Express app setup
-├── routes.ts             # API routes
-└── storage.ts            # Storage interface
+client/src/
+├── components/play/
+│   ├── PlayMode.tsx       # Main play container
+│   ├── PlayScene.tsx      # 3D scene with player/camera
+│   ├── SurvivalUI.tsx     # Health/food/stamina bars
+│   ├── MobileTouchControls.tsx  # Movement + swipe camera
+│   ├── GameUI.tsx         # Timer and shop
+│   ├── GameSettings.tsx   # Settings panel with touch sensitivity
+├── lib/stores/
+│   ├── useStudio.tsx      # World editor state
+│   ├── useGameSettings.ts # Game settings (mouse, touch, camera, FOV)
+│   ├── useSurvivalStats.ts # Health, food, stamina
+│   ├── useMobileCamera.ts # Mobile touch look input
+├── lib/games/
+│   ├── survivalGenerator.ts # Survival world generation
+│   ├── obbyGenerator.ts     # Obstacle course
+│   ├── deathrunGenerator.ts # Death run
+│   ├── coinCollectorGenerator.ts # Coin collector
 ```
 
-### Key Components
+### Games Available
+1. **Obstacle Course** - Platform navigation game with Crab Rave music
+2. **Death Run** - Survival game with deadly traps
+3. **Coin Collector** - Sandbox coin collection
+4. **Survival** 🏕️ - NEW: Wilderness survival with health/food/stamina mechanics
 
-#### Stores (Zustand)
-- `useStudio`: Main application state (mode, tool, objects, world, `setCurrentWorld`)
-- `useAudio`: Audio management with background music support
-- `useWorldStorage`: Local storage persistence for worlds
-- `useGame`: Game phase management
-- `useProfile`: Player profile data
+### Key Systems
 
-#### Modes
-1. **Home**: Landing page with quick actions
-2. **Studio**: 3D editor for creating worlds
-3. **Play**: First-person exploration with responsive UI and touch controls
-4. **Games**: Built-in games hub (Obstacle Course plays Crab Rave)
-5. **Gallery**: Browse and manage saved worlds
-6. **Profile**: Player customization
+#### Survival Mechanics
+- **Health**: Decreases if food is low; max 100
+- **Food**: Depletes over time; restores by collecting berries
+- **Stamina**: Used for sprinting; regenerates when idle
+- Visual bars with color coding
 
-### Object Types
-- Cube, Sphere, Cylinder, Platform, Wedge, Ramp, Stairs, Arch, Spawn, Torus, Cone
+#### Mobile Controls
+- **Movement**: Left-side virtual joystick (WASD)
+- **Camera**: Full-screen swipe (uses touchSensitivity setting)
+- **Jump**: Bottom-right button
+- **Settings**: Adjustable touch sensitivity (0.002 - 0.03)
 
-### Tools
-- Select, Move, Rotate, Scale, Add Object
-
-### Controls
-- **Desktop**: WASD to move, Space to jump, Shift to sprint, Mouse to look around, Right-click + drag to rotate camera
-- **Mobile/Tablet**: On-screen touch buttons (responsive, appears on screens < 1024px wide)
-- **Audio**: Music/Volume button and Shop accessible on all devices
+#### Game Settings (All Devices)
+- Arrow Rotation Speed
+- Mouse Sensitivity
+- **Touch Sensitivity** (mobile swipe camera)
+- Camera Distance
+- Camera Height
+- Field of View (FOV)
 
 ## User Preferences
 - Dark theme by default
-- Grid snap enabled by default
-- Responsive design for all screen sizes
+- Responsive design for all screen sizes (mobile/tablet/desktop)
+- Settings apply across all devices
 
 ## Development Notes
-- Uses React Three Fiber for 3D rendering
-- TransformControls from drei for object manipulation
-- PointerLockControls for first-person camera
-- Local storage for world persistence (no database required for MVP)
-- Background music (Crab Rave) auto-plays for built-in games
-- Touch controls use responsive Tailwind classes (`lg:hidden`, `sm:` breakpoints)
-- Responsive UI uses mobile-first approach with scaling up for larger screens
+- Survival game world includes trees, berries, water, shelter, placeholder enemy
+- Swipe camera respects touchSensitivity setting from Settings menu
+- Food consumption simulates survival pressure
+- Health bars update in real-time
+- WebSocket errors are harmless Vite HMR development-only messages
+- Enemies placeholder - to be implemented with AI later
 
-## Multi-Device Compatibility
-- **Mobile**: Touch controls visible, UI scales to fit screen, shop modal scrollable
-- **Tablet**: Touch controls available with medium-sized buttons
-- **Desktop**: Full keyboard controls, optimized UI layout
-- Breakpoints: `sm:` (640px), `md:` (768px), `lg:` (1024px), `xl:` (1280px)
-
+## Multi-Device Support
+- **Mobile**: Full survival UI, movement joystick, swipe camera, touch sensitivity setting
+- **Tablet**: Responsive buttons and bars
+- **Desktop**: Full keyboard controls, mouse camera, traditional settings

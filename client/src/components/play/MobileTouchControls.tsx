@@ -110,8 +110,8 @@ export function MobileTouchControls() {
     
     lastCameraPos.current = { x: touch.clientX, y: touch.clientY };
     
-    // Apply game settings sensitivity to swipe
-    const sensitivity = settings.mouseSensitivity * 0.01; // Scale down for touch
+    // Apply touch sensitivity setting
+    const sensitivity = settings.touchSensitivity;
     setLookDelta(deltaX * sensitivity, deltaY * sensitivity);
   };
 
