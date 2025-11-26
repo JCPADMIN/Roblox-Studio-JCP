@@ -1,7 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useState, useEffect } from "react";
 import { KeyboardControls } from "@react-three/drei";
-import { PlayScene } from "./PlayScene";
+import { PlaySceneContainer } from "./PlayScene";
 import { PlayHUD } from "./PlayHUD";
 import { GameUI } from "./GameUI";
 import { GameSettings } from "./GameSettings";
@@ -134,7 +134,7 @@ export function PlayMode() {
           <color attach="background" args={["#87CEEB"]} />
           <fog attach="fog" args={["#87CEEB", 50, 200]} />
           <Suspense fallback={null}>
-            <PlayScene />
+            <PlaySceneContainer />
           </Suspense>
         </Canvas>
         <MobileTouchControls />

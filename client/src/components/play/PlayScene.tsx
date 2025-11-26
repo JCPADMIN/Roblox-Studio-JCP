@@ -242,12 +242,13 @@ export function PlayScene() {
     const { forward, back, left, right, jump, sprint } = getKeys();
     let yaw = camera.rotation.order === "YXZ" ? camera.rotation.y : 0;
     
-    playerPitch.current += useMobileCamera.getState().lookDelta.y;
+    const mobileCameraState = useMobileCamera.getState();
+    playerPitch.current += mobileCameraState.lookY;
     playerPitch.current = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, playerPitch.current));
     
-    yaw += useMobileCamera.getState().lookDelta.x;
+    yaw += mobileCameraState.lookX;
     
-    useMobileCamera.getState().setLookDelta(0, 0);
+    mobileCameraState.setLookDelta(0, 0);
 
     camera.rotation.order = "YXZ";
     camera.rotation.y = yaw;
