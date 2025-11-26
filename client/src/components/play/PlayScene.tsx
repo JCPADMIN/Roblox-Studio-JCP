@@ -337,9 +337,13 @@ function Player() {
   
   return (
     <group ref={playerRef}>
-      <mesh visible={false}>
+      <mesh castShadow receiveShadow>
         <capsuleGeometry args={[playerRadius, playerHeight - playerRadius * 2, 4, 8]} />
-        <meshBasicMaterial color="red" wireframe />
+        <meshStandardMaterial 
+          color="#FF6B6B" 
+          metalness={0.3}
+          roughness={0.8}
+        />
       </mesh>
     </group>
   );
