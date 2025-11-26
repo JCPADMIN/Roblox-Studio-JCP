@@ -11,34 +11,34 @@ interface Avatar3DCustomizerProps {
 
 function Avatar3DModel({ avatar }: { avatar: PlayerAvatar }) {
   const bodyScales: Record<string, number> = {
-    slim: 0.85,
+    slim: 0.8,
     normal: 1,
-    athletic: 1.1,
-    bulky: 1.2
+    athletic: 1.15,
+    bulky: 1.3
   };
 
   const bodyScale = bodyScales[avatar.bodyType];
 
   return (
     <group>
-      {/* Head - Round-ish blocky cube, Roblox style */}
-      <mesh position={[0, 1.15, 0]} scale={[0.5, 0.55, 0.5]}>
+      {/* Head - Large cube */}
+      <mesh position={[0, 1.0, 0]} scale={[0.6, 0.6, 0.6]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.skinColor} />
       </mesh>
 
-      {/* Eyes - Classic Roblox small dots */}
-      <mesh position={[-0.11, 1.18, 0.26]}>
-        <boxGeometry args={[0.07, 0.08, 0.02]} />
+      {/* Eyes - Simple cubes on face */}
+      <mesh position={[-0.15, 1.05, 0.32]}>
+        <boxGeometry args={[0.1, 0.1, 0.05]} />
         <meshStandardMaterial color={avatar.eyeColor} />
       </mesh>
-      <mesh position={[0.11, 1.18, 0.26]}>
-        <boxGeometry args={[0.07, 0.08, 0.02]} />
+      <mesh position={[0.15, 1.05, 0.32]}>
+        <boxGeometry args={[0.1, 0.1, 0.05]} />
         <meshStandardMaterial color={avatar.eyeColor} />
       </mesh>
 
-      {/* Hair/Head accessory - Block on top */}
-      <mesh position={[0, 1.42, 0]} scale={[0.54, 0.3, 0.48]}>
+      {/* Hair - Cubic block on top of head */}
+      <mesh position={[0, 1.35, 0]} scale={[0.65, 0.35, 0.6]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.hairColor} />
       </mesh>
@@ -46,19 +46,19 @@ function Avatar3DModel({ avatar }: { avatar: PlayerAvatar }) {
       {/* Glasses if selected */}
       {avatar.glassesType !== 'none' && (
         <>
-          <mesh position={[-0.11, 1.18, 0.27]}>
-            <boxGeometry args={[0.09, 0.1, 0.05]} />
+          <mesh position={[-0.15, 1.05, 0.33]}>
+            <boxGeometry args={[0.12, 0.12, 0.08]} />
             <meshStandardMaterial color={avatar.glassesColor} />
           </mesh>
-          <mesh position={[0.11, 1.18, 0.27]}>
-            <boxGeometry args={[0.09, 0.1, 0.05]} />
+          <mesh position={[0.15, 1.05, 0.33]}>
+            <boxGeometry args={[0.12, 0.12, 0.08]} />
             <meshStandardMaterial color={avatar.glassesColor} />
           </mesh>
         </>
       )}
 
-      {/* Torso - Main body, classic proportions */}
-      <mesh position={[0, 0.55, 0]} scale={[bodyScale * 0.52, 0.75, bodyScale * 0.35]}>
+      {/* Torso - Large cubic body */}
+      <mesh position={[0, 0.45, 0]} scale={[bodyScale * 0.6, 0.9, bodyScale * 0.4]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.shirtColor} />
       </mesh>
@@ -66,49 +66,49 @@ function Avatar3DModel({ avatar }: { avatar: PlayerAvatar }) {
       {/* Shoulder Pads */}
       {avatar.shoulderpadType !== 'none' && (
         <>
-          <mesh position={[-bodyScale * 0.45, 0.75, 0]} scale={[0.26 * bodyScale, 0.28, 0.26 * bodyScale]}>
+          <mesh position={[-bodyScale * 0.5, 0.75, 0]} scale={[0.3 * bodyScale, 0.35, 0.3 * bodyScale]}>
             <boxGeometry args={[1, 1, 1]} />
             <meshStandardMaterial color={avatar.shoulderpadColor} />
           </mesh>
-          <mesh position={[bodyScale * 0.45, 0.75, 0]} scale={[0.26 * bodyScale, 0.28, 0.26 * bodyScale]}>
+          <mesh position={[bodyScale * 0.5, 0.75, 0]} scale={[0.3 * bodyScale, 0.35, 0.3 * bodyScale]}>
             <boxGeometry args={[1, 1, 1]} />
             <meshStandardMaterial color={avatar.shoulderpadColor} />
           </mesh>
         </>
       )}
 
-      {/* Left Arm */}
-      <mesh position={[-bodyScale * 0.5, 0.55, 0]} scale={[0.22 * bodyScale, 0.7, 0.22 * bodyScale]}>
+      {/* Left Arm - Large cubic block */}
+      <mesh position={[-bodyScale * 0.55, 0.45, 0]} scale={[0.25 * bodyScale, 0.8, 0.25 * bodyScale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.armsColor} />
       </mesh>
 
-      {/* Right Arm */}
-      <mesh position={[bodyScale * 0.5, 0.55, 0]} scale={[0.22 * bodyScale, 0.7, 0.22 * bodyScale]}>
+      {/* Right Arm - Large cubic block */}
+      <mesh position={[bodyScale * 0.55, 0.45, 0]} scale={[0.25 * bodyScale, 0.8, 0.25 * bodyScale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.armsColor} />
       </mesh>
 
-      {/* Left Leg */}
-      <mesh position={[-bodyScale * 0.16, 0.05, 0]} scale={[0.24, 0.65, 0.24]}>
+      {/* Left Leg - Cubic block */}
+      <mesh position={[-bodyScale * 0.18, -0.1, 0]} scale={[0.28, 0.7, 0.28]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.pantsColor} />
       </mesh>
 
-      {/* Right Leg */}
-      <mesh position={[bodyScale * 0.16, 0.05, 0]} scale={[0.24, 0.65, 0.24]}>
+      {/* Right Leg - Cubic block */}
+      <mesh position={[bodyScale * 0.18, -0.1, 0]} scale={[0.28, 0.7, 0.28]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.pantsColor} />
       </mesh>
 
-      {/* Left Foot */}
-      <mesh position={[-bodyScale * 0.16, -0.35, 0]} scale={[0.28, 0.18, 0.28]}>
+      {/* Left Foot - Cube */}
+      <mesh position={[-bodyScale * 0.18, -0.6, 0]} scale={[0.32, 0.2, 0.32]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.shoesColor} />
       </mesh>
 
-      {/* Right Foot */}
-      <mesh position={[bodyScale * 0.16, -0.35, 0]} scale={[0.28, 0.18, 0.28]}>
+      {/* Right Foot - Cube */}
+      <mesh position={[bodyScale * 0.18, -0.6, 0]} scale={[0.32, 0.2, 0.32]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.shoesColor} />
       </mesh>
@@ -117,29 +117,29 @@ function Avatar3DModel({ avatar }: { avatar: PlayerAvatar }) {
       {avatar.hatType !== 'none' && (
         <>
           {avatar.hatType === 'cap' && (
-            <mesh position={[0, 1.52, 0.08]} scale={[0.54, 0.26, 0.36]}>
+            <mesh position={[0, 1.5, 0.15]} scale={[0.65, 0.3, 0.45]}>
               <boxGeometry args={[1, 1, 1]} />
               <meshStandardMaterial color={avatar.hatColor} />
             </mesh>
           )}
           {avatar.hatType === 'crown' && (
             <>
-              <mesh position={[0, 1.48, 0]} scale={[0.52, 0.14, 0.46]}>
+              <mesh position={[0, 1.45, 0]} scale={[0.62, 0.18, 0.55]}>
                 <boxGeometry args={[1, 1, 1]} />
                 <meshStandardMaterial color={avatar.hatColor} />
               </mesh>
-              <mesh position={[-0.16, 1.56, 0]} scale={[0.11, 0.26, 0.11]}>
+              <mesh position={[-0.18, 1.58, 0]} scale={[0.14, 0.32, 0.14]}>
                 <boxGeometry args={[1, 1, 1]} />
                 <meshStandardMaterial color={avatar.hatColor} />
               </mesh>
-              <mesh position={[0.16, 1.56, 0]} scale={[0.11, 0.26, 0.11]}>
+              <mesh position={[0.18, 1.58, 0]} scale={[0.14, 0.32, 0.14]}>
                 <boxGeometry args={[1, 1, 1]} />
                 <meshStandardMaterial color={avatar.hatColor} />
               </mesh>
             </>
           )}
           {(avatar.hatType === 'beanie' || avatar.hatType === 'visor') && (
-            <mesh position={[0, 1.48, 0]} scale={[0.54, 0.2, 0.46]}>
+            <mesh position={[0, 1.42, 0]} scale={[0.65, 0.25, 0.55]}>
               <boxGeometry args={[1, 1, 1]} />
               <meshStandardMaterial color={avatar.hatColor} />
             </mesh>
@@ -410,7 +410,7 @@ export function Avatar3DCustomizer({ avatar, onAvatarChange }: Avatar3DCustomize
       {/* 3D Preview */}
       <div className="lg:w-2/5 flex flex-col items-center">
         <div className="w-full bg-gradient-to-b from-slate-600 to-slate-800 rounded-lg overflow-hidden border-4 border-blue-500 h-96">
-          <Canvas camera={{ position: [0, 0, 2.4], fov: 50 }}>
+          <Canvas camera={{ position: [0, 0, 2.5], fov: 50 }}>
             <ambientLight intensity={0.8} />
             <directionalLight position={[5, 5, 5]} intensity={1} castShadow />
             <Avatar3DModel avatar={avatar} />
