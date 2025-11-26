@@ -1,5 +1,5 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { X, Move, RotateCcw, Maximize, Palette } from "lucide-react";
+import { X, Move, RotateCcw, Maximize, Palette, Lock, Unlock } from "lucide-react";
 import { useState } from "react";
 import { LuaScriptEditor } from "./LuaScriptEditor";
 import { AssetImporter } from "./AssetImporter";
@@ -42,6 +42,14 @@ export function PropertiesPanel() {
   
   const handleNameChange = (name: string) => {
     updateObject(selectedObject.id, { name });
+  };
+  
+  const handleToggleAnchored = () => {
+    if (!isBaseplate) {
+      updateObject(selectedObject.id, { 
+        anchored: selectedObject.anchored !== undefined ? !selectedObject.anchored : false 
+      });
+    }
   };
   
   return (
@@ -102,6 +110,34 @@ export function PropertiesPanel() {
       <div className="space-y-4">
         {activeTab === "properties" && (
           <>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-400 mb-1">Name</label>
+                <input
+                  type="text"
+                  value={selectedObject.name}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500"
+                />
+              </div>
+              
+              {!isBaseplate && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 mb-2">Physics</label>
+                  <button
+                    onClick={handleToggleAnchored}
+                    className={`w-full px-3 py-2 rounded text-sm transition flex items-center justify-between ${
+                      selectedObject.anchored === false
+                        ? "bg-yellow-600/20 text-yellow-400"
+                        : "bg-slate-700 text-slate-300 hover:bg-slate-600"
+                    }`}
+                  >
+                    <span>{selectedObject.anchored === false ? "Physics: ON" : "Physics: OFF"}</span>
+                    {selectedObject.anchored === false ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                  </button>
+                </div>
+              )}
+            </div>
             <div>
               <label className="block text-sm text-slate-400 mb-1">Name</label>
               <input

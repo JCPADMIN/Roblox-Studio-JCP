@@ -31,6 +31,12 @@ export function StudioSidebar() {
   } = useStudio();
   
   const [showServices, setShowServices] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showAllShapes, setShowAllShapes] = useState(false);
+  
+  const filteredObjects = objects.filter(obj => 
+    obj.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
   
   const handleAddObject = (type: ObjectType) => {
     setObjectToAdd(type);
@@ -86,36 +92,53 @@ export function StudioSidebar() {
         </div>
       )}
       
-      <div className="p-4 border-b border-slate-700">
-        <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-3">
-          Toolbox
-        </h2>
-        <div className="grid grid-cols-3 gap-2">
-          {objectTypes.map((obj) => (
+      <div className="p-3 border-b border-slate-700 space-y-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide">
+            Toolbox
+          </h2>
+          <button
+            onClick={() => setShowAllShapes(!showAllShapes)}
+            className="text-xs text-blue-400 hover:text-blue-300"
+          >
+            {showAllShapes ? "Less" : "More"}
+          </button>
+        </div>
+        <div className="grid grid-cols-3 gap-1">
+          {objectTypes.slice(0, showAllShapes ? objectTypes.length : 6).map((obj) => (
             <button
               key={obj.type}
               onClick={() => handleAddObject(obj.type)}
-              className={`p-3 rounded-lg flex flex-col items-center gap-1 transition ${
+              className={`p-2 rounded text-xs flex flex-col items-center gap-1 transition ${
                 objectToAdd === obj.type && currentTool === "add"
                   ? "bg-blue-600 text-white"
                   : "bg-slate-700 text-slate-300 hover:bg-slate-600"
               }`}
               title={`Add ${obj.label}`}
             >
-              <obj.icon className="w-5 h-5" />
+              <obj.icon className="w-4 h-4" />
               <span className="text-xs">{obj.label}</span>
             </button>
           ))}
         </div>
       </div>
       
-      <div className="flex-1 overflow-auto p-4">
-        <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-3 flex items-center gap-2">
-          <Layers className="w-4 h-4" />
-          Objects ({objects.length})
-        </h2>
-        <div className="space-y-1">
-          {objects.map((obj) => {
+      <div className="flex-1 overflow-auto p-3 flex flex-col">
+        <div className="mb-3 space-y-2">
+          <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-2">
+            <Layers className="w-4 h-4" />
+            Objects ({filteredObjects.length})
+          </h2>
+          <input
+            type="text"
+            placeholder="Search objects..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+          />
+        </div>
+        <div className="space-y-1 flex-1 overflow-auto">
+          {filteredObjects.map((obj) => {
             const typeInfo = objectTypes.find((t) => t.type === obj.type);
             const Icon = typeInfo?.icon || Box;
             

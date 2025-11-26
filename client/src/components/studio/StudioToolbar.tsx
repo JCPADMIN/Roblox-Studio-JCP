@@ -14,7 +14,14 @@ import {
   Gamepad2,
   Settings,
   Share2,
-  Clipboard
+  Clipboard,
+  Lock,
+  Unlock,
+  Palette,
+  Eye,
+  EyeOff,
+  Undo2,
+  Redo2
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { WorldSettingsPanel } from "./WorldSettingsPanel";
@@ -33,7 +40,9 @@ export function StudioToolbar() {
     getCurrentWorld,
     gridSnap,
     setGridSnap,
-    exportWorldAsJson
+    exportWorldAsJson,
+    updateObject,
+    objects
   } = useStudio();
   const { saveWorld } = useWorldStorage();
   const [worldName, setWorldName] = useState("Untitled World");
@@ -41,6 +50,10 @@ export function StudioToolbar() {
   const [showSettingsPanel, setShowSettingsPanel] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [shareCode, setShareCode] = useState("");
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [selectedColor, setSelectedColor] = useState("#ffffff");
+  
+  const selectedObject = selectedObjectId ? objects.find(o => o.id === selectedObjectId) : null;
   
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -123,8 +136,23 @@ export function StudioToolbar() {
     { id: "move", icon: Move, label: "Move (G)" },
     { id: "rotate", icon: RotateCcw, label: "Rotate (R)" },
     { id: "scale", icon: Maximize, label: "Scale (S)" },
-    { id: "add", icon: Plus, label: "Add Object (A)" }
+    { id: "add", icon: Plus, label: "Add (A)" }
   ];
+  
+  const handleToggleAnchored = () => {
+    if (selectedObject && selectedObject.id !== "baseplate") {
+      updateObject(selectedObject.id, { 
+        anchored: selectedObject.anchored !== undefined ? !selectedObject.anchored : false 
+      });
+    }
+  };
+  
+  const handleColorChange = (color: string) => {
+    if (selectedObject) {
+      updateObject(selectedObject.id, { color });
+      setSelectedColor(color);
+    }
+  };
   
   return (
     <div className="bg-slate-800 border-b border-slate-700 px-4 py-2 flex items-center justify-between">
@@ -198,6 +226,42 @@ export function StudioToolbar() {
               title="Duplicate (Ctrl+D)"
             >
               <Clipboard className="w-5 h-5" />
+            </button>
+            
+            <div className="h-6 w-px bg-slate-600" />
+            
+            <div className="relative">
+              <button
+                onClick={() => setShowColorPicker(!showColorPicker)}
+                className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition flex items-center gap-2"
+                title="Change Color"
+              >
+                <Palette className="w-5 h-5" />
+                <div className="w-4 h-4 rounded" style={{ backgroundColor: selectedObject?.color || "#ffffff" }} />
+              </button>
+              
+              {showColorPicker && (
+                <div className="absolute top-full mt-1 left-0 bg-slate-900 border border-slate-600 rounded-lg p-3 z-10">
+                  <input
+                    type="color"
+                    value={selectedObject?.color || "#ffffff"}
+                    onChange={(e) => handleColorChange(e.target.value)}
+                    className="w-20 h-10 cursor-pointer rounded"
+                  />
+                </div>
+              )}
+            </div>
+            
+            <button
+              onClick={handleToggleAnchored}
+              className={`p-2 rounded-md transition ${
+                selectedObject?.anchored === false
+                  ? "bg-yellow-600/20 text-yellow-400"
+                  : "text-slate-400 hover:bg-slate-700 hover:text-white"
+              }`}
+              title={`${selectedObject?.anchored === false ? "Anchored: OFF" : "Anchored: ON"}`}
+            >
+              {selectedObject?.anchored === false ? <Unlock className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
             </button>
             
             <button
