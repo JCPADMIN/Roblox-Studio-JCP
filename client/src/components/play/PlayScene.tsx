@@ -157,11 +157,23 @@ interface PlayerAvatarProps {
 function PlayerAvatar({ scale, armSwing = 0, legSwing = 0 }: PlayerAvatarProps) {
   const { profile } = useProfile();
   const avatar = profile?.avatar;
+  const leftArmRef = useRef<THREE.Group>(null);
+  const rightArmRef = useRef<THREE.Group>(null);
+  const leftLegRef = useRef<THREE.Group>(null);
+  const rightLegRef = useRef<THREE.Group>(null);
   
   if (!avatar) return null;
 
   const armSwingRad = armSwing * Math.PI * 0.4; // Max 40 degrees swing
   const legSwingRad = legSwing * Math.PI * 0.35; // Max 35 degrees swing
+  
+  // Update limbs directly
+  useFrame(() => {
+    if (leftArmRef.current) leftArmRef.current.rotation.x = armSwingRad;
+    if (rightArmRef.current) rightArmRef.current.rotation.x = -armSwingRad;
+    if (leftLegRef.current) leftLegRef.current.rotation.x = legSwingRad;
+    if (rightLegRef.current) rightLegRef.current.rotation.x = -legSwingRad;
+  });
 
   return (
     <group>
@@ -222,7 +234,7 @@ function PlayerAvatar({ scale, armSwing = 0, legSwing = 0 }: PlayerAvatarProps) 
       )}
 
       {/* Left Arm - Animated */}
-      <group rotation={[armSwingRad, 0, 0]}>
+      <group ref={leftArmRef}>
         <mesh position={[-0.25 * scale, 0.41 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.armsColor} />
@@ -230,7 +242,7 @@ function PlayerAvatar({ scale, armSwing = 0, legSwing = 0 }: PlayerAvatarProps) 
       </group>
 
       {/* Right Arm - Animated (opposite swing) */}
-      <group rotation={[-armSwingRad, 0, 0]}>
+      <group ref={rightArmRef}>
         <mesh position={[0.25 * scale, 0.41 * scale, 0]} scale={[0.12 * scale, 0.5 * scale, 0.12 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.armsColor} />
@@ -238,7 +250,7 @@ function PlayerAvatar({ scale, armSwing = 0, legSwing = 0 }: PlayerAvatarProps) 
       </group>
 
       {/* Left Leg - Animated */}
-      <group rotation={[legSwingRad, 0, 0]}>
+      <group ref={leftLegRef}>
         <mesh position={[-0.1 * scale, 0.01 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.pantsColor} />
@@ -252,7 +264,7 @@ function PlayerAvatar({ scale, armSwing = 0, legSwing = 0 }: PlayerAvatarProps) 
       </group>
 
       {/* Right Leg - Animated (opposite swing) */}
-      <group rotation={[-legSwingRad, 0, 0]}>
+      <group ref={rightLegRef}>
         <mesh position={[0.1 * scale, 0.01 * scale, 0]} scale={[0.15 * scale, 0.5 * scale, 0.15 * scale]}>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={avatar.pantsColor} />
@@ -304,9 +316,12 @@ function PlayerAvatar({ scale, armSwing = 0, legSwing = 0 }: PlayerAvatarProps) 
 
 function Player() {
   const playerRef = useRef<THREE.Group>(null);
+  const avatarRef = useRef<THREE.Group>(null);
   const { camera } = useThree();
   const [, getKeys] = useKeyboardControls();
   const { settings } = useGameSettings();
+  
+  const [animState, setAnimState] = useState({ armSwing: 0, legSwing: 0 });
   
   const velocity = useRef(new THREE.Vector3(0, 0, 0));
   const isGrounded = useRef(true);
@@ -437,12 +452,8 @@ function Player() {
       legSwing.current *= 0.9;
     }
     
-    // Update avatar animation
-    if (playerRef.current.children[0]) {
-      const avatarGroup = playerRef.current.children[0] as THREE.Group;
-      avatarGroup.userData.armSwing = armSwing.current;
-      avatarGroup.userData.legSwing = legSwing.current;
-    }
+    // Update state for animation
+    setAnimState({ armSwing: armSwing.current, legSwing: legSwing.current });
     
     velocity.current.x = moveX;
     velocity.current.z = moveZ;
@@ -521,28 +532,8 @@ function Player() {
   });
   
   return (
-    <group ref={playerRef}>
-      <PlayerAvatarAnimated scale={1} />
-    </group>
-  );
-}
-
-function PlayerAvatarAnimated({ scale }: { scale: number }) {
-  const playerRef = useRef<THREE.Group>(null);
-  const [armSwing, setArmSwing] = useState(0);
-  const [legSwing, setLegSwing] = useState(0);
-
-  useFrame(() => {
-    if (playerRef.current?.parent && playerRef.current.parent instanceof THREE.Group) {
-      const parent = playerRef.current.parent;
-      setArmSwing(parent.userData.armSwing || 0);
-      setLegSwing(parent.userData.legSwing || 0);
-    }
-  });
-
-  return (
-    <group ref={playerRef}>
-      <PlayerAvatar scale={scale} armSwing={armSwing} legSwing={legSwing} />
+    <group ref={playerRef} rotation={[0, 0, 0]}>
+      <PlayerAvatar scale={1} armSwing={animState.armSwing} legSwing={animState.legSwing} />
     </group>
   );
 }
