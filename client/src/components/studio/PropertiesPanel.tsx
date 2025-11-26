@@ -90,133 +90,144 @@ export function PropertiesPanel() {
       
       <div className="space-y-4">
         {activeTab === "properties" && (
-        <div>
-          <label className="block text-sm text-slate-400 mb-1">Name</label>
-          <input
-            type="text"
-            value={selectedObject.name}
-            onChange={(e) => handleNameChange(e.target.value)}
-            disabled={isBaseplate}
-            className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
-          />
-        </div>
-        
-        <div>
-          <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
-            <Move className="w-4 h-4" />
-            Position
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {["X", "Y", "Z"].map((axis, i) => (
-              <div key={axis}>
-                <label className="text-xs text-slate-500">{axis}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  value={selectedObject.position[i].toFixed(2)}
-                  onChange={(e) => handlePositionChange(i, e.target.value)}
-                  disabled={isBaseplate}
-                  className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-        
-        <div>
-          <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
-            <RotateCcw className="w-4 h-4" />
-            Rotation
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {["X", "Y", "Z"].map((axis, i) => (
-              <div key={axis}>
-                <label className="text-xs text-slate-500">{axis}</label>
-                <input
-                  type="number"
-                  step="15"
-                  value={selectedObject.rotation[i].toFixed(0)}
-                  onChange={(e) => handleRotationChange(i, e.target.value)}
-                  disabled={isBaseplate}
-                  className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-        
-        <div>
-          <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
-            <Maximize className="w-4 h-4" />
-            Scale
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {["X", "Y", "Z"].map((axis, i) => (
-              <div key={axis}>
-                <label className="text-xs text-slate-500">{axis}</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  min="0.1"
-                  value={selectedObject.scale[i].toFixed(2)}
-                  onChange={(e) => handleScaleChange(i, e.target.value)}
-                  disabled={isBaseplate}
-                  className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-        
-        <div>
-          <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
-            <Palette className="w-4 h-4" />
-            Color
-          </label>
-          <div className="flex gap-2">
-            <input
-              type="color"
-              value={selectedObject.color}
-              onChange={(e) => handleColorChange(e.target.value)}
-              className="w-12 h-10 rounded cursor-pointer bg-transparent"
-            />
-            <input
-              type="text"
-              value={selectedObject.color}
-              onChange={(e) => handleColorChange(e.target.value)}
-              className="flex-1 px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
-            />
-          </div>
-          
-          <div className="grid grid-cols-8 gap-1 mt-2">
-            {[
-              "#ff0000", "#ff8800", "#ffff00", "#00ff00",
-              "#00ffff", "#0088ff", "#8800ff", "#ff00ff",
-              "#ffffff", "#cccccc", "#888888", "#444444",
-              "#8B4513", "#228B22", "#4169E1", "#000000"
-            ].map((color) => (
-              <button
-                key={color}
-                onClick={() => handleColorChange(color)}
-                className={`w-6 h-6 rounded border ${
-                  selectedObject.color === color
-                    ? "border-white ring-2 ring-blue-500"
-                    : "border-slate-600"
-                }`}
-                style={{ backgroundColor: color }}
+          <>
+            <div>
+              <label className="block text-sm text-slate-400 mb-1">Name</label>
+              <input
+                type="text"
+                value={selectedObject.name}
+                onChange={(e) => handleNameChange(e.target.value)}
+                disabled={isBaseplate}
+                className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
               />
-            ))}
-          </div>
-        </div>
+            </div>
+            
+            <div>
+              <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
+                <Move className="w-4 h-4" />
+                Position
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {["X", "Y", "Z"].map((axis, i) => (
+                  <div key={axis}>
+                    <label className="text-xs text-slate-500">{axis}</label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      value={selectedObject.position[i].toFixed(2)}
+                      onChange={(e) => handlePositionChange(i, e.target.value)}
+                      disabled={isBaseplate}
+                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div>
+              <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
+                <RotateCcw className="w-4 h-4" />
+                Rotation
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {["X", "Y", "Z"].map((axis, i) => (
+                  <div key={axis}>
+                    <label className="text-xs text-slate-500">{axis}</label>
+                    <input
+                      type="number"
+                      step="15"
+                      value={selectedObject.rotation[i].toFixed(0)}
+                      onChange={(e) => handleRotationChange(i, e.target.value)}
+                      disabled={isBaseplate}
+                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div>
+              <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
+                <Maximize className="w-4 h-4" />
+                Scale
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {["X", "Y", "Z"].map((axis, i) => (
+                  <div key={axis}>
+                    <label className="text-xs text-slate-500">{axis}</label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0.1"
+                      value={selectedObject.scale[i].toFixed(2)}
+                      onChange={(e) => handleScaleChange(i, e.target.value)}
+                      disabled={isBaseplate}
+                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div>
+              <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
+                <Palette className="w-4 h-4" />
+                Color
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="color"
+                  value={selectedObject.color}
+                  onChange={(e) => handleColorChange(e.target.value)}
+                  className="w-12 h-10 rounded cursor-pointer bg-transparent"
+                />
+                <input
+                  type="text"
+                  value={selectedObject.color}
+                  onChange={(e) => handleColorChange(e.target.value)}
+                  className="flex-1 px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+                />
+              </div>
+              
+              <div className="grid grid-cols-8 gap-1 mt-2">
+                {[
+                  "#ff0000", "#ff8800", "#ffff00", "#00ff00",
+                  "#00ffff", "#0088ff", "#8800ff", "#ff00ff",
+                  "#ffffff", "#cccccc", "#888888", "#444444",
+                  "#8B4513", "#228B22", "#4169E1", "#000000"
+                ].map((color) => (
+                  <button
+                    key={color}
+                    onClick={() => handleColorChange(color)}
+                    className={`w-6 h-6 rounded border ${
+                      selectedObject.color === color
+                        ? "border-white ring-2 ring-blue-500"
+                        : "border-slate-600"
+                    }`}
+                    style={{ backgroundColor: color }}
+                  />
+                ))}
+              </div>
+            </div>
+            
+            <div className="pt-4 border-t border-slate-700">
+              <p className="text-xs text-slate-500">
+                Type: {selectedObject.type.charAt(0).toUpperCase() + selectedObject.type.slice(1)}
+              </p>
+              <p className="text-xs text-slate-500">
+                ID: {selectedObject.id}
+              </p>
+            </div>
+          </>
+        )}
         
-        <div className="pt-4 border-t border-slate-700">
-          <p className="text-xs text-slate-500">
-            Type: {selectedObject.type.charAt(0).toUpperCase() + selectedObject.type.slice(1)}
-          </p>
-          <p className="text-xs text-slate-500">
-            ID: {selectedObject.id}
-          </p>
-        </div>
+        {activeTab === "script" && (
+          <LuaScriptEditor />
+        )}
+        
+        {activeTab === "assets" && (
+          <AssetImporter />
+        )}
       </div>
     </div>
   );
