@@ -12,12 +12,14 @@ import { useMultiplayer } from "@/lib/stores/useMultiplayer";
 import { useStudio } from "@/lib/stores/useStudio";
 
 const controls = [
-  { name: "forward", keys: ["KeyW", "ArrowUp"] },
-  { name: "backward", keys: ["KeyS", "ArrowDown"] },
-  { name: "left", keys: ["KeyA", "ArrowLeft"] },
-  { name: "right", keys: ["KeyD", "ArrowRight"] },
+  { name: "forward", keys: ["KeyW"] },
+  { name: "backward", keys: ["KeyS"] },
+  { name: "left", keys: ["KeyA"] },
+  { name: "right", keys: ["KeyD"] },
   { name: "jump", keys: ["Space"] },
-  { name: "sprint", keys: ["ShiftLeft", "ShiftRight"] }
+  { name: "sprint", keys: ["ShiftLeft", "ShiftRight"] },
+  { name: "rotateLeft", keys: ["ArrowLeft"] },
+  { name: "rotateRight", keys: ["ArrowRight"] }
 ];
 
 export function PlayMode() {

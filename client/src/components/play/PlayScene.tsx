@@ -230,6 +230,14 @@ function Player() {
     const dt = Math.min(delta, 0.05);
     const keys = getKeys();
     
+    // Handle arrow key rotation
+    if (keys.rotateLeft) {
+      playerYaw.current -= 0.1;
+    }
+    if (keys.rotateRight) {
+      playerYaw.current += 0.1;
+    }
+    
     const moveSpeed = keys.sprint ? speed * sprintMultiplier : speed;
     const yaw = playerYaw.current;
     
