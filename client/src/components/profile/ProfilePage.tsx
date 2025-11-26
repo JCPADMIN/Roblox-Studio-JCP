@@ -1,14 +1,29 @@
 import { useEffect, useState } from 'react';
 import { useProfile, PlayerAvatar } from '@/lib/stores/useProfile';
 import { useStudio } from '@/lib/stores/useStudio';
-import { ArrowLeft, Edit2 } from 'lucide-react';
+import { Avatar3DCustomizer } from './Avatar3DCustomizer';
+import { ArrowLeft, Edit2, Save, X } from 'lucide-react';
 
 const BACON_AVATAR: PlayerAvatar = {
   skinColor: '#f4a460',
-  hatColor: '#ff0000',
   shirtColor: '#ffff00',
   pantsColor: '#0000ff',
-  hatType: 'none'
+  shoesColor: '#8B4513',
+  hairType: 'short',
+  hairColor: '#8B7355',
+  eyeColor: '#000000',
+  skinTone: 'tan',
+  hatType: 'none',
+  hatColor: '#ff0000',
+  glassesType: 'none',
+  glassesColor: '#000000',
+  scarfColor: '#ff0000',
+  shoulderpadType: 'none',
+  shoulderpadColor: '#808080',
+  bodyType: 'normal',
+  armsColor: '#f4a460',
+  pattern: 'none',
+  patternColor: '#000000'
 };
 
 export function ProfilePage() {
@@ -103,7 +118,7 @@ export function ProfilePage() {
         {/* Avatar Customization */}
         <div className="bg-slate-800 rounded-2xl p-8 border border-slate-700">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-white">Avatar Customization</h2>
+            <h2 className="text-2xl font-bold text-white">🎮 3D Avatar Customization</h2>
             {!isEditing && (
               <button
                 onClick={() => setIsEditing(true)}
@@ -115,15 +130,44 @@ export function ProfilePage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Avatar Preview */}
-            <div className="flex items-center justify-center">
-              <AvatarPreview avatar={avatar} />
+          {isEditing ? (
+            <div>
+              <Avatar3DCustomizer avatar={avatar} onAvatarChange={setAvatar} />
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => {
+                    updateAvatar(avatar);
+                    setIsEditing(false);
+                  }}
+                  className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition flex items-center justify-center gap-2"
+                >
+                  <Save className="w-5 h-5" />
+                  Save Avatar
+                </button>
+                <button
+                  onClick={() => {
+                    setAvatar(profile.avatar);
+                    setIsEditing(false);
+                  }}
+                  className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg transition flex items-center justify-center gap-2"
+                >
+                  <X className="w-5 h-5" />
+                  Cancel
+                </button>
+              </div>
             </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Avatar Preview */}
+              <div className="flex items-center justify-center">
+                <AvatarPreview avatar={avatar} />
+              </div>
 
-            {/* Color Pickers */}
-            {isEditing && (
+              {/* Color Pickers */}
+              {false && (
               <div className="space-y-4">
+              </div>
+              )}
                 <div>
                   <label className="text-white text-sm font-semibold block mb-2">Skin Color</label>
                   <input

@@ -2,11 +2,34 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export interface PlayerAvatar {
+  // Basic Colors
   skinColor: string;
-  hatColor: string;
   shirtColor: string;
   pantsColor: string;
-  hatType: 'none' | 'cap' | 'crown' | 'visor';
+  shoesColor: string;
+  
+  // Hair & Face
+  hairType: 'short' | 'long' | 'curly' | 'spiky' | 'bald';
+  hairColor: string;
+  eyeColor: string;
+  skinTone: 'light' | 'medium' | 'dark' | 'tan';
+  
+  // Accessories
+  hatType: 'none' | 'cap' | 'crown' | 'visor' | 'beanie' | 'tophat';
+  hatColor: string;
+  glassesType: 'none' | 'round' | 'square' | 'aviator' | 'sunglasses';
+  glassesColor: string;
+  scarfColor: string;
+  shoulderpadType: 'none' | 'small' | 'medium' | 'large';
+  shoulderpadColor: string;
+  
+  // Body
+  bodyType: 'slim' | 'normal' | 'athletic' | 'bulky';
+  armsColor: string;
+  
+  // Advanced
+  pattern: 'none' | 'stripes' | 'dots' | 'plaid';
+  patternColor: string;
 }
 
 export interface PlayerProfile {
@@ -23,10 +46,24 @@ export interface PlayerProfile {
 // Roblox noob/bacon avatar
 const BACON_AVATAR: PlayerAvatar = {
   skinColor: '#f4a460',
-  hatColor: '#ff0000',
   shirtColor: '#ffff00',
   pantsColor: '#0000ff',
-  hatType: 'none'
+  shoesColor: '#8B4513',
+  hairType: 'short',
+  hairColor: '#8B7355',
+  eyeColor: '#000000',
+  skinTone: 'tan',
+  hatType: 'none',
+  hatColor: '#ff0000',
+  glassesType: 'none',
+  glassesColor: '#000000',
+  scarfColor: '#ff0000',
+  shoulderpadType: 'none',
+  shoulderpadColor: '#808080',
+  bodyType: 'normal',
+  armsColor: '#f4a460',
+  pattern: 'none',
+  patternColor: '#000000'
 };
 
 interface ProfileState {
