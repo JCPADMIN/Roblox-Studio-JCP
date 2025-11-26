@@ -199,8 +199,8 @@ function Player() {
 
     const handleMouseMove = (e: MouseEvent) => {
       if (pointerLocked) {
-        playerYaw.current += (e.movementX * 0.005);
-        playerPitch.current += (e.movementY * 0.005);
+        playerYaw.current -= (e.movementX * 0.005);
+        playerPitch.current -= (e.movementY * 0.005);
         playerPitch.current = Math.max(-Math.PI / 2.5, Math.min(Math.PI / 2.5, playerPitch.current));
       }
     };
@@ -327,11 +327,11 @@ function Player() {
     // BULLETPROOF THIRD-PERSON CAMERA
     const camOffsetX = Math.sin(yaw) * cameraDistance;
     const camOffsetZ = Math.cos(yaw) * cameraDistance;
-    const camOffsetY = Math.sin(playerPitch.current) * (cameraDistance * 0.3);
+    const camOffsetY = -Math.sin(playerPitch.current) * (cameraDistance * 0.3);
     
-    camera.position.x = newX - camOffsetX;
+    camera.position.x = newX + camOffsetX;
     camera.position.y = newY + cameraHeight + camOffsetY;
-    camera.position.z = newZ - camOffsetZ;
+    camera.position.z = newZ + camOffsetZ;
     camera.lookAt(newX, newY + 0.8, newZ);
   });
   
