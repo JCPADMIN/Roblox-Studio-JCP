@@ -240,7 +240,7 @@ export function PlayScene() {
   useFrame(({ camera }, dt) => {
     if (!playerRef.current) return;
 
-    const { forward, back, left, right, jump, sprint } = getKeys();
+    const { forward, backward, left, right, jump, sprint } = getKeys();
     let yaw = camera.rotation.order === "YXZ" ? camera.rotation.y : 0;
     
     const mobileCameraState = useMobileCamera.getState();
@@ -264,7 +264,7 @@ export function PlayScene() {
       moveX -= Math.sin(yaw) * currentMoveSpeed;
       moveZ -= Math.cos(yaw) * currentMoveSpeed;
     }
-    if (back) {
+    if (backward) {
       moveX += Math.sin(yaw) * currentMoveSpeed;
       moveZ += Math.cos(yaw) * currentMoveSpeed;
     }
