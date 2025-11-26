@@ -155,14 +155,16 @@ function Player() {
   const velocity = useRef(new THREE.Vector3(0, 0, 0));
   const isGrounded = useRef(true);
   const playerYaw = useRef(0);
+  const playerPitch = useRef(0);
   
   const playerRadius = 0.4;
   const playerHeight = 1.8;
-  const eyeHeight = 1.6;
   const speed = 8;
   const sprintMultiplier = 1.8;
   const jumpForce = 10;
   const gravity = -25;
+  const cameraDistance = 5;
+  const cameraHeight = 2.5;
   
   const { objects } = useStudio();
   
@@ -185,14 +187,32 @@ function Player() {
   }, []);
 
   useEffect(() => {
+    let pointerLocked = false;
+
     const handleMouseMove = (e: MouseEvent) => {
-      playerYaw.current -= (e.movementX * 0.006);
+      if (pointerLocked) {
+        playerYaw.current -= (e.movementX * 0.005);
+        playerPitch.current -= (e.movementY * 0.005);
+        playerPitch.current = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, playerPitch.current));
+      }
+    };
+
+    const handlePointerLockChange = () => {
+      pointerLocked = document.pointerLockElement === document.body;
+    };
+
+    const handleClick = () => {
+      document.body.requestPointerLock?.();
     };
 
     document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('pointerlockchange', handlePointerLockChange);
+    document.body.addEventListener('click', handleClick);
     
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('pointerlockchange', handlePointerLockChange);
+      document.body.removeEventListener('click', handleClick);
     };
   }, []);
   
@@ -322,16 +342,18 @@ function Player() {
     
     playerRef.current.position.set(newX, newY, newZ);
     
-    // Third-person camera follow
-    const cameraDistance = 5;
-    const cameraHeight = 2.5;
+    // Third-person camera - smooth follow
     const camOffsetX = Math.sin(playerYaw.current) * cameraDistance;
     const camOffsetZ = Math.cos(playerYaw.current) * cameraDistance;
+    const camOffsetY = Math.sin(playerPitch.current) * cameraDistance * 0.5;
     
-    camera.position.x = newX - camOffsetX;
-    camera.position.y = newY + cameraHeight;
-    camera.position.z = newZ - camOffsetZ;
-    camera.lookAt(newX, newY + 0.6, newZ);
+    const targetCamX = newX - camOffsetX;
+    const targetCamY = newY + cameraHeight + camOffsetY;
+    const targetCamZ = newZ - camOffsetZ;
+    
+    // Smooth camera movement
+    camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.15);
+    camera.lookAt(newX, newY + 0.8, newZ);
   });
   
   return (
@@ -373,44 +395,12 @@ export function PlayScene() {
 
   useEffect(() => {
     luaEngine.setAllObjects(objects);
-    objects.forEach((obj) => {
-      if (obj.script) {
-        luaEngine.addScript(obj.id, obj.script);
-        luaEngine.updateContext(obj.id, {
-          position: obj.position,
-          rotation: obj.rotation,
-          scale: obj.scale,
-          id: obj.id,
-          type: obj.type,
-          name: obj.name
-        });
-      }
-    });
   }, [objects]);
-
-  useFrame((state, delta) => {
-    luaEngine.setDeltaTime(delta);
-    objects.forEach((obj) => {
-      if (obj.script) {
-        const updates = luaEngine.executeScript(obj.id);
-        if (updates) {
-          updateObject(obj.id, updates);
-        }
-      }
-    });
-  });
   
   const skyProps = getSkyboxProps(worldSettings.skybox);
   
   return (
     <>
-      {isBuiltinGame && (
-        <GameScreenGui 
-          gameName="Obstacle Course" 
-          gameDescription="Navigate through 5 challenging sections to reach the finish!"
-        />
-      )}
-      
       <Sky {...skyProps} />
       
       {worldSettings.fogEnabled && (
