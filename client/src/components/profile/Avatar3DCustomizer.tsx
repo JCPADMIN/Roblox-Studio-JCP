@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import { PlayerAvatar } from '@/lib/stores/useProfile';
-import { ChevronDown, RotateCw } from 'lucide-react';
 import * as THREE from 'three';
 
 interface Avatar3DCustomizerProps {
@@ -119,175 +118,318 @@ function Avatar3DModel({ avatar }: { avatar: PlayerAvatar }) {
   );
 }
 
+const TABS = ['Body', 'Clothing', 'Hair', 'Accessories'] as const;
+
 export function Avatar3DCustomizer({ avatar, onAvatarChange }: Avatar3DCustomizerProps) {
-  const [expandedSection, setExpandedSection] = useState<string | null>('colors');
+  const [activeTab, setActiveTab] = useState<typeof TABS[number]>('Body');
 
   const updateAvatar = (key: keyof PlayerAvatar, value: any) => {
     onAvatarChange({ ...avatar, [key]: value });
   };
 
-  const ColorPicker = ({ label, value, onChange }: any) => (
-    <div className="flex items-center gap-3 mb-3">
-      <label className="text-sm text-slate-300 w-24">{label}</label>
-      <input
-        type="color"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-12 h-10 rounded cursor-pointer border border-slate-600"
-      />
-      <span className="text-xs text-slate-400">{value}</span>
-    </div>
-  );
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'Body':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-white font-bold mb-2">Body Type</label>
+              <div className="grid grid-cols-2 gap-2">
+                {['slim', 'normal', 'athletic', 'bulky'].map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => updateAvatar('bodyType', type as any)}
+                    className={`py-2 px-3 rounded font-bold transition ${
+                      avatar.bodyType === type
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-600 text-slate-300 hover:bg-slate-500'
+                    }`}
+                  >
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-  const SelectPicker = ({ label, value, options, onChange }: any) => (
-    <div className="mb-3">
-      <label className="text-sm text-slate-300 block mb-1">{label}</label>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-slate-700 text-white px-3 py-2 rounded border border-slate-600 text-sm"
-      >
-        {options.map((opt: any) => (
-          <option key={opt} value={opt}>
-            {opt.charAt(0).toUpperCase() + opt.slice(1)}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
+            <div>
+              <label className="block text-white font-bold mb-2">Skin Color</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={avatar.skinColor}
+                  onChange={(e) => updateAvatar('skinColor', e.target.value)}
+                  className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                />
+                <span className="text-slate-300">{avatar.skinColor}</span>
+              </div>
+            </div>
 
-  const Section = ({ title, children, id }: any) => (
-    <div className="bg-slate-700/50 rounded-lg p-4 mb-3 border border-slate-600">
-      <button
-        onClick={() => setExpandedSection(expandedSection === id ? null : id)}
-        className="w-full flex items-center justify-between text-white font-semibold mb-3"
-      >
-        {title}
-        <ChevronDown
-          className={`w-4 h-4 transition ${expandedSection === id ? 'rotate-180' : ''}`}
-        />
-      </button>
-      {expandedSection === id && <div>{children}</div>}
-    </div>
-  );
+            <div>
+              <label className="block text-white font-bold mb-2">Arms Color</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={avatar.armsColor}
+                  onChange={(e) => updateAvatar('armsColor', e.target.value)}
+                  className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                />
+                <span className="text-slate-300">{avatar.armsColor}</span>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'Clothing':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-white font-bold mb-2">Shirt Color</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={avatar.shirtColor}
+                  onChange={(e) => updateAvatar('shirtColor', e.target.value)}
+                  className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                />
+                <span className="text-slate-300">{avatar.shirtColor}</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-white font-bold mb-2">Pants Color</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={avatar.pantsColor}
+                  onChange={(e) => updateAvatar('pantsColor', e.target.value)}
+                  className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                />
+                <span className="text-slate-300">{avatar.pantsColor}</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-white font-bold mb-2">Shoes Color</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={avatar.shoesColor}
+                  onChange={(e) => updateAvatar('shoesColor', e.target.value)}
+                  className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                />
+                <span className="text-slate-300">{avatar.shoesColor}</span>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'Hair':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-white font-bold mb-2">Hair Type</label>
+              <div className="grid grid-cols-2 gap-2">
+                {['short', 'long', 'curly', 'spiky', 'bald'].map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => updateAvatar('hairType', type as any)}
+                    className={`py-2 px-3 rounded font-bold transition ${
+                      avatar.hairType === type
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-600 text-slate-300 hover:bg-slate-500'
+                    }`}
+                  >
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-white font-bold mb-2">Hair Color</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={avatar.hairColor}
+                  onChange={(e) => updateAvatar('hairColor', e.target.value)}
+                  className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                />
+                <span className="text-slate-300">{avatar.hairColor}</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-white font-bold mb-2">Eye Color</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={avatar.eyeColor}
+                  onChange={(e) => updateAvatar('eyeColor', e.target.value)}
+                  className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                />
+                <span className="text-slate-300">{avatar.eyeColor}</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-white font-bold mb-2">Skin Tone</label>
+              <div className="grid grid-cols-2 gap-2">
+                {['light', 'medium', 'dark', 'tan'].map((tone) => (
+                  <button
+                    key={tone}
+                    onClick={() => updateAvatar('skinTone', tone as any)}
+                    className={`py-2 px-3 rounded font-bold transition ${
+                      avatar.skinTone === tone
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-600 text-slate-300 hover:bg-slate-500'
+                    }`}
+                  >
+                    {tone.charAt(0).toUpperCase() + tone.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'Accessories':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-white font-bold mb-2">Hat</label>
+              <div className="grid grid-cols-2 gap-2 mb-3">
+                {['none', 'cap', 'crown', 'visor', 'beanie', 'tophat'].map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => updateAvatar('hatType', type as any)}
+                    className={`py-2 px-3 rounded font-bold transition text-sm ${
+                      avatar.hatType === type
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-600 text-slate-300 hover:bg-slate-500'
+                    }`}
+                  >
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </button>
+                ))}
+              </div>
+              {avatar.hatType !== 'none' && (
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={avatar.hatColor}
+                    onChange={(e) => updateAvatar('hatColor', e.target.value)}
+                    className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                  />
+                  <span className="text-slate-300 text-sm">Hat Color</span>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-white font-bold mb-2">Glasses</label>
+              <div className="grid grid-cols-2 gap-2 mb-3">
+                {['none', 'round', 'square', 'aviator', 'sunglasses'].map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => updateAvatar('glassesType', type as any)}
+                    className={`py-2 px-3 rounded font-bold transition text-sm ${
+                      avatar.glassesType === type
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-600 text-slate-300 hover:bg-slate-500'
+                    }`}
+                  >
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </button>
+                ))}
+              </div>
+              {avatar.glassesType !== 'none' && (
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={avatar.glassesColor}
+                    onChange={(e) => updateAvatar('glassesColor', e.target.value)}
+                    className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                  />
+                  <span className="text-slate-300 text-sm">Glasses Color</span>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-white font-bold mb-2">Shoulder Pads</label>
+              <div className="grid grid-cols-2 gap-2 mb-3">
+                {['none', 'small', 'medium', 'large'].map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => updateAvatar('shoulderpadType', type as any)}
+                    className={`py-2 px-3 rounded font-bold transition text-sm ${
+                      avatar.shoulderpadType === type
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-600 text-slate-300 hover:bg-slate-500'
+                    }`}
+                  >
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </button>
+                ))}
+              </div>
+              {avatar.shoulderpadType !== 'none' && (
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={avatar.shoulderpadColor}
+                    onChange={(e) => updateAvatar('shoulderpadColor', e.target.value)}
+                    className="w-16 h-12 rounded cursor-pointer border-2 border-blue-400"
+                  />
+                  <span className="text-slate-300 text-sm">Pad Color</span>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {/* 3D Preview */}
-      <div className="lg:col-span-1 bg-slate-700 rounded-lg overflow-hidden border border-slate-600 h-96">
-        <Canvas camera={{ position: [0, 0, 2.5], fov: 50 }}>
-          <ambientLight intensity={0.6} />
-          <directionalLight position={[5, 5, 5]} intensity={0.8} castShadow />
-          <Avatar3DModel avatar={avatar} />
-          <OrbitControls autoRotate autoRotateSpeed={2} />
-        </Canvas>
+    <div className="flex flex-col lg:flex-row gap-6">
+      {/* 3D Preview - Left Side */}
+      <div className="lg:w-2/5 flex flex-col items-center">
+        <div className="w-full bg-gradient-to-b from-slate-600 to-slate-800 rounded-lg overflow-hidden border-4 border-blue-500 h-96">
+          <Canvas camera={{ position: [0, 0, 2.5], fov: 50 }}>
+            <ambientLight intensity={0.7} />
+            <directionalLight position={[5, 5, 5]} intensity={1} castShadow />
+            <Avatar3DModel avatar={avatar} />
+            <OrbitControls autoRotate autoRotateSpeed={3} />
+          </Canvas>
+        </div>
+        <div className="mt-3 text-center text-slate-300 text-sm">Drag to rotate • Scroll to zoom</div>
       </div>
 
-      {/* Customization Panel */}
-      <div className="lg:col-span-2 space-y-3 max-h-96 overflow-y-auto">
-        <Section id="colors" title="🎨 Colors">
-          <ColorPicker
-            label="Skin Color"
-            value={avatar.skinColor}
-            onChange={(v: string) => updateAvatar('skinColor', v)}
-          />
-          <ColorPicker
-            label="Shirt Color"
-            value={avatar.shirtColor}
-            onChange={(v: string) => updateAvatar('shirtColor', v)}
-          />
-          <ColorPicker
-            label="Pants Color"
-            value={avatar.pantsColor}
-            onChange={(v: string) => updateAvatar('pantsColor', v)}
-          />
-          <ColorPicker
-            label="Shoes Color"
-            value={avatar.shoesColor}
-            onChange={(v: string) => updateAvatar('shoesColor', v)}
-          />
-          <ColorPicker
-            label="Arms Color"
-            value={avatar.armsColor}
-            onChange={(v: string) => updateAvatar('armsColor', v)}
-          />
-        </Section>
+      {/* Customization Panel - Right Side */}
+      <div className="lg:w-3/5">
+        {/* Tab Navigation */}
+        <div className="flex gap-2 mb-6 bg-slate-700 p-2 rounded-lg">
+          {TABS.map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`flex-1 py-3 px-4 rounded font-bold transition ${
+                activeTab === tab
+                  ? 'bg-blue-500 text-white shadow-lg'
+                  : 'bg-slate-600 text-slate-300 hover:bg-slate-500'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
 
-        <Section id="hair" title="💇 Hair & Face">
-          <SelectPicker
-            label="Hair Type"
-            value={avatar.hairType}
-            options={['short', 'long', 'curly', 'spiky', 'bald']}
-            onChange={(v: string) => updateAvatar('hairType', v)}
-          />
-          <ColorPicker
-            label="Hair Color"
-            value={avatar.hairColor}
-            onChange={(v: string) => updateAvatar('hairColor', v)}
-          />
-          <ColorPicker
-            label="Eye Color"
-            value={avatar.eyeColor}
-            onChange={(v: string) => updateAvatar('eyeColor', v)}
-          />
-          <SelectPicker
-            label="Skin Tone"
-            value={avatar.skinTone}
-            options={['light', 'medium', 'dark', 'tan']}
-            onChange={(v: string) => updateAvatar('skinTone', v)}
-          />
-        </Section>
-
-        <Section id="accessories" title="✨ Accessories">
-          <SelectPicker
-            label="Hat"
-            value={avatar.hatType}
-            options={['none', 'cap', 'crown', 'visor', 'beanie', 'tophat']}
-            onChange={(v: string) => updateAvatar('hatType', v)}
-          />
-          {avatar.hatType !== 'none' && (
-            <ColorPicker
-              label="Hat Color"
-              value={avatar.hatColor}
-              onChange={(v: string) => updateAvatar('hatColor', v)}
-            />
-          )}
-          <SelectPicker
-            label="Glasses"
-            value={avatar.glassesType}
-            options={['none', 'round', 'square', 'aviator', 'sunglasses']}
-            onChange={(v: string) => updateAvatar('glassesType', v)}
-          />
-          {avatar.glassesType !== 'none' && (
-            <ColorPicker
-              label="Glasses Color"
-              value={avatar.glassesColor}
-              onChange={(v: string) => updateAvatar('glassesColor', v)}
-            />
-          )}
-          <SelectPicker
-            label="Shoulder Pads"
-            value={avatar.shoulderpadType}
-            options={['none', 'small', 'medium', 'large']}
-            onChange={(v: string) => updateAvatar('shoulderpadType', v)}
-          />
-          {avatar.shoulderpadType !== 'none' && (
-            <ColorPicker
-              label="Pad Color"
-              value={avatar.shoulderpadColor}
-              onChange={(v: string) => updateAvatar('shoulderpadColor', v)}
-            />
-          )}
-        </Section>
-
-        <Section id="body" title="💪 Body">
-          <SelectPicker
-            label="Body Type"
-            value={avatar.bodyType}
-            options={['slim', 'normal', 'athletic', 'bulky']}
-            onChange={(v: string) => updateAvatar('bodyType', v)}
-          />
-        </Section>
+        {/* Tab Content */}
+        <div className="bg-slate-700 rounded-lg p-6 max-h-96 overflow-y-auto">
+          {renderTabContent()}
+        </div>
       </div>
     </div>
   );
