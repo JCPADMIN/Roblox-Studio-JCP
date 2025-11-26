@@ -2,6 +2,7 @@ import { useRef, useEffect, useMemo } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import { useKeyboardControls, PointerLockControls, Sky } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
+import { luaEngine } from "@/lib/luaEngine";
 import * as THREE from "three";
 
 function createStairsGeometry(): THREE.BufferGeometry {
@@ -316,7 +317,7 @@ function getSkyboxProps(skybox: SkyboxType) {
 }
 
 export function PlayScene() {
-  const { objects, worldSettings } = useStudio();
+  const { objects, worldSettings, updateObject } = useStudio();
   const controlsRef = useRef<any>(null);
   
   useEffect(() => {
@@ -333,6 +334,34 @@ export function PlayScene() {
     document.addEventListener('click', handleClick);
     return () => document.removeEventListener('click', handleClick);
   }, []);
+
+  useEffect(() => {
+    objects.forEach((obj) => {
+      if (obj.script) {
+        luaEngine.addScript(obj.id, obj.script);
+        luaEngine.updateContext(obj.id, {
+          position: obj.position,
+          rotation: obj.rotation,
+          scale: obj.scale,
+          id: obj.id,
+          type: obj.type,
+          name: obj.name
+        });
+      }
+    });
+  }, [objects]);
+
+  useFrame((state, delta) => {
+    luaEngine.setDeltaTime(delta);
+    objects.forEach((obj) => {
+      if (obj.script) {
+        const updates = luaEngine.executeScript(obj.id);
+        if (updates) {
+          updateObject(obj.id, updates);
+        }
+      }
+    });
+  });
   
   const skyProps = getSkyboxProps(worldSettings.skybox);
   
