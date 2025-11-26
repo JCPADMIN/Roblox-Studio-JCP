@@ -131,7 +131,7 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
 }
 
 function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: any) {
-  const { activeEmote, getEmoteProgress } = useEmote();
+  const { activeEmote, getEmoteProgress, stopEmote } = useEmote();
   
   // Fallback avatar if not provided
   const defaultAvatar: PlayerAvatar = {
@@ -168,13 +168,23 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
     const emoteDefinition = emotes.find(e => e.id === activeEmote);
     if (emoteDefinition) {
       const progress = getEmoteProgress();
-      const time = progress % emoteDefinition.duration;
-      const animState = emoteDefinition.animation(jumpBob, time);
       
-      finalArmSwing = animState.armRotation;
-      finalLegSwing = animState.legRotation;
-      emoteFinalJumpBob = animState.armHeight;
-      bodyTilt = animState.bodyTilt;
+      // Check if emote has finished
+      if (progress > emoteDefinition.duration) {
+        stopEmote();
+        // Use normal animation when emote ends
+        finalArmSwing = armSwing;
+        finalLegSwing = legSwing;
+        emoteFinalJumpBob = jumpBob;
+      } else {
+        const time = progress % emoteDefinition.duration;
+        const animState = emoteDefinition.animation(jumpBob, time);
+        
+        finalArmSwing = animState.armRotation;
+        finalLegSwing = animState.legRotation;
+        emoteFinalJumpBob = animState.armHeight;
+        bodyTilt = animState.bodyTilt;
+      }
     }
   }
 

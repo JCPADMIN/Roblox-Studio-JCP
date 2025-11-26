@@ -8,11 +8,11 @@ export function EmotesGUI() {
   const { activeEmote, startEmote } = useEmote();
 
   const handleEmoteClick = (emoteId: string) => {
-    startEmote(emoteId);
-    
-    // Auto-close menu after emote is played
     const emote = emotes.find(e => e.id === emoteId);
     if (emote) {
+      startEmote(emoteId, emote.duration);
+      
+      // Auto-close menu after emote is played
       setTimeout(() => {
         setIsOpen(false);
       }, emote.duration * 1000 + 200);
