@@ -181,12 +181,16 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       {/* Glasses */}
       {currentAvatar.glassesType !== 'none' && (
         <>
-          <mesh position={[-0.08, 1.12, 0.19]} castShadow>
-            <boxGeometry args={[0.07, 0.07, 0.05]} />
-            <meshStandardMaterial color={currentAvatar.glassesColor} />
+          <mesh position={[-0.1, 1.12, 0.2]} scale={[1.1, 0.9, 1]} castShadow receiveShadow>
+            <boxGeometry args={[0.08, 0.08, 0.04]} />
+            <meshStandardMaterial color={currentAvatar.glassesColor} emissive={currentAvatar.glassesColor} emissiveIntensity={0.1} />
           </mesh>
-          <mesh position={[0.08, 1.12, 0.19]} castShadow>
-            <boxGeometry args={[0.07, 0.07, 0.05]} />
+          <mesh position={[0.1, 1.12, 0.2]} scale={[1.1, 0.9, 1]} castShadow receiveShadow>
+            <boxGeometry args={[0.08, 0.08, 0.04]} />
+            <meshStandardMaterial color={currentAvatar.glassesColor} emissive={currentAvatar.glassesColor} emissiveIntensity={0.1} />
+          </mesh>
+          <mesh position={[0, 1.12, 0.2]} scale={[0.16, 0.02, 0.04]} castShadow>
+            <boxGeometry args={[1, 1, 1]} />
             <meshStandardMaterial color={currentAvatar.glassesColor} />
           </mesh>
         </>
@@ -201,13 +205,13 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       {/* Shoulder Pads */}
       {currentAvatar.shoulderpadType !== 'none' && (
         <>
-          <mesh position={[-0.22, 0.8, 0]} scale={[0.14, 0.18, 0.14]} castShadow>
+          <mesh position={[-0.25, 0.82, -0.05]} scale={[0.18, 0.22, 0.18]} castShadow receiveShadow>
             <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial color={currentAvatar.shoulderpadColor} />
+            <meshStandardMaterial color={currentAvatar.shoulderpadColor} metalness={0.3} roughness={0.4} />
           </mesh>
-          <mesh position={[0.22, 0.8, 0]} scale={[0.14, 0.18, 0.14]} castShadow>
+          <mesh position={[0.25, 0.82, -0.05]} scale={[0.18, 0.22, 0.18]} castShadow receiveShadow>
             <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial color={currentAvatar.shoulderpadColor} />
+            <meshStandardMaterial color={currentAvatar.shoulderpadColor} metalness={0.3} roughness={0.4} />
           </mesh>
         </>
       )}
@@ -228,33 +232,27 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
         </mesh>
       </group>
 
-      {/* Left Leg Joint */}
+      {/* Left Leg Joint with Foot */}
       <group position={[-0.1, 0.48, 0]} rotation={[legSwing * 0.6, 0, 0]}>
         <mesh position={[0, -0.3, 0]} scale={[0.15, 0.5, 0.15]} castShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.pantsColor} />
         </mesh>
-      </group>
-
-      {/* Right Leg Joint */}
-      <group position={[0.1, 0.48, 0]} rotation={[-legSwing * 0.6, 0, 0]}>
-        <mesh position={[0, -0.3, 0]} scale={[0.15, 0.5, 0.15]} castShadow>
-          <boxGeometry args={[1, 1, 1]} />
-          <meshStandardMaterial color={currentAvatar.pantsColor} />
-        </mesh>
-      </group>
-
-      {/* Left Foot (follows leg animation) */}
-      <group position={[-0.1, -0.37, 0]} rotation={[legSwing * 0.8, 0, 0]}>
-        <mesh scale={[0.17, 0.12, 0.17]} castShadow>
+        {/* Left Foot attached to leg */}
+        <mesh position={[0, -0.65, 0.02]} scale={[0.18, 0.13, 0.2]} castShadow receiveShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.shoesColor} />
         </mesh>
       </group>
 
-      {/* Right Foot (follows leg animation) */}
-      <group position={[0.1, -0.37, 0]} rotation={[-legSwing * 0.8, 0, 0]}>
-        <mesh scale={[0.17, 0.12, 0.17]} castShadow>
+      {/* Right Leg Joint with Foot */}
+      <group position={[0.1, 0.48, 0]} rotation={[-legSwing * 0.6, 0, 0]}>
+        <mesh position={[0, -0.3, 0]} scale={[0.15, 0.5, 0.15]} castShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={currentAvatar.pantsColor} />
+        </mesh>
+        {/* Right Foot attached to leg */}
+        <mesh position={[0, -0.65, 0.02]} scale={[0.18, 0.13, 0.2]} castShadow receiveShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.shoesColor} />
         </mesh>
@@ -264,32 +262,66 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       {currentAvatar.hatType !== 'none' && (
         <>
           {currentAvatar.hatType === 'cap' && (
-            <mesh position={[0, 1.36, 0.07]} scale={[0.38, 0.16, 0.26]} castShadow>
-              <boxGeometry args={[1, 1, 1]} />
-              <meshStandardMaterial color={currentAvatar.hatColor} />
-            </mesh>
-          )}
-          {currentAvatar.hatType === 'crown' && (
             <>
-              <mesh position={[0, 1.32, 0]} scale={[0.36, 0.1, 0.34]} castShadow>
+              <mesh position={[0, 1.36, 0.08]} scale={[0.4, 0.18, 0.28]} castShadow receiveShadow>
                 <boxGeometry args={[1, 1, 1]} />
-                <meshStandardMaterial color={currentAvatar.hatColor} />
+                <meshStandardMaterial color={currentAvatar.hatColor} metalness={0.2} roughness={0.6} />
               </mesh>
-              <mesh position={[-0.1, 1.38, 0]} scale={[0.08, 0.18, 0.08]} castShadow>
-                <boxGeometry args={[1, 1, 1]} />
-                <meshStandardMaterial color={currentAvatar.hatColor} />
-              </mesh>
-              <mesh position={[0.1, 1.38, 0]} scale={[0.08, 0.18, 0.08]} castShadow>
+              <mesh position={[0, 1.32, 0.15]} scale={[0.42, 0.04, 0.12]} castShadow>
                 <boxGeometry args={[1, 1, 1]} />
                 <meshStandardMaterial color={currentAvatar.hatColor} />
               </mesh>
             </>
           )}
-          {(currentAvatar.hatType === 'beanie' || currentAvatar.hatType === 'visor') && (
-            <mesh position={[0, 1.3, 0]} scale={[0.38, 0.14, 0.34]} castShadow>
+          {currentAvatar.hatType === 'crown' && (
+            <>
+              <mesh position={[0, 1.32, 0]} scale={[0.38, 0.12, 0.36]} castShadow receiveShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} metalness={0.4} roughness={0.3} />
+              </mesh>
+              <mesh position={[-0.12, 1.4, 0]} scale={[0.1, 0.22, 0.1]} castShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} />
+              </mesh>
+              <mesh position={[0, 1.42, 0]} scale={[0.08, 0.25, 0.08]} castShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} />
+              </mesh>
+              <mesh position={[0.12, 1.4, 0]} scale={[0.1, 0.22, 0.1]} castShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} />
+              </mesh>
+            </>
+          )}
+          {currentAvatar.hatType === 'beanie' && (
+            <mesh position={[0, 1.33, 0]} scale={[0.4, 0.2, 0.36]} castShadow receiveShadow>
               <boxGeometry args={[1, 1, 1]} />
               <meshStandardMaterial color={currentAvatar.hatColor} />
             </mesh>
+          )}
+          {currentAvatar.hatType === 'visor' && (
+            <>
+              <mesh position={[0, 1.32, 0]} scale={[0.4, 0.08, 0.36]} castShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} />
+              </mesh>
+              <mesh position={[0, 1.34, 0.16]} scale={[0.42, 0.06, 0.14]} castShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} />
+              </mesh>
+            </>
+          )}
+          {currentAvatar.hatType === 'tophat' && (
+            <>
+              <mesh position={[0, 1.38, 0]} scale={[0.34, 0.28, 0.32]} castShadow receiveShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} metalness={0.1} roughness={0.5} />
+              </mesh>
+              <mesh position={[0, 1.2, 0]} scale={[0.38, 0.06, 0.36]} castShadow>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={currentAvatar.hatColor} />
+              </mesh>
+            </>
           )}
         </>
       )}
