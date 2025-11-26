@@ -128,41 +128,41 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
   );
 }
 
-function PlayerAvatar({ scale, armSwing, legSwing }: any) {
+function PlayerAvatar({ scale, armSwing, legSwing, jumpBob = 0 }: any) {
   return (
-    <group scale={scale}>
+    <group scale={scale} position={[0, jumpBob, 0]}>
       {/* Body */}
-      <mesh position={[0, 0, 0]}>
+      <mesh position={[0, 0, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.6, 1, 0.4]} />
         <meshStandardMaterial color="#ff9d5c" />
       </mesh>
       
       {/* Head */}
-      <mesh position={[0, 0.7, 0]}>
+      <mesh position={[0, 0.7, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.6, 0.6, 0.6]} />
         <meshStandardMaterial color="#ff9d5c" />
       </mesh>
       
       {/* Left Arm */}
-      <mesh position={[-0.4, 0.3, 0]} rotation={[armSwing, 0, 0]}>
+      <mesh position={[-0.4, 0.3, 0]} rotation={[armSwing, 0, 0]} castShadow>
         <boxGeometry args={[0.3, 0.8, 0.3]} />
         <meshStandardMaterial color="#ff9d5c" />
       </mesh>
       
       {/* Right Arm */}
-      <mesh position={[0.4, 0.3, 0]} rotation={[-armSwing, 0, 0]}>
+      <mesh position={[0.4, 0.3, 0]} rotation={[-armSwing, 0, 0]} castShadow>
         <boxGeometry args={[0.3, 0.8, 0.3]} />
         <meshStandardMaterial color="#ff9d5c" />
       </mesh>
       
       {/* Left Leg */}
-      <mesh position={[-0.2, -0.5, 0]} rotation={[legSwing, 0, 0]}>
+      <mesh position={[-0.2, -0.5, 0]} rotation={[legSwing, 0, 0]} castShadow>
         <boxGeometry args={[0.3, 0.8, 0.3]} />
         <meshStandardMaterial color="#446688" />
       </mesh>
       
       {/* Right Leg */}
-      <mesh position={[0.2, -0.5, 0]} rotation={[-legSwing, 0, 0]}>
+      <mesh position={[0.2, -0.5, 0]} rotation={[-legSwing, 0, 0]} castShadow>
         <boxGeometry args={[0.3, 0.8, 0.3]} />
         <meshStandardMaterial color="#446688" />
       </mesh>
@@ -185,8 +185,9 @@ export function PlayScene() {
   const armSwing = useRef(0);
   const legSwing = useRef(0);
   const animationTime = useRef(0);
-  const [animState, setAnimState] = useState({ armSwing: 0, legSwing: 0 });
+  const [animState, setAnimState] = useState({ armSwing: 0, legSwing: 0, jumpBob: 0 });
   const collectedBerries = useRef<Set<string>>(new Set());
+  const initialized = useRef(false);
 
   const playerRadius = 0.3;
   const playerHeight = 1.8;
@@ -239,6 +240,13 @@ export function PlayScene() {
 
   useFrame(({ camera }, dt) => {
     if (!playerRef.current) return;
+    
+    // Initialize player position on first frame
+    if (!initialized.current) {
+      playerRef.current.position.set(0, 3, 0);
+      camera.position.set(10, 5, 10);
+      initialized.current = true;
+    }
 
     const { forward, backward, left, right, jump, sprint, rotateLeft, rotateRight } = getKeys();
     let yaw = camera.rotation.order === "YXZ" ? camera.rotation.y : 0;
@@ -297,7 +305,14 @@ export function PlayScene() {
       legSwing.current *= 0.9;
     }
     
-    setAnimState({ armSwing: armSwing.current, legSwing: legSwing.current });
+    // Calculate jump bob animation
+    let jumpBob = 0;
+    if (!isGrounded.current) {
+      // Create upward bob during jump
+      jumpBob = Math.max(0, Math.sin((1 - velocity.current.y / jumpForce) * Math.PI) * 0.5);
+    }
+    
+    setAnimState({ armSwing: armSwing.current, legSwing: legSwing.current, jumpBob });
     
     velocity.current.x = moveX;
     velocity.current.z = moveZ;
@@ -393,7 +408,7 @@ export function PlayScene() {
   
   return (
     <group ref={playerRef} rotation={[0, 0, 0]}>
-      <PlayerAvatar scale={1} armSwing={animState.armSwing} legSwing={animState.legSwing} />
+      <PlayerAvatar scale={1} armSwing={animState.armSwing} legSwing={animState.legSwing} jumpBob={animState.jumpBob} />
     </group>
   );
 }
