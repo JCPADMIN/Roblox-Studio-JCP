@@ -199,8 +199,8 @@ function Player() {
 
     const handleMouseMove = (e: MouseEvent) => {
       if (pointerLocked) {
-        playerYaw.current -= (e.movementX * 0.005);
-        playerPitch.current -= (e.movementY * 0.005);
+        playerYaw.current += (e.movementX * 0.005);
+        playerPitch.current += (e.movementY * 0.005);
         playerPitch.current = Math.max(-Math.PI / 2.5, Math.min(Math.PI / 2.5, playerPitch.current));
       }
     };
