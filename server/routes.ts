@@ -1,8 +1,12 @@
 import { Router, Express } from "express";
 import { createServer } from "node:http";
 import OpenAI from "openai";
+import { MultiplayerManager } from "./multiplayer";
 
 export async function registerRoutes(app: Express) {
+  const server = createServer(app);
+  const multiplayerManager = new MultiplayerManager(server);
+  
   const router = Router();
 
   // Lazy-initialize OpenAI client only when API key is available
@@ -78,7 +82,11 @@ Keep responses concise and practical.`;
     }
   });
 
+  router.get("/api/multiplayer/rooms", (req, res) => {
+    res.json(multiplayerManager.getRooms());
+  });
+
   app.use(router);
 
-  return createServer(app);
+  return server;
 }

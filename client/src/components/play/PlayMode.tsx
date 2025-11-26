@@ -1,10 +1,14 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import { PlayScene } from "./PlayScene";
 import { PlayHUD } from "./PlayHUD";
 import { PlayerGuiRenderer } from "./PlayerGuiRenderer";
 import { MobileTouchControls } from "./MobileTouchControls";
+import { MultiplayerChat } from "./MultiplayerChat";
+import { PlayerList } from "./PlayerList";
+import { useMultiplayer } from "@/lib/stores/useMultiplayer";
+import { useStudio } from "@/lib/stores/useStudio";
 
 const controls = [
   { name: "forward", keys: ["KeyW", "ArrowUp"] },
@@ -16,8 +20,53 @@ const controls = [
 ];
 
 export function PlayMode() {
+  const { isMultiplayer, playerName, setPlayerName, joinRoom } = useMultiplayer();
+  const { currentWorld } = useStudio();
+  const [showRoomSelect, setShowRoomSelect] = useState(isMultiplayer);
+  const [playerNameInput, setPlayerNameInput] = useState(playerName);
+
+  const handleJoinMultiplayer = async () => {
+    setPlayerName(playerNameInput);
+    await joinRoom('default', currentWorld);
+    setShowRoomSelect(false);
+  };
+
   return (
     <div className="w-full h-full relative">
+      {showRoomSelect && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50">
+          <div className="bg-slate-800 rounded-2xl p-8 max-w-md text-center shadow-2xl border border-slate-700">
+            <h2 className="text-2xl font-bold text-white mb-6">Multiplayer</h2>
+            
+            <div className="mb-6">
+              <label className="text-slate-300 text-sm block mb-2">Your Name</label>
+              <input
+                type="text"
+                value={playerNameInput}
+                onChange={e => setPlayerNameInput(e.target.value)}
+                placeholder="Enter your name"
+                maxLength={20}
+                className="w-full bg-slate-700 text-white px-4 py-2 rounded-lg border border-slate-600 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            <button
+              onClick={handleJoinMultiplayer}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg mb-3 transition"
+            >
+              Join Default Room
+            </button>
+            
+            <button
+              onClick={() => setShowRoomSelect(false)}
+              className="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg transition"
+            >
+              Play Solo
+            </button>
+          </div>
+        </div>
+      )}
+
       <KeyboardControls map={controls}>
         <Canvas
           shadows
@@ -41,6 +90,12 @@ export function PlayMode() {
         <MobileTouchControls />
         <PlayerGuiRenderer />
         <PlayHUD />
+        {isMultiplayer && (
+          <>
+            <MultiplayerChat />
+            <PlayerList />
+          </>
+        )}
       </KeyboardControls>
     </div>
   );
