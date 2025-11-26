@@ -4,12 +4,14 @@ import { KeyboardControls } from "@react-three/drei";
 import { PlayScene } from "./PlayScene";
 import { PlayHUD } from "./PlayHUD";
 import { GameUI } from "./GameUI";
+import { GameSettings } from "./GameSettings";
 import { PlayerGuiRenderer } from "./PlayerGuiRenderer";
 import { MobileTouchControls } from "./MobileTouchControls";
 import { MultiplayerChat } from "./MultiplayerChat";
 import { PlayerList } from "./PlayerList";
 import { useMultiplayer } from "@/lib/stores/useMultiplayer";
 import { useStudio } from "@/lib/stores/useStudio";
+import { useGameSettings } from "@/lib/stores/useGameSettings";
 
 const controls = [
   { name: "forward", keys: ["KeyW"] },
@@ -25,6 +27,7 @@ const controls = [
 export function PlayMode() {
   const { isMultiplayer, playerName, setPlayerName, joinRoom } = useMultiplayer();
   const { currentWorld } = useStudio();
+  const { settings } = useGameSettings();
   const [showRoomSelect, setShowRoomSelect] = useState(isMultiplayer);
   const [playerNameInput, setPlayerNameInput] = useState(playerName);
   const [score, setScore] = useState(0);
@@ -35,6 +38,17 @@ export function PlayMode() {
       setTimeElapsed(t => t + 1);
     }, 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        const settingsButton = document.querySelector('[title="Game Settings (ESC)"]') as HTMLButtonElement;
+        settingsButton?.click();
+      }
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
   }, []);
 
   const handleJoinMultiplayer = async () => {
@@ -84,7 +98,7 @@ export function PlayMode() {
           shadows
           camera={{
             position: [0, 2, 5],
-            fov: 75,
+            fov: settings.fov,
             near: 0.1,
             far: 1000
           }}
@@ -107,6 +121,7 @@ export function PlayMode() {
         <PlayerGuiRenderer />
         <PlayHUD />
         <GameUI score={score} timeElapsed={timeElapsed} />
+        <GameSettings />
         {isMultiplayer && (
           <>
             <MultiplayerChat />

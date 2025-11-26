@@ -2,6 +2,7 @@ import { useRef, useEffect, useMemo } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import { useKeyboardControls, Sky, useTexture } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
+import { useGameSettings } from "@/lib/stores/useGameSettings";
 import { luaEngine } from "@/lib/luaEngine";
 import * as THREE from "three";
 
@@ -150,6 +151,7 @@ function Player() {
   const playerRef = useRef<THREE.Group>(null);
   const { camera } = useThree();
   const [, getKeys] = useKeyboardControls();
+  const { settings } = useGameSettings();
   
   const velocity = useRef(new THREE.Vector3(0, 0, 0));
   const isGrounded = useRef(true);
@@ -163,8 +165,6 @@ function Player() {
   const sprintMultiplier = 1.8;
   const jumpForce = 10;
   const gravity = -25;
-  const cameraDistance = 5;
-  const cameraHeight = 2.5;
   
   const { objects } = useStudio();
   
@@ -187,9 +187,9 @@ function Player() {
       isInitialized.current = true;
       
       // Initialize camera position
-      const camOffsetX = Math.sin(playerYaw.current) * cameraDistance;
-      const camOffsetZ = Math.cos(playerYaw.current) * cameraDistance;
-      camera.position.set(spawnPoint[0] - camOffsetX, spawnPoint[1] + cameraHeight, spawnPoint[2] - camOffsetZ);
+      const camOffsetX = Math.sin(playerYaw.current) * settings.cameraDistance;
+      const camOffsetZ = Math.cos(playerYaw.current) * settings.cameraDistance;
+      camera.position.set(spawnPoint[0] - camOffsetX, spawnPoint[1] + settings.cameraHeight, spawnPoint[2] - camOffsetZ);
       camera.lookAt(spawnPoint[0], spawnPoint[1] + 0.8, spawnPoint[2]);
     }
   }, []);
@@ -199,8 +199,8 @@ function Player() {
 
     const handleMouseMove = (e: MouseEvent) => {
       if (pointerLocked) {
-        playerYaw.current -= (e.movementX * 0.005);
-        playerPitch.current -= (e.movementY * 0.005);
+        playerYaw.current -= (e.movementX * settings.mouseSensitivity);
+        playerPitch.current -= (e.movementY * settings.mouseSensitivity);
         playerPitch.current = Math.max(-Math.PI / 2.5, Math.min(Math.PI / 2.5, playerPitch.current));
       }
     };
@@ -230,12 +230,12 @@ function Player() {
     const dt = Math.min(delta, 0.05);
     const keys = getKeys();
     
-    // Handle arrow key rotation
+    // Handle arrow key rotation with adjustable speed
     if (keys.rotateLeft) {
-      playerYaw.current -= 0.1;
+      playerYaw.current -= settings.arrowRotationSpeed;
     }
     if (keys.rotateRight) {
-      playerYaw.current += 0.1;
+      playerYaw.current += settings.arrowRotationSpeed;
     }
     
     const moveSpeed = keys.sprint ? speed * sprintMultiplier : speed;
@@ -332,13 +332,13 @@ function Player() {
     
     playerRef.current.position.set(newX, newY, newZ);
     
-    // BULLETPROOF THIRD-PERSON CAMERA
-    const camOffsetX = Math.sin(yaw) * cameraDistance;
-    const camOffsetZ = Math.cos(yaw) * cameraDistance;
-    const camOffsetY = -Math.sin(playerPitch.current) * (cameraDistance * 0.3);
+    // BULLETPROOF THIRD-PERSON CAMERA with adjustable settings
+    const camOffsetX = Math.sin(yaw) * settings.cameraDistance;
+    const camOffsetZ = Math.cos(yaw) * settings.cameraDistance;
+    const camOffsetY = -Math.sin(playerPitch.current) * (settings.cameraDistance * 0.3);
     
     camera.position.x = newX + camOffsetX;
-    camera.position.y = newY + cameraHeight + camOffsetY;
+    camera.position.y = newY + settings.cameraHeight + camOffsetY;
     camera.position.z = newZ + camOffsetZ;
     camera.lookAt(newX, newY + 0.8, newZ);
   });
