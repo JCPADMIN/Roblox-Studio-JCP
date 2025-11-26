@@ -3,7 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 
 export type AppMode = "home" | "studio" | "play" | "gallery";
 export type Tool = "select" | "move" | "rotate" | "scale" | "add";
-export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge";
+export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge" | "ramp" | "stairs" | "arch" | "spawn" | "torus" | "cone";
 
 export interface WorldObject {
   id: string;
@@ -15,15 +15,38 @@ export interface WorldObject {
   name: string;
 }
 
+export type SkyboxType = "day" | "sunset" | "night" | "dawn";
+
+export interface WorldSettings {
+  skybox: SkyboxType;
+  ambientIntensity: number;
+  sunIntensity: number;
+  sunPosition: [number, number, number];
+  fogEnabled: boolean;
+  fogDistance: number;
+  backgroundColor: string;
+}
+
 export interface World {
   id: string;
   name: string;
   description: string;
   objects: WorldObject[];
+  settings: WorldSettings;
   createdAt: number;
   updatedAt: number;
   thumbnail?: string;
 }
+
+const defaultSettings: WorldSettings = {
+  skybox: "day",
+  ambientIntensity: 0.5,
+  sunIntensity: 1.5,
+  sunPosition: [100, 100, 50],
+  fogEnabled: true,
+  fogDistance: 200,
+  backgroundColor: "#87CEEB"
+};
 
 interface StudioState {
   mode: AppMode;
@@ -34,6 +57,8 @@ interface StudioState {
   objectToAdd: ObjectType;
   gridSnap: boolean;
   gridSize: number;
+  worldSettings: WorldSettings;
+  clipboard: WorldObject | null;
   
   setMode: (mode: AppMode) => void;
   setTool: (tool: Tool) => void;
@@ -42,14 +67,19 @@ interface StudioState {
   updateObject: (id: string, updates: Partial<WorldObject>) => void;
   deleteObject: (id: string) => void;
   duplicateObject: (id: string) => void;
+  copyObject: (id: string) => void;
+  pasteObject: () => void;
   setObjects: (objects: WorldObject[]) => void;
   setObjectToAdd: (type: ObjectType) => void;
   setGridSnap: (snap: boolean) => void;
   setGridSize: (size: number) => void;
+  setWorldSettings: (settings: Partial<WorldSettings>) => void;
   newWorld: () => void;
   loadWorld: (world: World) => void;
   getCurrentWorld: () => World;
   clearAll: () => void;
+  exportWorldAsJson: () => string;
+  importWorldFromJson: (json: string) => boolean;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -76,6 +106,8 @@ export const useStudio = create<StudioState>()(
     objectToAdd: "cube",
     gridSnap: true,
     gridSize: 1,
+    worldSettings: { ...defaultSettings },
+    clipboard: null,
     
     setMode: (mode) => set({ mode, selectedObjectId: null }),
     
@@ -100,7 +132,13 @@ export const useStudio = create<StudioState>()(
         sphere: [2, 2, 2],
         cylinder: [2, 3, 2],
         platform: [4, 0.5, 4],
-        wedge: [2, 2, 2]
+        wedge: [2, 2, 2],
+        ramp: [4, 2, 6],
+        stairs: [4, 3, 6],
+        arch: [4, 4, 1],
+        spawn: [1, 0.1, 1],
+        torus: [2, 2, 2],
+        cone: [2, 3, 2]
       };
       
       const newObject: WorldObject = {
@@ -109,7 +147,7 @@ export const useStudio = create<StudioState>()(
         position: finalPosition,
         rotation: [0, 0, 0],
         scale: defaultScales[type],
-        color: "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0'),
+        color: type === "spawn" ? "#ffff00" : "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0'),
         name: `${type.charAt(0).toUpperCase() + type.slice(1)} ${get().objects.length}`
       };
       
@@ -143,8 +181,39 @@ export const useStudio = create<StudioState>()(
       const newObject: WorldObject = {
         ...obj,
         id: generateId(),
-        position: [obj.position[0] + 2, obj.position[1], obj.position[2] + 2],
+        position: [obj.position[0] + 2, obj.position[1], obj.position[2] + 2] as [number, number, number],
         name: `${obj.name} (copy)`
+      };
+      
+      set((state) => ({
+        objects: [...state.objects, newObject],
+        selectedObjectId: newObject.id
+      }));
+    },
+    
+    copyObject: (id) => {
+      const obj = get().objects.find((o) => o.id === id);
+      if (!obj || id === "baseplate") return;
+      
+      set({
+        clipboard: {
+          ...obj,
+          position: [...obj.position] as [number, number, number],
+          rotation: [...obj.rotation] as [number, number, number],
+          scale: [...obj.scale] as [number, number, number]
+        }
+      });
+    },
+    
+    pasteObject: () => {
+      const { clipboard } = get();
+      if (!clipboard) return;
+      
+      const newObject: WorldObject = {
+        ...clipboard,
+        id: generateId(),
+        position: [clipboard.position[0] + 2, clipboard.position[1], clipboard.position[2] + 2] as [number, number, number],
+        name: `${clipboard.name} (paste)`
       };
       
       set((state) => ({
@@ -161,12 +230,19 @@ export const useStudio = create<StudioState>()(
     
     setGridSize: (size) => set({ gridSize: size }),
     
+    setWorldSettings: (settings) => {
+      set((state) => ({
+        worldSettings: { ...state.worldSettings, ...settings }
+      }));
+    },
+    
     newWorld: () => {
       set({
         objects: [...defaultObjects],
         selectedObjectId: null,
         currentWorld: null,
-        currentTool: "select"
+        currentTool: "select",
+        worldSettings: { ...defaultSettings }
       });
     },
     
@@ -183,12 +259,13 @@ export const useStudio = create<StudioState>()(
         currentWorld: { ...world, objects: clonedObjects },
         selectedObjectId: null,
         currentTool: "select",
-        mode: "studio"
+        mode: "studio",
+        worldSettings: world.settings || { ...defaultSettings }
       });
     },
     
     getCurrentWorld: () => {
-      const { objects, currentWorld } = get();
+      const { objects, currentWorld, worldSettings } = get();
       const clonedObjects = objects.map(obj => ({
         ...obj,
         position: [...obj.position] as [number, number, number],
@@ -201,6 +278,7 @@ export const useStudio = create<StudioState>()(
         name: currentWorld?.name || "Untitled World",
         description: currentWorld?.description || "",
         objects: clonedObjects,
+        settings: { ...worldSettings },
         createdAt: currentWorld?.createdAt || Date.now(),
         updatedAt: Date.now()
       };
@@ -211,6 +289,60 @@ export const useStudio = create<StudioState>()(
         objects: [...defaultObjects],
         selectedObjectId: null
       });
+    },
+    
+    exportWorldAsJson: () => {
+      try {
+        const world = get().getCurrentWorld();
+        const exportData = {
+          version: 1,
+          ...world
+        };
+        return btoa(encodeURIComponent(JSON.stringify(exportData)));
+      } catch {
+        return "";
+      }
+    },
+    
+    importWorldFromJson: (encoded: string) => {
+      try {
+        const json = decodeURIComponent(atob(encoded.trim()));
+        const data = JSON.parse(json);
+        
+        if (!data.objects || !Array.isArray(data.objects)) {
+          return false;
+        }
+        
+        const validatedObjects = data.objects.filter((obj: any) => 
+          obj && 
+          typeof obj.id === 'string' &&
+          typeof obj.type === 'string' &&
+          Array.isArray(obj.position) && obj.position.length === 3 &&
+          Array.isArray(obj.rotation) && obj.rotation.length === 3 &&
+          Array.isArray(obj.scale) && obj.scale.length === 3 &&
+          typeof obj.color === 'string' &&
+          typeof obj.name === 'string'
+        );
+        
+        if (validatedObjects.length === 0) {
+          return false;
+        }
+        
+        const world: World = {
+          id: data.id || generateId(),
+          name: data.name || "Imported World",
+          description: data.description || "",
+          objects: validatedObjects,
+          settings: data.settings || { ...defaultSettings },
+          createdAt: data.createdAt || Date.now(),
+          updatedAt: Date.now()
+        };
+        
+        get().loadWorld(world);
+        return true;
+      } catch {
+        return false;
+      }
     }
   }))
 );

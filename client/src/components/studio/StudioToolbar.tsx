@@ -1,7 +1,6 @@
 import { useStudio } from "@/lib/stores/useStudio";
 import { useWorldStorage } from "@/lib/stores/useWorldStorage";
 import {
-  Home,
   Play,
   Save,
   MousePointer,
@@ -11,11 +10,14 @@ import {
   Plus,
   Trash2,
   Copy,
-  FileText,
   Grid3X3,
-  Gamepad2
+  Gamepad2,
+  Settings,
+  Share2,
+  Clipboard
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { WorldSettingsPanel } from "./WorldSettingsPanel";
 
 export function StudioToolbar() {
   const {
@@ -25,13 +27,75 @@ export function StudioToolbar() {
     selectedObjectId,
     deleteObject,
     duplicateObject,
+    copyObject,
+    pasteObject,
+    clipboard,
     getCurrentWorld,
     gridSnap,
-    setGridSnap
+    setGridSnap,
+    exportWorldAsJson
   } = useStudio();
   const { saveWorld } = useWorldStorage();
   const [worldName, setWorldName] = useState("Untitled World");
   const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [showSettingsPanel, setShowSettingsPanel] = useState(false);
+  const [showShareDialog, setShowShareDialog] = useState(false);
+  const [shareCode, setShareCode] = useState("");
+  
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+        return;
+      }
+      
+      if (e.key === "v" || e.key === "V") {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          pasteObject();
+        } else {
+          setTool("select");
+        }
+      }
+      
+      if (e.key === "g" || e.key === "G") {
+        setTool("move");
+      }
+      
+      if (e.key === "r" || e.key === "R") {
+        setTool("rotate");
+      }
+      
+      if (e.key === "s" || e.key === "S") {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          setShowSaveDialog(true);
+        } else {
+          setTool("scale");
+        }
+      }
+      
+      if (e.key === "a" || e.key === "A") {
+        setTool("add");
+      }
+      
+      if ((e.key === "Delete" || e.key === "Backspace") && selectedObjectId) {
+        deleteObject(selectedObjectId);
+      }
+      
+      if ((e.key === "d" || e.key === "D") && (e.ctrlKey || e.metaKey) && selectedObjectId) {
+        e.preventDefault();
+        duplicateObject(selectedObjectId);
+      }
+      
+      if ((e.key === "c" || e.key === "C") && (e.ctrlKey || e.metaKey) && selectedObjectId) {
+        e.preventDefault();
+        copyObject(selectedObjectId);
+      }
+    };
+    
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [setTool, selectedObjectId, deleteObject, duplicateObject, copyObject, pasteObject]);
   
   const handleSave = () => {
     const world = getCurrentWorld();
@@ -42,6 +106,16 @@ export function StudioToolbar() {
   
   const handlePlay = () => {
     setMode("play");
+  };
+  
+  const handleShare = () => {
+    const code = exportWorldAsJson();
+    setShareCode(code);
+    setShowShareDialog(true);
+  };
+  
+  const copyShareCode = () => {
+    navigator.clipboard.writeText(shareCode);
   };
   
   const tools = [
@@ -98,16 +172,32 @@ export function StudioToolbar() {
           <span className="text-sm">Grid</span>
         </button>
         
+        <button
+          onClick={() => setShowSettingsPanel(true)}
+          className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition"
+          title="World Settings"
+        >
+          <Settings className="w-5 h-5" />
+        </button>
+        
         {selectedObjectId && selectedObjectId !== "baseplate" && (
           <>
             <div className="h-6 w-px bg-slate-600" />
+            
+            <button
+              onClick={() => copyObject(selectedObjectId)}
+              className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition"
+              title="Copy (Ctrl+C)"
+            >
+              <Copy className="w-5 h-5" />
+            </button>
             
             <button
               onClick={() => duplicateObject(selectedObjectId)}
               className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition"
               title="Duplicate (Ctrl+D)"
             >
-              <Copy className="w-5 h-5" />
+              <Clipboard className="w-5 h-5" />
             </button>
             
             <button
@@ -119,9 +209,27 @@ export function StudioToolbar() {
             </button>
           </>
         )}
+        
+        {clipboard && (
+          <button
+            onClick={pasteObject}
+            className="p-2 rounded-md text-green-400 hover:bg-green-600/20 transition"
+            title="Paste (Ctrl+V)"
+          >
+            <Clipboard className="w-5 h-5" />
+          </button>
+        )}
       </div>
       
       <div className="flex items-center gap-3">
+        <button
+          onClick={handleShare}
+          className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-500 rounded-lg transition text-white"
+        >
+          <Share2 className="w-4 h-4" />
+          Share
+        </button>
+        
         <button
           onClick={() => setShowSaveDialog(true)}
           className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition text-white"
@@ -162,6 +270,42 @@ export function StudioToolbar() {
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-white transition"
               >
                 Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {showSettingsPanel && (
+        <WorldSettingsPanel onClose={() => setShowSettingsPanel(false)} />
+      )}
+      
+      {showShareDialog && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-slate-800 rounded-xl p-6 w-[500px] shadow-xl border border-slate-700">
+            <h2 className="text-xl font-bold text-white mb-4">Share World</h2>
+            <p className="text-slate-400 text-sm mb-4">
+              Copy this code and share it with others. They can import it in the Gallery.
+            </p>
+            <div className="relative">
+              <textarea
+                value={shareCode}
+                readOnly
+                className="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-white text-xs font-mono h-32 focus:outline-none resize-none"
+              />
+              <button
+                onClick={copyShareCode}
+                className="absolute top-2 right-2 px-3 py-1 bg-blue-600 hover:bg-blue-500 rounded text-white text-sm transition"
+              >
+                Copy
+              </button>
+            </div>
+            <div className="flex justify-end gap-3 mt-4">
+              <button
+                onClick={() => setShowShareDialog(false)}
+                className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-white transition"
+              >
+                Close
               </button>
             </div>
           </div>

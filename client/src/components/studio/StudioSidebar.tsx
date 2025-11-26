@@ -1,12 +1,17 @@
 import { useStudio, ObjectType } from "@/lib/stores/useStudio";
-import { Box, Circle, Cylinder, Square, Triangle, Layers } from "lucide-react";
+import { Box, Circle, Cylinder, Square, Triangle, Layers, Cone, Loader, Navigation, Donut } from "lucide-react";
 
 const objectTypes: { type: ObjectType; icon: any; label: string }[] = [
   { type: "cube", icon: Box, label: "Cube" },
   { type: "sphere", icon: Circle, label: "Sphere" },
   { type: "cylinder", icon: Cylinder, label: "Cylinder" },
   { type: "platform", icon: Square, label: "Platform" },
-  { type: "wedge", icon: Triangle, label: "Wedge" }
+  { type: "wedge", icon: Triangle, label: "Wedge" },
+  { type: "cone", icon: Cone, label: "Cone" },
+  { type: "torus", icon: Donut, label: "Torus" },
+  { type: "ramp", icon: Navigation, label: "Ramp" },
+  { type: "stairs", icon: Loader, label: "Stairs" },
+  { type: "spawn", icon: Circle, label: "Spawn" }
 ];
 
 export function StudioSidebar() {

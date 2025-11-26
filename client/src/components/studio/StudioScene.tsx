@@ -1,8 +1,84 @@
-import { useRef, useEffect } from "react";
-import { useThree, useFrame } from "@react-three/fiber";
-import { OrbitControls, Grid, TransformControls } from "@react-three/drei";
-import { useStudio, WorldObject } from "@/lib/stores/useStudio";
+import { useRef, useEffect, useMemo } from "react";
+import { useThree } from "@react-three/fiber";
+import { OrbitControls, Grid, TransformControls, Sky } from "@react-three/drei";
+import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import * as THREE from "three";
+
+function createStairsGeometry(): THREE.BufferGeometry {
+  const steps = 6;
+  const stepHeight = 1 / steps;
+  const stepDepth = 1 / steps;
+  
+  const geometry = new THREE.BoxGeometry(1, 1, 1);
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  
+  for (let i = 0; i < steps; i++) {
+    const y = -0.5 + stepHeight * i + stepHeight / 2;
+    const z = -0.5 + stepDepth * i + stepDepth / 2;
+    const height = stepHeight;
+    const depth = 1 - stepDepth * i;
+    
+    const box = new THREE.BoxGeometry(1, height, depth);
+    box.translate(0, y + height / 2, z + depth / 2 - 0.5);
+    
+    const posAttr = box.getAttribute('position');
+    const normAttr = box.getAttribute('normal');
+    const idxAttr = box.getIndex();
+    
+    const offset = positions.length / 3;
+    
+    for (let j = 0; j < posAttr.count; j++) {
+      positions.push(posAttr.getX(j), posAttr.getY(j), posAttr.getZ(j));
+      normals.push(normAttr.getX(j), normAttr.getY(j), normAttr.getZ(j));
+    }
+    
+    if (idxAttr) {
+      for (let j = 0; j < idxAttr.count; j++) {
+        indices.push(idxAttr.getX(j) + offset);
+      }
+    }
+  }
+  
+  const mergedGeometry = new THREE.BufferGeometry();
+  mergedGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  mergedGeometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  mergedGeometry.setIndex(indices);
+  
+  return mergedGeometry;
+}
+
+function ObjectGeometry({ type }: { type: string }) {
+  const stairsGeometry = useMemo(() => createStairsGeometry(), []);
+  
+  switch (type) {
+    case "cube":
+      return <boxGeometry args={[1, 1, 1]} />;
+    case "sphere":
+      return <sphereGeometry args={[0.5, 32, 32]} />;
+    case "cylinder":
+      return <cylinderGeometry args={[0.5, 0.5, 1, 32]} />;
+    case "platform":
+      return <boxGeometry args={[1, 1, 1]} />;
+    case "wedge":
+      return <coneGeometry args={[0.5, 1, 4]} />;
+    case "ramp":
+      return <boxGeometry args={[1, 1, 1]} />;
+    case "stairs":
+      return <primitive object={stairsGeometry} attach="geometry" />;
+    case "arch":
+      return <torusGeometry args={[0.5, 0.15, 16, 32, Math.PI]} />;
+    case "spawn":
+      return <cylinderGeometry args={[0.5, 0.5, 0.1, 32]} />;
+    case "torus":
+      return <torusGeometry args={[0.35, 0.15, 16, 32]} />;
+    case "cone":
+      return <coneGeometry args={[0.5, 1, 32]} />;
+    default:
+      return <boxGeometry args={[1, 1, 1]} />;
+  }
+}
 
 function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: boolean }) {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -13,36 +89,29 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
     selectObject(object.id);
   };
   
-  const geometry = (() => {
-    switch (object.type) {
-      case "cube":
-        return <boxGeometry args={[1, 1, 1]} />;
-      case "sphere":
-        return <sphereGeometry args={[0.5, 32, 32]} />;
-      case "cylinder":
-        return <cylinderGeometry args={[0.5, 0.5, 1, 32]} />;
-      case "platform":
-        return <boxGeometry args={[1, 1, 1]} />;
-      case "wedge":
-        return <coneGeometry args={[0.5, 1, 4]} />;
-      default:
-        return <boxGeometry args={[1, 1, 1]} />;
-    }
-  })();
+  const rotation = object.rotation.map(r => r * Math.PI / 180) as [number, number, number];
+  
+  const rampRotation: [number, number, number] = object.type === "ramp" 
+    ? [rotation[0] - Math.PI / 6, rotation[1], rotation[2]]
+    : rotation;
   
   return (
     <group>
       <mesh
         ref={meshRef}
         position={object.position}
-        rotation={object.rotation.map(r => r * Math.PI / 180) as [number, number, number]}
+        rotation={object.type === "ramp" ? rampRotation : rotation}
         scale={object.scale}
         onClick={handleClick}
         castShadow
         receiveShadow
       >
-        {geometry}
-        <meshStandardMaterial color={object.color} />
+        <ObjectGeometry type={object.type} />
+        <meshStandardMaterial 
+          color={object.color} 
+          emissive={object.type === "spawn" ? object.color : undefined}
+          emissiveIntensity={object.type === "spawn" ? 0.3 : 0}
+        />
       </mesh>
       
       {isSelected && meshRef.current && (currentTool === "move" || currentTool === "rotate" || currentTool === "scale") && (
@@ -72,10 +141,10 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
       {isSelected && (
         <mesh
           position={object.position}
-          rotation={object.rotation.map(r => r * Math.PI / 180) as [number, number, number]}
+          rotation={object.type === "ramp" ? rampRotation : rotation}
           scale={object.scale.map(s => s * 1.02) as [number, number, number]}
         >
-          {geometry}
+          <ObjectGeometry type={object.type} />
           <meshBasicMaterial color="#00aaff" wireframe />
         </mesh>
       )}
@@ -84,9 +153,8 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
 }
 
 function ClickHandler() {
-  const { raycaster, camera, mouse, scene } = useThree();
-  const { currentTool, objectToAdd, addObject, selectObject } = useStudio();
-  const groundRef = useRef<THREE.Mesh>(null);
+  const { raycaster, camera, mouse } = useThree();
+  const { currentTool, objectToAdd, addObject } = useStudio();
   
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
@@ -126,8 +194,23 @@ function ClickHandler() {
   return null;
 }
 
+function getSkyboxProps(skybox: SkyboxType) {
+  switch (skybox) {
+    case "day":
+      return { sunPosition: [100, 100, 50] as [number, number, number] };
+    case "sunset":
+      return { sunPosition: [100, 10, 50] as [number, number, number] };
+    case "night":
+      return { sunPosition: [-100, -20, 50] as [number, number, number] };
+    case "dawn":
+      return { sunPosition: [100, 5, 50] as [number, number, number] };
+    default:
+      return { sunPosition: [100, 100, 50] as [number, number, number] };
+  }
+}
+
 export function StudioScene() {
-  const { objects, selectedObjectId, selectObject, currentTool } = useStudio();
+  const { objects, selectedObjectId, selectObject, currentTool, worldSettings } = useStudio();
   const controlsRef = useRef<any>(null);
   
   const handlePointerMissed = () => {
@@ -136,12 +219,16 @@ export function StudioScene() {
     }
   };
   
+  const skyProps = getSkyboxProps(worldSettings.skybox);
+  
   return (
     <>
-      <ambientLight intensity={0.4} />
+      <Sky {...skyProps} />
+      
+      <ambientLight intensity={worldSettings.ambientIntensity} />
       <directionalLight
-        position={[50, 50, 25]}
-        intensity={1}
+        position={worldSettings.sunPosition}
+        intensity={worldSettings.sunIntensity}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-50}

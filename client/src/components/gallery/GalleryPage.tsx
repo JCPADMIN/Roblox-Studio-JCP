@@ -1,6 +1,6 @@
 import { useStudio } from "@/lib/stores/useStudio";
 import { useWorldStorage } from "@/lib/stores/useWorldStorage";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Home,
   Play,
@@ -10,12 +10,17 @@ import {
   Layers,
   Plus,
   Gamepad2,
-  FolderOpen
+  FolderOpen,
+  Upload,
+  Download
 } from "lucide-react";
 
 export function GalleryPage() {
-  const { setMode, loadWorld, newWorld } = useStudio();
+  const { setMode, loadWorld, newWorld, importWorldFromJson } = useStudio();
   const { worlds, loadWorlds, deleteWorld } = useWorldStorage();
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [importCode, setImportCode] = useState("");
+  const [importError, setImportError] = useState("");
   
   useEffect(() => {
     loadWorlds();
@@ -40,6 +45,16 @@ export function GalleryPage() {
   const handleNewWorld = () => {
     newWorld();
     setMode("studio");
+  };
+  
+  const handleImport = () => {
+    setImportError("");
+    if (importWorldFromJson(importCode.trim())) {
+      setShowImportDialog(false);
+      setImportCode("");
+    } else {
+      setImportError("Invalid import code. Please check and try again.");
+    }
   };
   
   const formatDate = (timestamp: number) => {
@@ -95,13 +110,23 @@ export function GalleryPage() {
             </p>
           </div>
           
-          <button
-            onClick={handleNewWorld}
-            className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-500 rounded-xl transition font-medium"
-          >
-            <Plus className="w-5 h-5" />
-            Create New World
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setShowImportDialog(true)}
+              className="flex items-center gap-2 px-5 py-3 bg-purple-600 hover:bg-purple-500 rounded-xl transition font-medium"
+            >
+              <Upload className="w-5 h-5" />
+              Import World
+            </button>
+            
+            <button
+              onClick={handleNewWorld}
+              className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-500 rounded-xl transition font-medium"
+            >
+              <Plus className="w-5 h-5" />
+              Create New World
+            </button>
+          </div>
         </div>
         
         {worlds.length === 0 ? (
@@ -113,13 +138,22 @@ export function GalleryPage() {
             <p className="text-white/60 mb-8 max-w-md mx-auto">
               You haven't created any worlds yet. Start building your first world and it will appear here!
             </p>
-            <button
-              onClick={handleNewWorld}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-500 rounded-xl transition font-medium"
-            >
-              <Plus className="w-5 h-5" />
-              Create Your First World
-            </button>
+            <div className="flex gap-4 justify-center">
+              <button
+                onClick={() => setShowImportDialog(true)}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-500 rounded-xl transition font-medium"
+              >
+                <Upload className="w-5 h-5" />
+                Import a World
+              </button>
+              <button
+                onClick={handleNewWorld}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-500 rounded-xl transition font-medium"
+              >
+                <Plus className="w-5 h-5" />
+                Create Your First World
+              </button>
+            </div>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -177,6 +211,44 @@ export function GalleryPage() {
           </div>
         )}
       </main>
+      
+      {showImportDialog && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-slate-800 rounded-xl p-6 w-[500px] shadow-xl border border-slate-700">
+            <h2 className="text-xl font-bold text-white mb-4">Import World</h2>
+            <p className="text-slate-400 text-sm mb-4">
+              Paste a world code from someone who shared their world with you.
+            </p>
+            <textarea
+              value={importCode}
+              onChange={(e) => setImportCode(e.target.value)}
+              placeholder="Paste world code here..."
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-white text-xs font-mono h-32 focus:outline-none focus:border-blue-500 resize-none"
+            />
+            {importError && (
+              <p className="text-red-400 text-sm mt-2">{importError}</p>
+            )}
+            <div className="flex justify-end gap-3 mt-4">
+              <button
+                onClick={() => {
+                  setShowImportDialog(false);
+                  setImportCode("");
+                  setImportError("");
+                }}
+                className="px-4 py-2 text-slate-400 hover:text-white transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleImport}
+                className="px-4 py-2 bg-purple-600 hover:bg-purple-500 rounded-lg text-white transition"
+              >
+                Import
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
