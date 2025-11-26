@@ -47,6 +47,8 @@ export interface World {
   createdAt: number;
   updatedAt: number;
   thumbnail?: string;
+  owner: string;
+  collaborators: string[];
 }
 
 const defaultSettings: WorldSettings = {
@@ -295,7 +297,9 @@ export const useStudio = create<StudioState>()(
         objects: clonedObjects,
         settings: { ...worldSettings },
         createdAt: currentWorld?.createdAt || Date.now(),
-        updatedAt: Date.now()
+        updatedAt: Date.now(),
+        owner: currentWorld?.owner || "Player",
+        collaborators: currentWorld?.collaborators || []
       };
     },
     
@@ -350,7 +354,9 @@ export const useStudio = create<StudioState>()(
           objects: validatedObjects,
           settings: data.settings || { ...defaultSettings },
           createdAt: data.createdAt || Date.now(),
-          updatedAt: Date.now()
+          updatedAt: Date.now(),
+          owner: data.owner || "Player",
+          collaborators: data.collaborators || []
         };
         
         get().loadWorld(world);

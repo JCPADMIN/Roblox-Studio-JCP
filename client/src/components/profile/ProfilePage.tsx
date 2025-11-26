@@ -1,22 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useProfile, PlayerAvatar } from '@/lib/stores/useProfile';
 import { useStudio } from '@/lib/stores/useStudio';
 import { ArrowLeft, Edit2 } from 'lucide-react';
 
+const BACON_AVATAR: PlayerAvatar = {
+  skinColor: '#f4a460',
+  hatColor: '#ff0000',
+  shirtColor: '#ffff00',
+  pantsColor: '#0000ff',
+  hatType: 'none'
+};
+
 export function ProfilePage() {
-  const { profile, updateAvatar, createProfile } = useProfile();
+  const { profile, updateAvatar, createProfile, loadProfile } = useProfile();
   const { setMode } = useStudio();
   const [isEditing, setIsEditing] = useState(!profile);
   const [newUsername, setNewUsername] = useState('');
   const [avatar, setAvatar] = useState<PlayerAvatar>(
-    profile?.avatar || {
-      skinColor: '#f4a460',
-      hatColor: '#4169e1',
-      shirtColor: '#ff6347',
-      pantsColor: '#4169e1',
-      hatType: 'cap'
-    }
+    profile?.avatar || BACON_AVATAR
   );
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
 
   if (!profile && !isEditing) {
     return (

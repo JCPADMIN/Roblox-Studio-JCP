@@ -1,4 +1,13 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+export interface PlayerAvatar {
+  skinColor: string;
+  hatColor: string;
+  shirtColor: string;
+  pantsColor: string;
+  hatType: 'none' | 'cap' | 'crown' | 'visor';
+}
 
 export interface PlayerProfile {
   id: string;
@@ -11,13 +20,14 @@ export interface PlayerProfile {
   wins: number;
 }
 
-export interface PlayerAvatar {
-  skinColor: string;
-  hatColor: string;
-  shirtColor: string;
-  pantsColor: string;
-  hatType: 'none' | 'cap' | 'crown' | 'visor';
-}
+// Roblox noob/bacon avatar
+const BACON_AVATAR: PlayerAvatar = {
+  skinColor: '#f4a460',
+  hatColor: '#ff0000',
+  shirtColor: '#ffff00',
+  pantsColor: '#0000ff',
+  hatType: 'none'
+};
 
 interface ProfileState {
   profile: PlayerProfile | null;
@@ -26,72 +36,98 @@ interface ProfileState {
   addExperience: (amount: number) => void;
   recordGameStats: (won: boolean) => void;
   createProfile: (username: string) => void;
+  loadProfile: () => void;
+  clearProfile: () => void;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
 
-export const useProfile = create<ProfileState>((set) => ({
-  profile: null,
+const profilePersist = {
+  name: 'player_profile',
+  storage: typeof window !== 'undefined' ? {
+    getItem: (key: string) => {
+      const value = localStorage.getItem(key);
+      return value ? JSON.parse(value) : null;
+    },
+    setItem: (key: string, value: any) => {
+      localStorage.setItem(key, JSON.stringify(value));
+    },
+    removeItem: (key: string) => {
+      localStorage.removeItem(key);
+    }
+  } : undefined
+};
 
-  setProfile: (profile) => set({ profile }),
+export const useProfile = create<ProfileState>()(
+  persist(
+    (set, get) => ({
+      profile: null,
 
-  updateAvatar: (avatar) => {
-    set(s => {
-      if (!s.profile) return s;
-      return {
-        profile: {
-          ...s.profile,
-          avatar
-        }
-      };
-    });
-  },
+      setProfile: (profile) => set({ profile }),
 
-  addExperience: (amount) => {
-    set(s => {
-      if (!s.profile) return s;
-      const newExp = s.profile.experience + amount;
-      const newLevel = Math.floor(newExp / 100) + 1;
-      return {
-        profile: {
-          ...s.profile,
-          experience: newExp,
-          level: newLevel
-        }
-      };
-    });
-  },
-
-  recordGameStats: (won) => {
-    set(s => {
-      if (!s.profile) return s;
-      return {
-        profile: {
-          ...s.profile,
-          gamesPlayed: s.profile.gamesPlayed + 1,
-          wins: s.profile.wins + (won ? 1 : 0)
-        }
-      };
-    });
-  },
-
-  createProfile: (username) => {
-    const profile: PlayerProfile = {
-      id: generateId(),
-      username,
-      level: 1,
-      experience: 0,
-      avatar: {
-        skinColor: '#f4a460',
-        hatColor: '#4169e1',
-        shirtColor: '#ff6347',
-        pantsColor: '#4169e1',
-        hatType: 'cap'
+      updateAvatar: (avatar) => {
+        set(s => {
+          if (!s.profile) return s;
+          const updated = { ...s.profile, avatar };
+          return { profile: updated };
+        });
       },
-      createdAt: Date.now(),
-      gamesPlayed: 0,
-      wins: 0
-    };
-    set({ profile });
-  }
-}));
+
+      addExperience: (amount) => {
+        set(s => {
+          if (!s.profile) return s;
+          const newExp = s.profile.experience + amount;
+          const newLevel = Math.floor(newExp / 100) + 1;
+          const updated = { ...s.profile, experience: newExp, level: newLevel };
+          return { profile: updated };
+        });
+      },
+
+      recordGameStats: (won) => {
+        set(s => {
+          if (!s.profile) return s;
+          const updated = {
+            ...s.profile,
+            gamesPlayed: s.profile.gamesPlayed + 1,
+            wins: s.profile.wins + (won ? 1 : 0)
+          };
+          return { profile: updated };
+        });
+      },
+
+      createProfile: (username) => {
+        const profile: PlayerProfile = {
+          id: generateId(),
+          username,
+          level: 1,
+          experience: 0,
+          avatar: BACON_AVATAR,
+          createdAt: Date.now(),
+          gamesPlayed: 0,
+          wins: 0
+        };
+        set({ profile });
+      },
+
+      loadProfile: () => {
+        const saved = localStorage.getItem('player_profile');
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            if (parsed.profile) {
+              set({ profile: parsed.profile });
+            }
+          } catch (e) {
+            console.error('Failed to load profile:', e);
+          }
+        }
+      },
+
+      clearProfile: () => {
+        set({ profile: null });
+        localStorage.removeItem('player_profile');
+      }
+    }),
+    profilePersist as any
+  )
+);

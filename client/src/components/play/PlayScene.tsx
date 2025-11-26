@@ -187,6 +187,12 @@ function Player() {
     
     const dt = Math.min(delta, 0.05);
     
+    // Third-person camera: offset behind player
+    const cameraDistance = 4;
+    const cameraHeight = 2;
+    const camOffsetX = Math.sin(camera.rotation.y) * cameraDistance;
+    const camOffsetZ = Math.cos(camera.rotation.y) * cameraDistance;
+    
     const { forward, backward, left, right, jump, sprint } = getKeys();
     
     const moveSpeed = sprint ? speed * sprintMultiplier : speed;
@@ -307,7 +313,10 @@ function Player() {
     }
     
     playerRef.current.position.set(newX, newY, newZ);
-    camera.position.set(newX, newY - playerHeight / 2 + eyeHeight, newZ);
+    
+    // Third-person camera follow
+    camera.position.set(newX - camOffsetX, newY + cameraHeight, newZ - camOffsetZ);
+    camera.lookAt(newX, newY, newZ);
   });
   
   return (
