@@ -18,6 +18,12 @@ export function PlayHUD() {
       }
     };
     
+    const handleEscapeKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && document.pointerLockElement) {
+        document.exitPointerLock();
+      }
+    };
+    
     const updateGameState = () => {
       const health = gameMechanics.getHealth('player');
       setPlayerHealth(health.current);
@@ -28,11 +34,24 @@ export function PlayHUD() {
     const interval = setInterval(updateGameState, 100);
     
     document.addEventListener('pointerlockchange', handleLockChange);
+    document.addEventListener('keydown', handleEscapeKey);
     return () => {
       document.removeEventListener('pointerlockchange', handleLockChange);
+      document.removeEventListener('keydown', handleEscapeKey);
       clearInterval(interval);
     };
   }, []);
+  
+  const requestLock = async () => {
+    try {
+      const canvas = document.querySelector('canvas');
+      if (canvas) {
+        await canvas.requestPointerLock();
+      }
+    } catch (e) {
+      console.error('Pointer lock error:', e);
+    }
+  };
   
   const handleExit = () => {
     document.exitPointerLock();
@@ -80,8 +99,11 @@ export function PlayHUD() {
       </div>
       
       {showInstructions && !isLocked && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-slate-800 rounded-2xl p-8 max-w-md text-center shadow-2xl border border-slate-700">
+        <div 
+          className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm cursor-pointer"
+          onClick={requestLock}
+        >
+          <div className="bg-slate-800 rounded-2xl p-8 max-w-md text-center shadow-2xl border border-slate-700" onClick={(e) => e.stopPropagation()}>
             <MousePointer className="w-16 h-16 mx-auto mb-4 text-blue-400" />
             <h2 className="text-2xl font-bold text-white mb-4">Click to Play</h2>
             <p className="text-slate-300 mb-6">
