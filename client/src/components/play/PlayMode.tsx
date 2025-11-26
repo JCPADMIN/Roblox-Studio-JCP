@@ -10,6 +10,7 @@ import { PlayerGuiRenderer } from "./PlayerGuiRenderer";
 import { MobileTouchControls } from "./MobileTouchControls";
 import { MultiplayerChat } from "./MultiplayerChat";
 import { PlayerList } from "./PlayerList";
+import { EmotesGUI } from "./EmotesGUI";
 import { useMultiplayer } from "@/lib/stores/useMultiplayer";
 import { useStudio } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
@@ -143,6 +144,7 @@ export function PlayMode() {
         <GameUI score={score} timeElapsed={timeElapsed} />
         <SurvivalUI />
         <GameSettings />
+        <EmotesGUI />
         {isMultiplayer && (
           <>
             <MultiplayerChat />
