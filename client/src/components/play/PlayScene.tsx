@@ -1,9 +1,8 @@
 import { useRef, useEffect, useMemo } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
-import { useKeyboardControls, PointerLockControls, Sky, useTexture } from "@react-three/drei";
+import { useKeyboardControls, Sky, useTexture } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import { luaEngine } from "@/lib/luaEngine";
-import { GameScreenGui } from "./GameScreenGui";
 import * as THREE from "three";
 
 function createStairsGeometry(): THREE.BufferGeometry {

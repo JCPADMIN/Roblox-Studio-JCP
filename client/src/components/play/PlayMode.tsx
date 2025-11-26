@@ -1,8 +1,9 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import { PlayScene } from "./PlayScene";
 import { PlayHUD } from "./PlayHUD";
+import { GameUI } from "./GameUI";
 import { PlayerGuiRenderer } from "./PlayerGuiRenderer";
 import { MobileTouchControls } from "./MobileTouchControls";
 import { MultiplayerChat } from "./MultiplayerChat";
@@ -24,6 +25,15 @@ export function PlayMode() {
   const { currentWorld } = useStudio();
   const [showRoomSelect, setShowRoomSelect] = useState(isMultiplayer);
   const [playerNameInput, setPlayerNameInput] = useState(playerName);
+  const [score, setScore] = useState(0);
+  const [timeElapsed, setTimeElapsed] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeElapsed(t => t + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const handleJoinMultiplayer = async () => {
     setPlayerName(playerNameInput);
@@ -90,6 +100,7 @@ export function PlayMode() {
         <MobileTouchControls />
         <PlayerGuiRenderer />
         <PlayHUD />
+        <GameUI score={score} timeElapsed={timeElapsed} />
         {isMultiplayer && (
           <>
             <MultiplayerChat />

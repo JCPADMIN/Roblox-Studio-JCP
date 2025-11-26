@@ -417,6 +417,86 @@ export const useStudio = create<StudioState>()(
       set((state) => ({
         importedAssets: state.importedAssets.filter(a => a.id !== id)
       }));
+    },
+
+    addServerScript: (name, code) => {
+      const newScript: ServerScript = {
+        id: generateId(),
+        name,
+        code,
+        enabled: true
+      };
+      set((state) => ({
+        serverScripts: [...state.serverScripts, newScript]
+      }));
+    },
+
+    updateServerScript: (id, updates) => {
+      set((state) => ({
+        serverScripts: state.serverScripts.map((s) =>
+          s.id === id ? { ...s, ...updates } : s
+        )
+      }));
+    },
+
+    deleteServerScript: (id) => {
+      set((state) => ({
+        serverScripts: state.serverScripts.filter((s) => s.id !== id)
+      }));
+    },
+
+    addGuiElement: (element) => {
+      const newElement: GuiElement = {
+        ...element,
+        id: generateId()
+      };
+      set((state) => ({
+        playerGui: [...state.playerGui, newElement]
+      }));
+    },
+
+    updateGuiElement: (id, updates) => {
+      set((state) => ({
+        playerGui: state.playerGui.map((g) =>
+          g.id === id ? { ...g, ...updates } : g
+        )
+      }));
+    },
+
+    deleteGuiElement: (id) => {
+      set((state) => ({
+        playerGui: state.playerGui.filter((g) => g.id !== id)
+      }));
+    },
+
+    addReplicatedData: (key, value) => {
+      const newData: ReplicatedData = {
+        id: generateId(),
+        key,
+        value,
+        type: typeof value === 'object' ? 'object' : (typeof value as any)
+      };
+      set((state) => ({
+        replicatedStorage: [...state.replicatedStorage, newData]
+      }));
+    },
+
+    updateReplicatedData: (id, value) => {
+      set((state) => ({
+        replicatedStorage: state.replicatedStorage.map((r) =>
+          r.id === id ? { ...r, value, type: typeof value === 'object' ? 'object' : (typeof value as any) } : r
+        )
+      }));
+    },
+
+    deleteReplicatedData: (id) => {
+      set((state) => ({
+        replicatedStorage: state.replicatedStorage.filter((r) => r.id !== id)
+      }));
+    },
+
+    setSelectedServiceTab: (tab) => {
+      set({ selectedServiceTab: tab });
     }
   }))
 );
