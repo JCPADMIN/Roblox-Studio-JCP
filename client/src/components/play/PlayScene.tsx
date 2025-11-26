@@ -192,7 +192,7 @@ export function PlayScene() {
   const playerHeight = 1.8;
   const moveSpeed = 6;
   const sprintSpeed = 10;
-  const gravity = 15;
+  const gravity = -15;
   const jumpForce = 6;
 
   const [, getKeys] = useKeyboardControls();
