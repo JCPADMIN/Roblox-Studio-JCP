@@ -14,8 +14,8 @@ import { useStudio } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
 
 const controls = [
-  { name: "forward", keys: ["KeyW"] },
-  { name: "backward", keys: ["KeyS"] },
+  { name: "forward", keys: ["KeyW", "ArrowUp"] },
+  { name: "backward", keys: ["KeyS", "ArrowDown"] },
   { name: "left", keys: ["KeyA"] },
   { name: "right", keys: ["KeyD"] },
   { name: "jump", keys: ["Space"] },
