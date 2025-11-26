@@ -212,41 +212,53 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
         </>
       )}
 
-      {/* Left Arm with swing animation */}
-      <mesh position={[-0.25, 0.68, 0]} scale={[0.12, 0.5, 0.12]} rotation={[armSwing * 0.5, 0, 0]} castShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={currentAvatar.armsColor} />
-      </mesh>
+      {/* Left Arm Joint */}
+      <group position={[-0.25, 0.78, 0]} rotation={[armSwing * 0.6, 0, 0]}>
+        <mesh position={[0, -0.25, 0]} scale={[0.12, 0.5, 0.12]} castShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={currentAvatar.armsColor} />
+        </mesh>
+      </group>
 
-      {/* Right Arm with swing animation */}
-      <mesh position={[0.25, 0.68, 0]} scale={[0.12, 0.5, 0.12]} rotation={[-armSwing * 0.5, 0, 0]} castShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={currentAvatar.armsColor} />
-      </mesh>
+      {/* Right Arm Joint */}
+      <group position={[0.25, 0.78, 0]} rotation={[-armSwing * 0.6, 0, 0]}>
+        <mesh position={[0, -0.25, 0]} scale={[0.12, 0.5, 0.12]} castShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={currentAvatar.armsColor} />
+        </mesh>
+      </group>
 
-      {/* Left Leg with swing animation */}
-      <mesh position={[-0.1, 0.28, 0]} scale={[0.15, 0.5, 0.15]} rotation={[legSwing * 0.5, 0, 0]} castShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={currentAvatar.pantsColor} />
-      </mesh>
+      {/* Left Leg Joint */}
+      <group position={[-0.1, 0.48, 0]} rotation={[legSwing * 0.6, 0, 0]}>
+        <mesh position={[0, -0.3, 0]} scale={[0.15, 0.5, 0.15]} castShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={currentAvatar.pantsColor} />
+        </mesh>
+      </group>
 
-      {/* Right Leg with swing animation */}
-      <mesh position={[0.1, 0.28, 0]} scale={[0.15, 0.5, 0.15]} rotation={[-legSwing * 0.5, 0, 0]} castShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={currentAvatar.pantsColor} />
-      </mesh>
+      {/* Right Leg Joint */}
+      <group position={[0.1, 0.48, 0]} rotation={[-legSwing * 0.6, 0, 0]}>
+        <mesh position={[0, -0.3, 0]} scale={[0.15, 0.5, 0.15]} castShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={currentAvatar.pantsColor} />
+        </mesh>
+      </group>
 
-      {/* Left Foot */}
-      <mesh position={[-0.1, -0.07, 0]} scale={[0.17, 0.12, 0.17]} castShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={currentAvatar.shoesColor} />
-      </mesh>
+      {/* Left Foot (follows leg animation) */}
+      <group position={[-0.1, -0.37, 0]} rotation={[legSwing * 0.8, 0, 0]}>
+        <mesh scale={[0.17, 0.12, 0.17]} castShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={currentAvatar.shoesColor} />
+        </mesh>
+      </group>
 
-      {/* Right Foot */}
-      <mesh position={[0.1, -0.07, 0]} scale={[0.17, 0.12, 0.17]} castShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={currentAvatar.shoesColor} />
-      </mesh>
+      {/* Right Foot (follows leg animation) */}
+      <group position={[0.1, -0.37, 0]} rotation={[-legSwing * 0.8, 0, 0]}>
+        <mesh scale={[0.17, 0.12, 0.17]} castShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={currentAvatar.shoesColor} />
+        </mesh>
+      </group>
 
       {/* Hat */}
       {currentAvatar.hatType !== 'none' && (
