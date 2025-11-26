@@ -338,6 +338,7 @@ function getSkyboxProps(skybox: SkyboxType) {
 export function PlayScene() {
   const { objects, worldSettings, updateObject } = useStudio();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const controlsRef = useRef<any>(null);
   const isMountedRef = useRef(true);
   
   useEffect(() => {
@@ -359,17 +360,17 @@ export function PlayScene() {
     };
     
     // Only attach listener on-demand (after click)
-    const tempListener = (e: PointerEvent) => {
+    const tempListener = (e: Event) => {
       if ((e.target as HTMLElement)?.tagName === 'CANVAS') {
         handlePointerLockRequest();
       }
     };
     
-    document.addEventListener('click', tempListener, true);
+    document.addEventListener('click', tempListener as EventListener, true);
     return () => {
       isMountedRef.current = false;
       canvasRef.current = null;
-      document.removeEventListener('click', tempListener, true);
+      document.removeEventListener('click', tempListener as EventListener, true);
     };
   }, []);
 
