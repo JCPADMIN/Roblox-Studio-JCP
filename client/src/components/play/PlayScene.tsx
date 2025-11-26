@@ -155,6 +155,7 @@ function Player() {
   const isGrounded = useRef(true);
   const playerYaw = useRef(0);
   const playerPitch = useRef(0);
+  const isInitialized = useRef(false);
   
   const playerRadius = 0.4;
   const playerHeight = 1.8;
@@ -176,12 +177,20 @@ function Player() {
   };
   
   useEffect(() => {
-    if (playerRef.current) {
+    if (playerRef.current && !isInitialized.current) {
       const spawnPoint = getSpawnPoint();
       playerRef.current.position.set(...spawnPoint);
       playerYaw.current = 0;
+      playerPitch.current = 0;
       velocity.current.set(0, 0, 0);
       isGrounded.current = true;
+      isInitialized.current = true;
+      
+      // Initialize camera position
+      const camOffsetX = Math.sin(playerYaw.current) * cameraDistance;
+      const camOffsetZ = Math.cos(playerYaw.current) * cameraDistance;
+      camera.position.set(spawnPoint[0] - camOffsetX, spawnPoint[1] + cameraHeight, spawnPoint[2] - camOffsetZ);
+      camera.lookAt(spawnPoint[0], spawnPoint[1] + 0.8, spawnPoint[2]);
     }
   }, []);
 
@@ -192,7 +201,7 @@ function Player() {
       if (pointerLocked) {
         playerYaw.current -= (e.movementX * 0.005);
         playerPitch.current -= (e.movementY * 0.005);
-        playerPitch.current = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, playerPitch.current));
+        playerPitch.current = Math.max(-Math.PI / 2.5, Math.min(Math.PI / 2.5, playerPitch.current));
       }
     };
 
@@ -214,43 +223,32 @@ function Player() {
       document.body.removeEventListener('click', handleClick);
     };
   }, []);
-  
-  useEffect(() => {
-    // Initialize camera on mount - Player will control it in useFrame
-    if (playerRef.current) {
-      const spawnPoint = getSpawnPoint();
-      camera.position.set(spawnPoint[0] - 5, spawnPoint[1] + 2.5, spawnPoint[2] + 5);
-      camera.lookAt(spawnPoint[0], spawnPoint[1], spawnPoint[2]);
-    }
-  }, []);
 
   useFrame((state, delta) => {
-    if (!playerRef.current) return;
+    if (!playerRef.current || !isInitialized.current) return;
     
     const dt = Math.min(delta, 0.05);
+    const keys = getKeys();
     
-    const { forward, backward, left, right, jump, sprint } = getKeys();
-    
-    const moveSpeed = sprint ? speed * sprintMultiplier : speed;
-    
+    const moveSpeed = keys.sprint ? speed * sprintMultiplier : speed;
     const yaw = playerYaw.current;
     
     let moveX = 0;
     let moveZ = 0;
     
-    if (forward) {
+    if (keys.forward) {
       moveX -= Math.sin(yaw);
       moveZ -= Math.cos(yaw);
     }
-    if (backward) {
+    if (keys.backward) {
       moveX += Math.sin(yaw);
       moveZ += Math.cos(yaw);
     }
-    if (left) {
+    if (keys.left) {
       moveX -= Math.cos(yaw);
       moveZ += Math.sin(yaw);
     }
-    if (right) {
+    if (keys.right) {
       moveX += Math.cos(yaw);
       moveZ -= Math.sin(yaw);
     }
@@ -263,73 +261,49 @@ function Player() {
     
     velocity.current.x = moveX;
     velocity.current.z = moveZ;
-    
     velocity.current.y += gravity * dt;
     
-    if (jump && isGrounded.current) {
+    if (keys.jump && isGrounded.current) {
       velocity.current.y = jumpForce;
       isGrounded.current = false;
     }
     
-    const currentPos = playerRef.current.position.clone();
+    const currentPos = playerRef.current.position;
     let newX = currentPos.x + velocity.current.x * dt;
     let newY = currentPos.y + velocity.current.y * dt;
     let newZ = currentPos.z + velocity.current.z * dt;
-    
-    const playerBottom = newY - playerHeight / 2;
-    const playerTop = newY + playerHeight / 2;
     
     isGrounded.current = false;
     let groundLevel = 0;
     
     for (const obj of objects) {
       if (obj.type === "spawn") continue;
-      
       const box = getObjectAABB(obj);
-      
       const overlapX = newX + playerRadius > box.minX && newX - playerRadius < box.maxX;
       const overlapZ = newZ + playerRadius > box.minZ && newZ - playerRadius < box.maxZ;
       
       if (overlapX && overlapZ) {
-        if (playerBottom <= box.maxY && currentPos.y - playerHeight / 2 >= box.maxY - 0.1) {
-          if (box.maxY > groundLevel) {
-            groundLevel = box.maxY;
-          }
+        if (newY - playerHeight / 2 <= box.maxY && currentPos.y - playerHeight / 2 >= box.maxY - 0.1) {
+          groundLevel = Math.max(groundLevel, box.maxY);
         }
         
-        if (playerBottom < box.maxY && playerTop > box.minY) {
+        if (newY - playerHeight / 2 < box.maxY && newY + playerHeight / 2 > box.minY) {
           const wasAbove = currentPos.y - playerHeight / 2 >= box.maxY - 0.1;
-          const wasBelow = currentPos.y + playerHeight / 2 <= box.minY + 0.1;
-          
           if (wasAbove) {
             newY = box.maxY + playerHeight / 2;
             velocity.current.y = 0;
             isGrounded.current = true;
             groundLevel = Math.max(groundLevel, box.maxY);
-          } else if (wasBelow) {
-            newY = box.minY - playerHeight / 2;
-            velocity.current.y = 0;
           } else {
             const overlapLeft = (newX + playerRadius) - box.minX;
             const overlapRight = box.maxX - (newX - playerRadius);
             const overlapFront = (newZ + playerRadius) - box.minZ;
             const overlapBack = box.maxZ - (newZ - playerRadius);
             
-            const minOverlapX = Math.min(overlapLeft, overlapRight);
-            const minOverlapZ = Math.min(overlapFront, overlapBack);
-            
-            if (minOverlapX < minOverlapZ) {
-              if (overlapLeft < overlapRight) {
-                newX = box.minX - playerRadius;
-              } else {
-                newX = box.maxX + playerRadius;
-              }
+            if (Math.min(overlapLeft, overlapRight) < Math.min(overlapFront, overlapBack)) {
+              newX = overlapLeft < overlapRight ? box.minX - playerRadius : box.maxX + playerRadius;
             } else {
-              if (overlapFront < overlapBack) {
-                newZ = box.minZ - playerRadius;
-              } else {
-                newZ = box.maxZ + playerRadius;
-              }
+              newZ = overlapFront < overlapBack ? box.minZ - playerRadius : box.maxZ + playerRadius;
             }
           }
         }
@@ -350,17 +324,14 @@ function Player() {
     
     playerRef.current.position.set(newX, newY, newZ);
     
-    // Third-person camera - follow behind player
-    const camOffsetX = Math.sin(playerYaw.current) * cameraDistance;
-    const camOffsetZ = Math.cos(playerYaw.current) * cameraDistance;
-    const camOffsetY = Math.sin(playerPitch.current) * (cameraDistance * 0.4);
+    // BULLETPROOF THIRD-PERSON CAMERA
+    const camOffsetX = Math.sin(yaw) * cameraDistance;
+    const camOffsetZ = Math.cos(yaw) * cameraDistance;
+    const camOffsetY = Math.sin(playerPitch.current) * (cameraDistance * 0.3);
     
-    const targetCamX = newX - camOffsetX;
-    const targetCamY = newY + cameraHeight + camOffsetY;
-    const targetCamZ = newZ - camOffsetZ;
-    
-    // Direct camera update instead of lerp for better responsiveness
-    camera.position.set(targetCamX, targetCamY, targetCamZ);
+    camera.position.x = newX - camOffsetX;
+    camera.position.y = newY + cameraHeight + camOffsetY;
+    camera.position.z = newZ - camOffsetZ;
     camera.lookAt(newX, newY + 0.8, newZ);
   });
   

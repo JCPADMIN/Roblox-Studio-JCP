@@ -81,7 +81,7 @@ export function PlayMode() {
         <Canvas
           shadows
           camera={{
-            position: [0, 5, 10],
+            position: [0, 2, 5],
             fov: 75,
             near: 0.1,
             far: 1000
@@ -89,6 +89,10 @@ export function PlayMode() {
           gl={{
             antialias: true,
             powerPreference: "default"
+          }}
+          onCreated={(state) => {
+            // Ensure camera is not being auto-updated by Canvas
+            state.camera.userData.autoUpdate = false;
           }}
         >
           <color attach="background" args={["#87CEEB"]} />
