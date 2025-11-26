@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useStudio } from "./lib/stores/useStudio";
+import { useProfile } from "./lib/stores/useProfile";
 import { HomePage } from "./components/home/HomePage";
 import { StudioEditor } from "./components/studio/StudioEditor";
 import { PlayMode } from "./components/play/PlayMode";
@@ -11,6 +13,14 @@ import "@fontsource/inter";
 
 function App() {
   const { mode } = useStudio();
+  const { profile, createProfile, loadProfile } = useProfile();
+
+  useEffect(() => {
+    loadProfile();
+    if (!profile) {
+      createProfile("Player");
+    }
+  }, []);
 
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>

@@ -153,6 +153,7 @@ function Player() {
   
   const velocity = useRef(new THREE.Vector3(0, 0, 0));
   const isGrounded = useRef(true);
+  const playerYaw = useRef(0);
   
   const playerRadius = 0.4;
   const playerHeight = 1.8;
@@ -176,28 +177,51 @@ function Player() {
     if (playerRef.current) {
       const spawnPoint = getSpawnPoint();
       playerRef.current.position.set(...spawnPoint);
-      camera.position.set(spawnPoint[0], spawnPoint[1] - playerHeight / 2 + eyeHeight, spawnPoint[2]);
+      playerYaw.current = 0;
       velocity.current.set(0, 0, 0);
       isGrounded.current = true;
     }
-  }, [camera]);
+  }, []);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (document.pointerLockElement === document.body) {
+        playerYaw.current -= (e.movementX * 0.01);
+      }
+    };
+
+    const handlePointerLock = () => {
+      document.addEventListener('mousemove', handleMouseMove);
+    };
+
+    const handlePointerUnlock = () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+    };
+
+    document.addEventListener('pointerlockchange', () => {
+      if (document.pointerLockElement) handlePointerLock();
+      else handlePointerUnlock();
+    });
+
+    document.body.addEventListener('click', () => {
+      document.body.requestPointerLock?.();
+    });
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, []);
   
   useFrame((state, delta) => {
     if (!playerRef.current) return;
     
     const dt = Math.min(delta, 0.05);
     
-    // Third-person camera: offset behind player
-    const cameraDistance = 4;
-    const cameraHeight = 2;
-    const camOffsetX = Math.sin(camera.rotation.y) * cameraDistance;
-    const camOffsetZ = Math.cos(camera.rotation.y) * cameraDistance;
-    
     const { forward, backward, left, right, jump, sprint } = getKeys();
     
     const moveSpeed = sprint ? speed * sprintMultiplier : speed;
     
-    const yaw = camera.rotation.y;
+    const yaw = playerYaw.current;
     
     let moveX = 0;
     let moveZ = 0;
@@ -315,8 +339,15 @@ function Player() {
     playerRef.current.position.set(newX, newY, newZ);
     
     // Third-person camera follow
-    camera.position.set(newX - camOffsetX, newY + cameraHeight, newZ - camOffsetZ);
-    camera.lookAt(newX, newY, newZ);
+    const cameraDistance = 5;
+    const cameraHeight = 2.5;
+    const camOffsetX = Math.sin(playerYaw.current) * cameraDistance;
+    const camOffsetZ = Math.cos(playerYaw.current) * cameraDistance;
+    
+    camera.position.x = newX - camOffsetX;
+    camera.position.y = newY + cameraHeight;
+    camera.position.z = newZ - camOffsetZ;
+    camera.lookAt(newX, newY + 0.6, newZ);
   });
   
   return (
