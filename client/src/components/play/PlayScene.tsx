@@ -155,34 +155,34 @@ function PlayerAvatar({ scale }: { scale: number }) {
   if (!avatar) return null;
 
   const bodyScales: Record<string, number> = {
-    slim: 0.8,
+    slim: 0.85,
     normal: 1,
-    athletic: 1.15,
-    bulky: 1.3
+    athletic: 1.1,
+    bulky: 1.2
   };
 
   const bodyScale = bodyScales[avatar.bodyType] * scale;
 
   return (
     <group>
-      {/* Head - Large cube */}
-      <mesh position={[0, 0.6 * scale, 0]} scale={[0.6 * scale, 0.6 * scale, 0.6 * scale]}>
+      {/* Head */}
+      <mesh position={[0, 0.83 * scale, 0]} scale={[0.4 * scale, 0.4 * scale, 0.4 * scale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.skinColor} />
       </mesh>
 
-      {/* Eyes - Simple cubes on face */}
-      <mesh position={[-0.15 * scale, 0.63 * scale, 0.32 * scale]}>
-        <boxGeometry args={[0.1 * scale, 0.1 * scale, 0.05 * scale]} />
+      {/* Eyes */}
+      <mesh position={[-0.1 * scale, 0.86 * scale, 0.21 * scale]}>
+        <boxGeometry args={[0.06 * scale, 0.07 * scale, 0.02 * scale]} />
         <meshStandardMaterial color={avatar.eyeColor} />
       </mesh>
-      <mesh position={[0.15 * scale, 0.63 * scale, 0.32 * scale]}>
-        <boxGeometry args={[0.1 * scale, 0.1 * scale, 0.05 * scale]} />
+      <mesh position={[0.1 * scale, 0.86 * scale, 0.21 * scale]}>
+        <boxGeometry args={[0.06 * scale, 0.07 * scale, 0.02 * scale]} />
         <meshStandardMaterial color={avatar.eyeColor} />
       </mesh>
 
-      {/* Hair - Cubic block on top of head */}
-      <mesh position={[0, 0.93 * scale, 0]} scale={[0.65 * scale, 0.35 * scale, 0.6 * scale]}>
+      {/* Hair block on head */}
+      <mesh position={[0, 1.03 * scale, 0]} scale={[0.44 * scale, 0.28 * scale, 0.42 * scale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.hairColor} />
       </mesh>
@@ -190,19 +190,19 @@ function PlayerAvatar({ scale }: { scale: number }) {
       {/* Glasses if selected */}
       {avatar.glassesType !== 'none' && (
         <>
-          <mesh position={[-0.15 * scale, 0.63 * scale, 0.33 * scale]}>
-            <boxGeometry args={[0.12 * scale, 0.12 * scale, 0.08 * scale]} />
+          <mesh position={[-0.1 * scale, 0.86 * scale, 0.22 * scale]}>
+            <boxGeometry args={[0.08 * scale, 0.09 * scale, 0.06 * scale]} />
             <meshStandardMaterial color={avatar.glassesColor} />
           </mesh>
-          <mesh position={[0.15 * scale, 0.63 * scale, 0.33 * scale]}>
-            <boxGeometry args={[0.12 * scale, 0.12 * scale, 0.08 * scale]} />
+          <mesh position={[0.1 * scale, 0.86 * scale, 0.22 * scale]}>
+            <boxGeometry args={[0.08 * scale, 0.09 * scale, 0.06 * scale]} />
             <meshStandardMaterial color={avatar.glassesColor} />
           </mesh>
         </>
       )}
 
-      {/* Torso - Large cubic body */}
-      <mesh position={[0, 0.27 * scale, 0]} scale={[bodyScale * 0.6, 0.9 * scale, bodyScale * 0.4]}>
+      {/* Torso */}
+      <mesh position={[0, 0.38 * scale, 0]} scale={[bodyScale * 0.45, 0.65 * scale, bodyScale * 0.3]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.shirtColor} />
       </mesh>
@@ -210,49 +210,49 @@ function PlayerAvatar({ scale }: { scale: number }) {
       {/* Shoulder Pads */}
       {avatar.shoulderpadType !== 'none' && (
         <>
-          <mesh position={[-bodyScale * 0.5, 0.51 * scale, 0]} scale={[0.3 * bodyScale, 0.35 * scale, 0.3 * bodyScale]}>
+          <mesh position={[-bodyScale * 0.4, 0.53 * scale, 0]} scale={[0.22 * bodyScale, 0.25 * scale, 0.22 * bodyScale]}>
             <boxGeometry args={[1, 1, 1]} />
             <meshStandardMaterial color={avatar.shoulderpadColor} />
           </mesh>
-          <mesh position={[bodyScale * 0.5, 0.51 * scale, 0]} scale={[0.3 * bodyScale, 0.35 * scale, 0.3 * bodyScale]}>
+          <mesh position={[bodyScale * 0.4, 0.53 * scale, 0]} scale={[0.22 * bodyScale, 0.25 * scale, 0.22 * bodyScale]}>
             <boxGeometry args={[1, 1, 1]} />
             <meshStandardMaterial color={avatar.shoulderpadColor} />
           </mesh>
         </>
       )}
 
-      {/* Left Arm - Large cubic block */}
-      <mesh position={[-bodyScale * 0.55, 0.27 * scale, 0]} scale={[0.25 * bodyScale, 0.8 * scale, 0.25 * bodyScale]}>
+      {/* Left Arm */}
+      <mesh position={[-bodyScale * 0.42, 0.38 * scale, 0]} scale={[0.18 * bodyScale, 0.6 * scale, 0.18 * bodyScale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.armsColor} />
       </mesh>
 
-      {/* Right Arm - Large cubic block */}
-      <mesh position={[bodyScale * 0.55, 0.27 * scale, 0]} scale={[0.25 * bodyScale, 0.8 * scale, 0.25 * bodyScale]}>
+      {/* Right Arm */}
+      <mesh position={[bodyScale * 0.42, 0.38 * scale, 0]} scale={[0.18 * bodyScale, 0.6 * scale, 0.18 * bodyScale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.armsColor} />
       </mesh>
 
-      {/* Left Leg - Cubic block */}
-      <mesh position={[-bodyScale * 0.18, -0.32 * scale, 0]} scale={[0.28 * scale, 0.7 * scale, 0.28 * scale]}>
+      {/* Left Leg */}
+      <mesh position={[-bodyScale * 0.14, -0.07 * scale, 0]} scale={[0.2 * scale, 0.55 * scale, 0.2 * scale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.pantsColor} />
       </mesh>
 
-      {/* Right Leg - Cubic block */}
-      <mesh position={[bodyScale * 0.18, -0.32 * scale, 0]} scale={[0.28 * scale, 0.7 * scale, 0.28 * scale]}>
+      {/* Right Leg */}
+      <mesh position={[bodyScale * 0.14, -0.07 * scale, 0]} scale={[0.2 * scale, 0.55 * scale, 0.2 * scale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.pantsColor} />
       </mesh>
 
-      {/* Left Foot - Cube */}
-      <mesh position={[-bodyScale * 0.18, -0.82 * scale, 0]} scale={[0.32 * scale, 0.2 * scale, 0.32 * scale]}>
+      {/* Left Foot */}
+      <mesh position={[-bodyScale * 0.14, -0.42 * scale, 0]} scale={[0.24 * scale, 0.15 * scale, 0.24 * scale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.shoesColor} />
       </mesh>
 
-      {/* Right Foot - Cube */}
-      <mesh position={[bodyScale * 0.18, -0.82 * scale, 0]} scale={[0.32 * scale, 0.2 * scale, 0.32 * scale]}>
+      {/* Right Foot */}
+      <mesh position={[bodyScale * 0.14, -0.42 * scale, 0]} scale={[0.24 * scale, 0.15 * scale, 0.24 * scale]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={avatar.shoesColor} />
       </mesh>
@@ -261,29 +261,29 @@ function PlayerAvatar({ scale }: { scale: number }) {
       {avatar.hatType !== 'none' && (
         <>
           {avatar.hatType === 'cap' && (
-            <mesh position={[0, 1.08 * scale, 0.15 * scale]} scale={[0.65 * scale, 0.3 * scale, 0.45 * scale]}>
+            <mesh position={[0, 1.11 * scale, 0.08 * scale]} scale={[0.44 * scale, 0.22 * scale, 0.32 * scale]}>
               <boxGeometry args={[1, 1, 1]} />
               <meshStandardMaterial color={avatar.hatColor} />
             </mesh>
           )}
           {avatar.hatType === 'crown' && (
             <>
-              <mesh position={[0, 1.03 * scale, 0]} scale={[0.62 * scale, 0.18 * scale, 0.55 * scale]}>
+              <mesh position={[0, 1.07 * scale, 0]} scale={[0.42 * scale, 0.14 * scale, 0.4 * scale]}>
                 <boxGeometry args={[1, 1, 1]} />
                 <meshStandardMaterial color={avatar.hatColor} />
               </mesh>
-              <mesh position={[-0.18 * scale, 1.16 * scale, 0]} scale={[0.14 * scale, 0.32 * scale, 0.14 * scale]}>
+              <mesh position={[-0.12 * scale, 1.15 * scale, 0]} scale={[0.1 * scale, 0.24 * scale, 0.1 * scale]}>
                 <boxGeometry args={[1, 1, 1]} />
                 <meshStandardMaterial color={avatar.hatColor} />
               </mesh>
-              <mesh position={[0.18 * scale, 1.16 * scale, 0]} scale={[0.14 * scale, 0.32 * scale, 0.14 * scale]}>
+              <mesh position={[0.12 * scale, 1.15 * scale, 0]} scale={[0.1 * scale, 0.24 * scale, 0.1 * scale]}>
                 <boxGeometry args={[1, 1, 1]} />
                 <meshStandardMaterial color={avatar.hatColor} />
               </mesh>
             </>
           )}
           {(avatar.hatType === 'beanie' || avatar.hatType === 'visor') && (
-            <mesh position={[0, 1.0 * scale, 0]} scale={[0.65 * scale, 0.25 * scale, 0.55 * scale]}>
+            <mesh position={[0, 1.05 * scale, 0]} scale={[0.44 * scale, 0.18 * scale, 0.4 * scale]}>
               <boxGeometry args={[1, 1, 1]} />
               <meshStandardMaterial color={avatar.hatColor} />
             </mesh>
