@@ -272,7 +272,7 @@ export function Explorer() {
       {plusMenu && (
         <div
           ref={plusMenuRef}
-          className="fixed bg-gray-800 border border-gray-700 rounded shadow-lg z-50 min-w-48"
+          className="fixed bg-gray-800 border border-gray-700 rounded shadow-lg z-50 min-w-48 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-800"
           style={{ top: plusMenu.y, left: plusMenu.x }}
           onClick={(e) => e.stopPropagation()}
         >
