@@ -159,6 +159,7 @@ interface StudioState {
   selectGuiElement: (id: string | null) => void;
   toggleUIVisibility: (panel: "explorer" | "toolbox" | "properties") => void;
   setUIVisibility: (visibility: Partial<UIVisibility>) => void;
+  addPropGroup: (parts: Array<{ type: ObjectType; position: [number, number, number]; scale: [number, number, number]; color: string; name: string }>) => void;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -553,6 +554,25 @@ export const useStudio = create<StudioState>()(
     
     setUIVisibility: (visibility) => set((state) => ({
       uiVisibility: { ...state.uiVisibility, ...visibility }
-    }))
+    })),
+
+    addPropGroup: (parts) => {
+      const newObjects = parts.map(part => ({
+        id: generateId(),
+        type: part.type,
+        position: part.position,
+        rotation: [0, 0, 0] as [number, number, number],
+        scale: part.scale,
+        color: part.color,
+        name: part.name,
+        anchored: true
+      }));
+      
+      set((state) => ({
+        objects: [...state.objects, ...newObjects],
+        selectedObjectId: newObjects[0]?.id || null,
+        currentTool: "select"
+      }));
+    }
   }))
 );

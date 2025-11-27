@@ -1,18 +1,20 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { Building2, Home, Zap, Stairs, Trees, Lightbulb, ChevronDown } from "lucide-react";
+import { Building2, Home, Zap, Trees, ChevronDown } from "lucide-react";
 import { useState } from "react";
+
+interface PropPart {
+  type: "cube" | "sphere" | "cylinder" | "wedge" | "cone" | "torus" | "platform";
+  position: [number, number, number];
+  scale: [number, number, number];
+  color: string;
+  name: string;
+}
 
 interface Prop {
   id: string;
   name: string;
   description: string;
-  baseType: "cube" | "sphere" | "cylinder" | "wedge" | "cone" | "torus" | "platform";
-  scale: [number, number, number];
-  color: string;
-  customization?: {
-    anchored?: boolean;
-    transparency?: number;
-  };
+  parts: PropPart[];
 }
 
 const PROP_LIBRARY: Record<string, Prop[]> = {
@@ -20,152 +22,171 @@ const PROP_LIBRARY: Record<string, Prop[]> = {
     {
       id: "brick-wall",
       name: "Brick Wall",
-      description: "Basic brick wall section",
-      baseType: "cube",
-      scale: [4, 3, 0.5],
-      color: "#8B4513",
-      customization: { anchored: true }
+      description: "Multi-layer brick wall",
+      parts: [
+        { type: "cube", position: [0, 0, 0], scale: [4, 2, 0.5], color: "#8B4513", name: "Wall" },
+        { type: "cube", position: [0, 2.2, 0], scale: [4, 0.5, 0.5], color: "#696969", name: "Mortar" }
+      ]
     },
     {
-      id: "wooden-floor",
-      name: "Wooden Floor",
-      description: "Wooden floor platform",
-      baseType: "platform",
-      scale: [10, 0.3, 10],
-      color: "#654321",
-      customization: { anchored: true }
+      id: "stone-column",
+      name: "Stone Column",
+      description: "Classic stone pillar",
+      parts: [
+        { type: "cube", position: [0, 0, 0], scale: [1, 0.5, 1], color: "#A9A9A9", name: "Base" },
+        { type: "cylinder", position: [0, 2, 0], scale: [0.8, 3, 0.8], color: "#C0C0C0", name: "Column" },
+        { type: "cube", position: [0, 3.7, 0], scale: [1.2, 0.3, 1.2], color: "#A9A9A9", name: "Capital" }
+      ]
     },
     {
-      id: "concrete-pillar",
-      name: "Concrete Pillar",
-      description: "Tall concrete support column",
-      baseType: "cylinder",
-      scale: [0.8, 6, 0.8],
-      color: "#A9A9A9",
-      customization: { anchored: true }
-    },
-    {
-      id: "glass-panel",
-      name: "Glass Panel",
-      description: "Transparent glass window",
-      baseType: "cube",
-      scale: [3, 3, 0.2],
-      color: "#87CEEB",
-      customization: { transparency: 0.5, anchored: true }
-    },
-    {
-      id: "roof-tile",
-      name: "Roof Tile",
-      description: "Angled roof piece",
-      baseType: "wedge",
-      scale: [4, 2, 4],
-      color: "#DC143C",
-      customization: { anchored: true }
+      id: "window-frame",
+      name: "Window",
+      description: "Window with frame",
+      parts: [
+        { type: "cube", position: [0, 0, 0], scale: [3, 0.2, 0.2], color: "#8B4513", name: "Frame" },
+        { type: "cube", position: [0, 0, 0.2], scale: [2.8, 2.8, 0.1], color: "#87CEEB", name: "Glass" }
+      ]
     }
   ],
   furniture: [
     {
       id: "wooden-chair",
-      name: "Chair",
-      description: "Simple wooden chair",
-      baseType: "cube",
-      scale: [0.8, 1.5, 0.8],
-      color: "#8B4513",
+      name: "Wooden Chair",
+      description: "Classic wooden chair with backrest",
+      parts: [
+        // Legs
+        { type: "cube", position: [-0.5, 0.5, -0.4], scale: [0.3, 1, 0.3], color: "#654321", name: "Leg1" },
+        { type: "cube", position: [0.5, 0.5, -0.4], scale: [0.3, 1, 0.3], color: "#654321", name: "Leg2" },
+        { type: "cube", position: [-0.5, 0.5, 0.4], scale: [0.3, 1, 0.3], color: "#654321", name: "Leg3" },
+        { type: "cube", position: [0.5, 0.5, 0.4], scale: [0.3, 1, 0.3], color: "#654321", name: "Leg4" },
+        // Seat
+        { type: "cube", position: [0, 1.2, 0], scale: [1.2, 0.3, 0.8], color: "#8B4513", name: "Seat" },
+        // Backrest
+        { type: "cube", position: [0, 2.2, -0.5], scale: [1.2, 0.8, 0.2], color: "#8B4513", name: "Back" }
+      ]
     },
     {
-      id: "wooden-table",
-      name: "Table",
-      description: "Wooden table",
-      baseType: "cube",
-      scale: [2, 0.8, 2],
-      color: "#A0522D",
-      customization: { anchored: true }
+      id: "dining-table",
+      name: "Dining Table",
+      description: "Large wooden table with legs",
+      parts: [
+        // Legs
+        { type: "cube", position: [-1.5, 0.7, -1], scale: [0.4, 1.4, 0.4], color: "#654321", name: "Leg1" },
+        { type: "cube", position: [1.5, 0.7, -1], scale: [0.4, 1.4, 0.4], color: "#654321", name: "Leg2" },
+        { type: "cube", position: [-1.5, 0.7, 1], scale: [0.4, 1.4, 0.4], color: "#654321", name: "Leg3" },
+        { type: "cube", position: [1.5, 0.7, 1], scale: [0.4, 1.4, 0.4], color: "#654321", name: "Leg4" },
+        // Tabletop
+        { type: "cube", position: [0, 1.5, 0], scale: [3.5, 0.4, 2], color: "#A0522D", name: "Top" }
+      ]
     },
     {
       id: "lamp",
-      name: "Lamp",
-      description: "Table lamp",
-      baseType: "cylinder",
-      scale: [0.3, 1.2, 0.3],
-      color: "#FFD700",
+      name: "Desk Lamp",
+      description: "Stylish desk lamp",
+      parts: [
+        // Base
+        { type: "cube", position: [0, 0.2, 0], scale: [0.6, 0.3, 0.6], color: "#333333", name: "Base" },
+        // Pole
+        { type: "cylinder", position: [0, 0.8, 0], scale: [0.15, 0.8, 0.15], color: "#555555", name: "Pole" },
+        // Lamp head
+        { type: "cube", position: [0, 1.7, 0], scale: [0.8, 0.5, 0.8], color: "#FFD700", name: "Head" }
+      ]
     },
     {
-      id: "bookshelf",
-      name: "Bookshelf",
-      description: "Wall bookshelf",
-      baseType: "cube",
-      scale: [2, 3, 0.5],
-      color: "#654321",
-      customization: { anchored: true }
+      id: "bed",
+      name: "Bed",
+      description: "Cozy bed frame",
+      parts: [
+        // Frame
+        { type: "cube", position: [-1, 0.5, 0], scale: [0.3, 1, 2.5], color: "#654321", name: "LeftFrame" },
+        { type: "cube", position: [1, 0.5, 0], scale: [0.3, 1, 2.5], color: "#654321", name: "RightFrame" },
+        { type: "cube", position: [0, 0.5, -1.3], scale: [2.3, 1, 0.3], color: "#654321", name: "HeadFrame" },
+        { type: "cube", position: [0, 0.5, 1.3], scale: [2.3, 1, 0.3], color: "#654321", name: "FootFrame" },
+        // Mattress
+        { type: "cube", position: [0, 1.1, 0], scale: [2, 0.4, 2.4], color: "#DC143C", name: "Mattress" }
+      ]
     }
   ],
   decoration: [
     {
-      id: "sphere-ornament",
-      name: "Ornament",
-      description: "Decorative sphere",
-      baseType: "sphere",
-      scale: [0.5, 0.5, 0.5],
-      color: "#FF1493",
+      id: "bookshelf",
+      name: "Bookshelf",
+      description: "Wall bookshelf with shelves",
+      parts: [
+        { type: "cube", position: [0, 0, 0], scale: [0.3, 2.5, 0.3], color: "#8B4513", name: "LeftFrame" },
+        { type: "cube", position: [1.5, 0, 0], scale: [0.3, 2.5, 0.3], color: "#8B4513", name: "RightFrame" },
+        { type: "cube", position: [0.75, 0.5, 0], scale: [1.5, 0.15, 0.25], color: "#A0522D", name: "Shelf1" },
+        { type: "cube", position: [0.75, 1.2, 0], scale: [1.5, 0.15, 0.25], color: "#A0522D", name: "Shelf2" },
+        { type: "cube", position: [0.75, 1.9, 0], scale: [1.5, 0.15, 0.25], color: "#A0522D", name: "Shelf3" }
+      ]
     },
     {
-      id: "gold-coin",
-      name: "Gold Coin",
-      description: "Collectible coin",
-      baseType: "cylinder",
-      scale: [0.4, 0.15, 0.4],
-      color: "#FFD700",
+      id: "fountain",
+      name: "Water Fountain",
+      description: "Decorative fountain",
+      parts: [
+        // Base
+        { type: "cube", position: [0, 0.3, 0], scale: [1.5, 0.5, 1.5], color: "#708090", name: "Base" },
+        // Pool
+        { type: "cylinder", position: [0, 0.8, 0], scale: [1, 0.3, 1], color: "#87CEEB", name: "Pool" },
+        // Center column
+        { type: "cylinder", position: [0, 1.3, 0], scale: [0.4, 1, 0.4], color: "#B0C4DE", name: "Column" },
+        // Top sphere
+        { type: "sphere", position: [0, 2.2, 0], scale: [0.5, 0.5, 0.5], color: "#87CEEB", name: "Top" }
+      ]
     },
     {
-      id: "torus-ring",
-      name: "Ring",
-      description: "Decorative ring",
-      baseType: "torus",
-      scale: [1, 1, 1],
-      color: "#FF8C00",
+      id: "plant-pot",
+      name: "Plant Pot",
+      description: "Decorative plant in pot",
+      parts: [
+        // Pot
+        { type: "cone", position: [0, 0.4, 0], scale: [0.8, 0.6, 0.8], color: "#CD853F", name: "Pot" },
+        // Plant (cone tree)
+        { type: "cone", position: [0, 1.3, 0], scale: [0.6, 1, 0.6], color: "#228B22", name: "Plant" }
+      ]
     },
     {
-      id: "cone-tree",
-      name: "Tree",
-      description: "Simple cone tree",
-      baseType: "cone",
-      scale: [1.5, 3, 1.5],
-      color: "#228B22",
+      id: "chandelier",
+      name: "Chandelier",
+      description: "Hanging chandelier",
+      parts: [
+        // Support
+        { type: "cylinder", position: [0, -0.5, 0], scale: [0.15, 1.5, 0.15], color: "#D4AF37", name: "Support" },
+        // Main ring
+        { type: "torus", position: [0, 0.5, 0], scale: [0.8, 0.2, 0.8], color: "#D4AF37", name: "Ring" },
+        // Candles
+        { type: "cube", position: [-0.5, 1, 0], scale: [0.2, 0.6, 0.2], color: "#FFE4B5", name: "Candle1" },
+        { type: "cube", position: [0.5, 1, 0], scale: [0.2, 0.6, 0.2], color: "#FFE4B5", name: "Candle2" }
+      ]
     }
   ],
   interactive: [
     {
-      id: "button-cube",
-      name: "Button",
-      description: "Interactive button",
-      baseType: "cube",
-      scale: [1, 1, 1],
-      color: "#00FF00",
+      id: "trophy",
+      name: "Trophy",
+      description: "Victory trophy",
+      parts: [
+        // Base
+        { type: "cube", position: [0, 0.3, 0], scale: [0.8, 0.4, 0.8], color: "#696969", name: "Base" },
+        // Pole
+        { type: "cylinder", position: [0, 0.9, 0], scale: [0.2, 0.8, 0.2], color: "#D4AF37", name: "Pole" },
+        // Cup
+        { type: "cube", position: [0, 1.8, 0], scale: [0.6, 0.5, 0.6], color: "#FFD700", name: "Cup" },
+        // Handles
+        { type: "cylinder", position: [-0.5, 1.7, 0], scale: [0.15, 0.4, 0.15], color: "#FFD700", name: "Handle1" },
+        { type: "cylinder", position: [0.5, 1.7, 0], scale: [0.15, 0.4, 0.15], color: "#FFD700", name: "Handle2" }
+      ]
     },
     {
-      id: "door",
-      name: "Door",
-      description: "Door object",
-      baseType: "cube",
-      scale: [1, 2.5, 0.2],
-      color: "#8B4513",
-      customization: { anchored: true }
-    },
-    {
-      id: "platform-jump",
-      name: "Jump Pad",
-      description: "Bouncy platform",
-      baseType: "platform",
-      scale: [3, 0.5, 3],
-      color: "#FF69B4",
-    },
-    {
-      id: "spike-trap",
-      name: "Spike",
-      description: "Dangerous spike",
-      baseType: "cone",
-      scale: [0.8, 1.5, 0.8],
-      color: "#FF0000",
+      id: "statue",
+      name: "Stone Statue",
+      description: "Decorative statue",
+      parts: [
+        { type: "cube", position: [0, 0.5, 0], scale: [0.5, 0.8, 0.5], color: "#A9A9A9", name: "Legs" },
+        { type: "cube", position: [0, 1.6, 0], scale: [0.6, 0.9, 0.5], color: "#C0C0C0", name: "Body" },
+        { type: "sphere", position: [0, 2.5, 0], scale: [0.5, 0.55, 0.5], color: "#A9A9A9", name: "Head" }
+      ]
     }
   ]
 };
@@ -178,13 +199,13 @@ const CATEGORIES = [
 ];
 
 export function PropLibrary() {
-  const { addObject } = useStudio();
-  const [expandedCategory, setExpandedCategory] = useState<string>("architecture");
+  const { addPropGroup } = useStudio();
+  const [expandedCategory, setExpandedCategory] = useState<string>("furniture");
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleAddProp = (prop: Prop) => {
-    console.log("Adding prop:", prop.name);
-    addObject(prop.baseType);
+    console.log("Adding composite prop:", prop.name);
+    addPropGroup(prop.parts);
   };
 
   const currentProps = PROP_LIBRARY[expandedCategory] || [];
@@ -242,11 +263,9 @@ export function PropLibrary() {
                             <div className="flex-1">
                               <div className="font-semibold text-gray-200">{prop.name}</div>
                               <div className="text-gray-400 text-xs">{prop.description}</div>
+                              <div className="text-gray-500 text-xs mt-1">({prop.parts.length} parts)</div>
                             </div>
-                            <div
-                              className="w-5 h-5 rounded border border-gray-500 flex-shrink-0 group-hover:scale-110 transition"
-                              style={{ backgroundColor: prop.color }}
-                            />
+                            <div className="text-blue-400 text-lg group-hover:scale-125 transition">🎨</div>
                           </div>
                         </button>
                       ))
@@ -263,7 +282,7 @@ export function PropLibrary() {
 
       {/* Info footer */}
       <div className="p-2 border-t border-gray-700 bg-gray-900/50 text-xs text-gray-500 text-center flex-shrink-0">
-        Click a prop to add it to your world
+        Multi-part models - Click to add
       </div>
     </div>
   );
