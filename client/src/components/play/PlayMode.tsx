@@ -17,6 +17,7 @@ import { useStudio } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
 import { useAudio } from "@/lib/stores/useAudio";
 import { useCoinCollection } from "@/lib/stores/useCoinCollection";
+import { useCarGame } from "@/lib/stores/useCarGame";
 
 const controls = [
   { name: "forward", keys: ["KeyW", "ArrowUp"] },
@@ -49,9 +50,7 @@ export function PlayMode() {
   const isCarGame = gameType.includes('RACING') || gameType.includes('CAR') || gameType.includes('RACE');
   const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame || isCarGame;
   
-  const [carSpeed, setCarSpeed] = useState(0);
-  const [lapCount, setLapCount] = useState(0);
-  const [checkpointsPassed, setCheckpointsPassed] = useState(0);
+  const { speed: carSpeed, lapCount, checkpointsPassed, lapTime: carLapTime } = useCarGame();
 
   useEffect(() => {
     if (isCoinCollector) {
@@ -168,7 +167,7 @@ export function PlayMode() {
         {!isCarGame && <MobileTouchControls />}
         {!isCarGame && <PlayerGuiRenderer />}
         {!isCarGame && <PlayHUD />}
-        {isCarGame && <CarGameHUD speed={carSpeed} lapCount={lapCount} checkpointsPassed={checkpointsPassed} lapTime={timeElapsed} />}
+        {isCarGame && <CarGameHUD speed={carSpeed} lapCount={lapCount} checkpointsPassed={checkpointsPassed} lapTime={carLapTime} />}
         {(isObstacleCourse || isDeathRun || isCoinCollector) && <GameUI score={score} coins={coinsCollected} timeElapsed={timeElapsed} />}
         {isSurvivalGame && <SurvivalUI />}
         <GameSettings />

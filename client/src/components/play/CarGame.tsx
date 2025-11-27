@@ -2,6 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { useKeyboardControls } from "@react-three/drei";
 import * as THREE from "three";
+import { useCarGame } from "@/lib/stores/useCarGame";
 
 interface Checkpoint {
   position: [number, number, number];
@@ -39,6 +40,9 @@ function CarGameScene() {
   const [checkpointsPassed, setCheckpointsPassed] = useState(0);
   const [lapCount, setLapCount] = useState(0);
   const startTimeRef = useRef(Date.now());
+  
+  // Update global car game state for HUD
+  const { setSpeed, setLapCount: setGlobalLapCount, setCheckpointsPassed: setGlobalCheckpoints, setLapTime: setGlobalLapTime } = useCarGame();
 
   // Initialize checkpoints
   useEffect(() => {
@@ -157,7 +161,14 @@ function CarGameScene() {
     }
 
     // Update lap time
-    setLapTime(Math.floor((Date.now() - startTimeRef.current) / 1000));
+    const newLapTime = Math.floor((Date.now() - startTimeRef.current) / 1000);
+    setLapTime(newLapTime);
+    
+    // Update global car game state
+    setSpeed(Math.abs(carState.speed));
+    setGlobalLapCount(lapCount);
+    setGlobalCheckpoints(checkpointsPassed);
+    setGlobalLapTime(newLapTime);
 
     // Update car mesh
     if (carRef.current) {
@@ -358,3 +369,12 @@ export function CarGameHUD({
 }
 
 export { CarGameScene };
+
+export function CarGame() {
+  return (
+    <>
+      <CarGameScene />
+      {/* HUD is rendered inside CarGameScene via useFrame */}
+    </>
+  );
+}
