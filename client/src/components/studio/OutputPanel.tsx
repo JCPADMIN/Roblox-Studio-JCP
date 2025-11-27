@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronDown, Trash2, AlertCircle, Info, AlertTriangle } from "lucide-react";
 
 interface LogMessage {
@@ -16,7 +16,59 @@ export function OutputPanel() {
       message: "Studio loaded successfully",
       timestamp: new Date(),
     },
+    {
+      id: "2",
+      type: "info",
+      message: "Ready to create your world",
+      timestamp: new Date(),
+    },
   ]);
+
+  // Listen for console messages
+  useEffect(() => {
+    const originalLog = console.log;
+    const originalWarn = console.warn;
+    const originalError = console.error;
+
+    console.log = (...args: any[]) => {
+      const message = args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' ');
+      setMessages(prev => [...prev, {
+        id: Math.random().toString(36).substring(7),
+        type: "info",
+        message,
+        timestamp: new Date(),
+      }]);
+      originalLog(...args);
+    };
+
+    console.warn = (...args: any[]) => {
+      const message = args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' ');
+      setMessages(prev => [...prev, {
+        id: Math.random().toString(36).substring(7),
+        type: "warning",
+        message,
+        timestamp: new Date(),
+      }]);
+      originalWarn(...args);
+    };
+
+    console.error = (...args: any[]) => {
+      const message = args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' ');
+      setMessages(prev => [...prev, {
+        id: Math.random().toString(36).substring(7),
+        type: "error",
+        message,
+        timestamp: new Date(),
+      }]);
+      originalError(...args);
+    };
+
+    return () => {
+      console.log = originalLog;
+      console.warn = originalWarn;
+      console.error = originalError;
+    };
+  }, []);
   const [expanded, setExpanded] = useState(true);
   const [filter, setFilter] = useState<"all" | "info" | "warning" | "error">(
     "all"
