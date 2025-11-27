@@ -161,8 +161,8 @@ export function Explorer() {
 
           {addMenu && (
             <div
-              className="fixed bg-slate-800 border border-slate-600 rounded-lg shadow-lg z-50"
-              style={{ top: `${addMenu.y}px`, left: `${addMenu.x}px` }}
+              className="fixed bg-slate-800 border border-slate-600 rounded-lg shadow-lg z-50 overflow-y-auto"
+              style={{ top: `${addMenu.y}px`, left: `${addMenu.x}px`, maxHeight: '400px', maxWidth: '200px' }}
               onMouseLeave={() => setAddMenu(null)}
             >
               {addMenu.service === "workspace" && (
