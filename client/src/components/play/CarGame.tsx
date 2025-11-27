@@ -335,27 +335,48 @@ function CarGameScene() {
         </mesh>
       ))}
 
-      {/* Power-ups (Speed Boost) */}
-      {powerUps.map((pu) => !pu.collected && (
-        <mesh key={`powerup_${pu.id}`} position={pu.position} castShadow>
-          <boxGeometry args={[0.6, 0.6, 0.6]} />
-          <meshStandardMaterial 
-            color="#FFD700" 
-            emissive="#FFA500"
-            wireframe={false}
-          />
-        </mesh>
+      {/* Power-ups (Speed Boost) - Rotating glowing spheres */}
+      {powerUps.map((pu, idx) => !pu.collected && (
+        <group key={`powerup_${pu.id}`} position={pu.position}>
+          {/* Outer rotating ring */}
+          <mesh rotation={[0, (Date.now() / 2000 + idx) * Math.PI * 2, 0]}>
+            <torusGeometry args={[0.5, 0.1, 16, 32]} />
+            <meshStandardMaterial 
+              color="#FFD700"
+              emissive="#FFAA00"
+              metalness={0.6}
+            />
+          </mesh>
+          {/* Center glowing sphere */}
+          <mesh castShadow>
+            <sphereGeometry args={[0.35, 32, 32]} />
+            <meshStandardMaterial 
+              color="#FFF44F"
+              emissive="#FFD700"
+              metalness={0.8}
+              roughness={0.2}
+            />
+          </mesh>
+        </group>
       ))}
 
-      {/* Obstacles (Cones) */}
+      {/* Obstacles (Traffic Cones) - Red with white stripe */}
       {[...Array(OBSTACLE_COUNT)].map((_, i) => {
         const angle = (i / OBSTACLE_COUNT) * Math.PI * 2 + 0.15;
         const dist = TRACK_RADIUS;
         return (
-          <mesh key={`obstacle_${i}`} position={[Math.cos(angle) * dist, 0.4, Math.sin(angle) * dist]} castShadow>
-            <coneGeometry args={[0.4, 1, 8]} />
-            <meshStandardMaterial color="#FF6B35" />
-          </mesh>
+          <group key={`obstacle_${i}`} position={[Math.cos(angle) * dist, 0, Math.sin(angle) * dist]}>
+            {/* Red cone base */}
+            <mesh position={[0, 0.6, 0]} castShadow>
+              <coneGeometry args={[0.45, 1.2, 16]} />
+              <meshStandardMaterial color="#EE3333" />
+            </mesh>
+            {/* White stripe */}
+            <mesh position={[0, 0.55, 0.3]} castShadow>
+              <boxGeometry args={[0.9, 0.3, 0.15]} />
+              <meshStandardMaterial color="#FFFFFF" />
+            </mesh>
+          </group>
         );
       })}
 
