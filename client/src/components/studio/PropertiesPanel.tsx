@@ -1,5 +1,5 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { X, Move, RotateCcw, Maximize, Palette, Lock, Unlock } from "lucide-react";
+import { X, Move, RotateCcw, Maximize, Palette, Lock, Unlock, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { LuaScriptEditor } from "./LuaScriptEditor";
 import { AssetImporter } from "./AssetImporter";
@@ -8,6 +8,11 @@ import { GuiBuilder } from "./GuiBuilder";
 export function PropertiesPanel() {
   const { objects, selectedObjectId, updateObject, selectObject } = useStudio();
   const [activeTab, setActiveTab] = useState<"properties" | "script" | "assets" | "gui">("properties");
+  const [expandedSections, setExpandedSections] = useState({
+    transform: true,
+    appearance: true,
+    behavior: true,
+  });
   
   const selectedObject = objects.find((obj) => obj.id === selectedObjectId);
   
@@ -51,9 +56,16 @@ export function PropertiesPanel() {
       });
     }
   };
+
+  const toggleSection = (section: keyof typeof expandedSections) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
   
   return (
-    <div className="w-80 bg-slate-800 border-l border-slate-700 p-4 overflow-auto">
+    <div className="w-80 bg-slate-800 border-l border-slate-700 p-3 overflow-auto flex flex-col">
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Properties</h2>
@@ -65,12 +77,17 @@ export function PropertiesPanel() {
           </button>
         </div>
         <div className="px-3 py-2 bg-slate-700/50 rounded border border-slate-600">
-          <p className="text-sm text-white font-semibold truncate">{selectedObject.name}</p>
-          <p className="text-xs text-slate-400">{selectedObject.type}</p>
+          <input
+            type="text"
+            value={selectedObject.name}
+            onChange={(e) => handleNameChange(e.target.value)}
+            className="w-full bg-slate-800 text-sm text-white font-semibold border-0 outline-none"
+          />
+          <p className="text-xs text-slate-400 mt-1">{selectedObject.type.toUpperCase()}</p>
         </div>
       </div>
       
-      <div className="flex gap-0.5 mb-4 border-b border-slate-700 overflow-x-auto">
+      <div className="flex gap-0.5 mb-3 border-b border-slate-700 overflow-x-auto">
         <button
           onClick={() => setActiveTab("properties")}
           className={`px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
@@ -112,168 +129,145 @@ export function PropertiesPanel() {
           GUI
         </button>
       </div>
-      
-      <div className="space-y-4">
+
+      <div className="flex-1 overflow-y-auto space-y-3">
         {activeTab === "properties" && (
           <>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Name</label>
-                <input
-                  type="text"
-                  value={selectedObject.name}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500"
-                />
-              </div>
+            {/* Transform Section */}
+            <div className="bg-slate-700/30 rounded border border-slate-600">
+              <button
+                onClick={() => toggleSection("transform")}
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+              >
+                <ChevronDown className={`w-4 h-4 transition ${expandedSections.transform ? "" : "-rotate-90"}`} />
+                <Move className="w-4 h-4 text-blue-400" />
+                <span className="text-sm font-semibold text-slate-300">Transform</span>
+              </button>
               
-              {!isBaseplate && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-2">Physics</label>
-                  <button
-                    onClick={handleToggleAnchored}
-                    className={`w-full px-3 py-2 rounded text-sm transition flex items-center justify-between ${
-                      selectedObject.anchored === false
-                        ? "bg-yellow-600/20 text-yellow-400"
-                        : "bg-slate-700 text-slate-300 hover:bg-slate-600"
-                    }`}
-                  >
-                    <span>{selectedObject.anchored === false ? "Physics: ON" : "Physics: OFF"}</span>
-                    {selectedObject.anchored === false ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-                  </button>
+              {expandedSections.transform && (
+                <div className="px-3 py-2 space-y-2 border-t border-slate-600">
+                  <div className="grid grid-cols-3 gap-2">
+                    {["X", "Y", "Z"].map((axis, i) => (
+                      <div key={axis}>
+                        <label className="text-xs text-slate-500">{axis}</label>
+                        <input
+                          type="number"
+                          value={selectedObject.position[i].toFixed(2)}
+                          onChange={(e) => handlePositionChange(i, e.target.value)}
+                          step="0.1"
+                          className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-slate-500">Rotation</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {["X", "Y", "Z"].map((axis, i) => (
+                        <input
+                          key={`rot-${axis}`}
+                          type="number"
+                          value={selectedObject.rotation[i].toFixed(1)}
+                          onChange={(e) => handleRotationChange(i, e.target.value)}
+                          step="1"
+                          className="px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-slate-500">Size</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {["X", "Y", "Z"].map((axis, i) => (
+                        <input
+                          key={`scale-${axis}`}
+                          type="number"
+                          value={Math.max(0.1, selectedObject.scale[i]).toFixed(2)}
+                          onChange={(e) => handleScaleChange(i, e.target.value)}
+                          step="0.1"
+                          min="0.1"
+                          className="px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
-            
-            <div className="border-t border-slate-700 pt-3">
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wide mb-2 flex items-center gap-2">
-                Position
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {["X", "Y", "Z"].map((axis, i) => (
-                  <div key={axis}>
-                    <label className="text-xs text-slate-500">{axis}</label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      value={selectedObject.position[i].toFixed(2)}
-                      onChange={(e) => handlePositionChange(i, e.target.value)}
-                      disabled={isBaseplate}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            <div>
-              <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
-                <RotateCcw className="w-4 h-4" />
-                Rotation
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {["X", "Y", "Z"].map((axis, i) => (
-                  <div key={axis}>
-                    <label className="text-xs text-slate-500">{axis}</label>
-                    <input
-                      type="number"
-                      step="15"
-                      value={selectedObject.rotation[i].toFixed(0)}
-                      onChange={(e) => handleRotationChange(i, e.target.value)}
-                      disabled={isBaseplate}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            <div>
-              <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
-                <Maximize className="w-4 h-4" />
-                Scale
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {["X", "Y", "Z"].map((axis, i) => (
-                  <div key={axis}>
-                    <label className="text-xs text-slate-500">{axis}</label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      min="0.1"
-                      value={selectedObject.scale[i].toFixed(2)}
-                      onChange={(e) => handleScaleChange(i, e.target.value)}
-                      disabled={isBaseplate}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            <div>
-              <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
-                <Palette className="w-4 h-4" />
-                Color
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="color"
-                  value={selectedObject.color}
-                  onChange={(e) => handleColorChange(e.target.value)}
-                  className="w-12 h-10 rounded cursor-pointer bg-transparent"
-                />
-                <input
-                  type="text"
-                  value={selectedObject.color}
-                  onChange={(e) => handleColorChange(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
-                />
-              </div>
+
+            {/* Appearance Section */}
+            <div className="bg-slate-700/30 rounded border border-slate-600">
+              <button
+                onClick={() => toggleSection("appearance")}
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+              >
+                <ChevronDown className={`w-4 h-4 transition ${expandedSections.appearance ? "" : "-rotate-90"}`} />
+                <Palette className="w-4 h-4 text-green-400" />
+                <span className="text-sm font-semibold text-slate-300">Appearance</span>
+              </button>
               
-              <div className="grid grid-cols-8 gap-1 mt-2">
-                {[
-                  "#ff0000", "#ff8800", "#ffff00", "#00ff00",
-                  "#00ffff", "#0088ff", "#8800ff", "#ff00ff",
-                  "#ffffff", "#cccccc", "#888888", "#444444",
-                  "#8B4513", "#228B22", "#4169E1", "#000000"
-                ].map((color) => (
-                  <button
-                    key={color}
-                    onClick={() => handleColorChange(color)}
-                    className={`w-6 h-6 rounded border ${
-                      selectedObject.color === color
-                        ? "border-white ring-2 ring-blue-500"
-                        : "border-slate-600"
-                    }`}
-                    style={{ backgroundColor: color }}
-                  />
-                ))}
-              </div>
+              {expandedSections.appearance && (
+                <div className="px-3 py-3 space-y-2 border-t border-slate-600">
+                  <div>
+                    <label className="text-xs text-slate-500 block mb-1">Color</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={selectedObject.color}
+                        onChange={(e) => handleColorChange(e.target.value)}
+                        className="w-12 h-8 rounded cursor-pointer border border-slate-600"
+                      />
+                      <input
+                        type="text"
+                        value={selectedObject.color}
+                        onChange={(e) => handleColorChange(e.target.value)}
+                        className="flex-1 px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs font-mono"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-            
-            <div className="pt-4 border-t border-slate-700">
-              <p className="text-xs text-slate-500">
-                Type: {selectedObject.type.charAt(0).toUpperCase() + selectedObject.type.slice(1)}
-              </p>
-              <p className="text-xs text-slate-500">
-                ID: {selectedObject.id}
-              </p>
+
+            {/* Behavior Section */}
+            <div className="bg-slate-700/30 rounded border border-slate-600">
+              <button
+                onClick={() => toggleSection("behavior")}
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+              >
+                <ChevronDown className={`w-4 h-4 transition ${expandedSections.behavior ? "" : "-rotate-90"}`} />
+                <Lock className="w-4 h-4 text-yellow-400" />
+                <span className="text-sm font-semibold text-slate-300">Behavior</span>
+              </button>
+              
+              {expandedSections.behavior && (
+                <div className="px-3 py-3 space-y-2 border-t border-slate-600">
+                  <button
+                    onClick={handleToggleAnchored}
+                    disabled={isBaseplate}
+                    className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm font-semibold transition ${
+                      selectedObject.anchored
+                        ? "bg-blue-600/30 text-blue-300 hover:bg-blue-600/40"
+                        : "bg-red-600/30 text-red-300 hover:bg-red-600/40"
+                    } ${isBaseplate ? "opacity-50 cursor-not-allowed" : ""}`}
+                  >
+                    {selectedObject.anchored ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+                    {selectedObject.anchored ? "Anchored" : "Unanchored"}
+                  </button>
+                  <p className="text-xs text-slate-500">
+                    {selectedObject.anchored ? "Object stays in place" : "Object falls with gravity"}
+                  </p>
+                </div>
+              )}
             </div>
           </>
         )}
-        
-        {activeTab === "script" && (
-          <LuaScriptEditor />
-        )}
-        
-        {activeTab === "assets" && (
-          <AssetImporter />
-        )}
-        
-        {activeTab === "gui" && (
-          <GuiBuilder />
-        )}
+
+        {activeTab === "script" && <LuaScriptEditor />}
+        {activeTab === "assets" && <AssetImporter />}
+        {activeTab === "gui" && <GuiBuilder />}
       </div>
     </div>
   );

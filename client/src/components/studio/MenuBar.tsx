@@ -171,22 +171,25 @@ export function MenuBar() {
             <ChevronDown className="w-3 h-3" />
           </button>
           {showMenu === "insert" && (
-            <div className="absolute top-full left-0 bg-slate-800 border border-slate-700 rounded mt-0 z-50 min-w-48 shadow-lg">
+            <div className="absolute top-full left-0 bg-slate-800 border border-slate-700 rounded mt-0 z-50 min-w-56 shadow-lg max-h-80 overflow-y-auto">
+              <div className="sticky top-0 bg-slate-900 px-4 py-1 text-xs font-bold text-slate-400 uppercase">
+                Primitives
+              </div>
               <button
                 onClick={() => {
                   addObject("cube");
                   setShowMenu(null);
                 }}
-                className="w-full text-left px-4 py-2 hover:bg-slate-700"
+                className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm"
               >
-                📦 Part (Cube)
+                📦 Part / Cube
               </button>
               <button
                 onClick={() => {
                   addObject("sphere");
                   setShowMenu(null);
                 }}
-                className="w-full text-left px-4 py-2 hover:bg-slate-700"
+                className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm"
               >
                 🔵 Sphere
               </button>
@@ -195,7 +198,7 @@ export function MenuBar() {
                   addObject("wedge");
                   setShowMenu(null);
                 }}
-                className="w-full text-left px-4 py-2 hover:bg-slate-700"
+                className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm"
               >
                 △ Wedge
               </button>
@@ -204,22 +207,59 @@ export function MenuBar() {
                   addObject("cylinder");
                   setShowMenu(null);
                 }}
-                className="w-full text-left px-4 py-2 hover:bg-slate-700"
+                className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm"
               >
                 🗿 Cylinder
               </button>
+              <button
+                onClick={() => {
+                  addObject("cone");
+                  setShowMenu(null);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm"
+              >
+                🔺 Cone
+              </button>
+              <button
+                onClick={() => {
+                  addObject("platform");
+                  setShowMenu(null);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm"
+              >
+                ▭ Platform
+              </button>
               <div className="border-t border-slate-600" />
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700">
+              <div className="sticky top-8 bg-slate-900 px-4 py-1 text-xs font-bold text-slate-400 uppercase">
+                Objects
+              </div>
+              <button
+                onClick={() => {
+                  addObject("spawn");
+                  setShowMenu(null);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm"
+              >
+                🎯 Spawn Location
+              </button>
+              <div className="border-t border-slate-600" />
+              <div className="sticky top-16 bg-slate-900 px-4 py-1 text-xs font-bold text-slate-400 uppercase">
+                Scripts
+              </div>
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm">
                 🎨 Script
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700">
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm">
                 🎭 LocalScript
               </button>
               <div className="border-t border-slate-600" />
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700">
+              <div className="sticky top-24 bg-slate-900 px-4 py-1 text-xs font-bold text-slate-400 uppercase">
+                Organization
+              </div>
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm">
                 🖼️ Model
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700">
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm">
                 🎯 Folder
               </button>
             </div>

@@ -3,6 +3,7 @@ import { useThree } from "@react-three/fiber";
 import { OrbitControls, Grid, TransformControls, Sky } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import * as THREE from "three";
+import { TransformGizmo } from "./TransformGizmo";
 
 function createStairsGeometry(): THREE.BufferGeometry {
   const steps = 6;
