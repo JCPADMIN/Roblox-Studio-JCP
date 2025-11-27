@@ -586,7 +586,7 @@ export function PlayScene() {
     let newZ = currentPos.z + velocity.current.z * dt;
     
     // Respawn if player falls into the void
-    if (newY < -50) {
+    if (newY < -20) {
       const spawnPoint = objects.find(o => o.type === "spawn");
       if (spawnPoint) {
         newX = spawnPoint.position[0];
@@ -597,8 +597,11 @@ export function PlayScene() {
         newY = 3;
         newZ = 0;
       }
-      velocity.current.set(0, 0, 0);
+      velocity.current.x = 0;
+      velocity.current.y = 0;
+      velocity.current.z = 0;
       isGrounded.current = false;
+      console.log("Player respawned at", [newX, newY, newZ]);
     }
     
     isGrounded.current = false;
