@@ -474,7 +474,8 @@ export function PlayScene() {
     // Initialize player position on first frame
     if (!initialized.current) {
       playerRef.current.position.set(0, 3, 0);
-      camera.position.set(10, 5, 10);
+      camera.position.set(0, 4, 10);
+      camera.lookAt(0, 2, 0);
       initialized.current = true;
     }
 

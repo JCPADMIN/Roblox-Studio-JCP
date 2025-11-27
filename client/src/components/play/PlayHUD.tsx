@@ -70,10 +70,22 @@ export function PlayHUD() {
       )}
       
       <div className="absolute top-2 sm:top-4 left-2 sm:left-4 right-2 sm:right-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 z-10">
-        <div className="bg-black/50 backdrop-blur-sm px-3 sm:px-4 py-1 sm:py-2 rounded-lg">
-          <h1 className="text-white font-bold text-sm sm:text-base truncate">
-            {currentWorld?.name || "Untitled World"}
-          </h1>
+        <div className="flex gap-3 flex-col sm:flex-row w-full sm:w-auto">
+          <div className="bg-black/70 backdrop-blur-sm px-4 py-2 rounded-lg border border-slate-600">
+            <h1 className="text-white font-bold text-sm sm:text-base truncate">
+              🎮 {currentWorld?.name || "Untitled World"}
+            </h1>
+            <p className="text-xs text-slate-400 mt-1">Press ESC to open settings | Click to lock camera</p>
+          </div>
+          
+          <div className="flex gap-2 flex-wrap">
+            <div className="bg-green-600/20 border border-green-600/50 px-3 py-2 rounded-lg text-green-300 text-xs font-medium">
+              ❤️ Health: {playerHealth}/100
+            </div>
+            <div className="bg-blue-600/20 border border-blue-600/50 px-3 py-2 rounded-lg text-blue-300 text-xs font-medium">
+              ⚡ Ammo: {projectileCount}
+            </div>
+          </div>
         </div>
         
         <div className="flex gap-1 sm:gap-2">
@@ -82,7 +94,7 @@ export function PlayHUD() {
               document.exitPointerLock();
               setMode("home");
             }}
-            className="bg-black/50 backdrop-blur-sm px-2 sm:px-4 py-1 sm:py-2 rounded-lg text-white hover:bg-black/70 transition flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
+            className="bg-black/70 backdrop-blur-sm px-2 sm:px-4 py-1 sm:py-2 rounded-lg text-white hover:bg-black/90 transition flex items-center gap-1 sm:gap-2 text-xs sm:text-sm border border-slate-600"
           >
             <Home className="w-3 sm:w-4 h-3 sm:h-4" />
             <span className="hidden sm:inline">Home</span>
@@ -90,7 +102,7 @@ export function PlayHUD() {
           
           <button
             onClick={handleExit}
-            className="bg-blue-600/80 backdrop-blur-sm px-2 sm:px-4 py-1 sm:py-2 rounded-lg text-white hover:bg-blue-500 transition flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
+            className="bg-blue-600/80 backdrop-blur-sm px-2 sm:px-4 py-1 sm:py-2 rounded-lg text-white hover:bg-blue-500 transition flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium border border-blue-500"
           >
             <Pencil className="w-3 sm:w-4 h-3 sm:h-4" />
             <span className="hidden sm:inline">Edit</span>
