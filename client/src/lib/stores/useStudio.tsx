@@ -190,7 +190,7 @@ const generateId = () => Math.random().toString(36).substring(2, 15);
 
 const defaultObjects: WorldObject[] = [
   {
-    id: generateId(),
+    id: "baseplate",
     type: "platform",
     position: [0, -5, 0],
     rotation: [0, 0, 0],
