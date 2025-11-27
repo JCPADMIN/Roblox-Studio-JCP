@@ -118,7 +118,8 @@ export function PropertiesPanel() {
           <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Properties</h2>
           <button
             onClick={() => selectObject(null)}
-            className="p-1 text-gray-400 hover:text-white transition"
+            className="p-1 text-gray-400 hover:text-white hover:bg-gray-700 rounded transition"
+            title="Close properties"
           >
             <X className="w-4 h-4" />
           </button>
@@ -135,17 +136,26 @@ export function PropertiesPanel() {
       </div>
       
       <div className="flex gap-1 mb-3 border-b border-gray-700 overflow-x-auto">
-        {["properties", "script", "assets", "gui"].map((tab) => (
+        {[
+          { id: "properties", label: "Properties" },
+          { id: "script", label: "Script" },
+          { id: "assets", label: "Assets" },
+          { id: "gui", label: "GUI" }
+        ].map((tab) => (
           <button
-            key={tab}
-            onClick={() => setActiveTab(tab as any)}
+            key={tab.id}
+            onClick={() => {
+              setActiveTab(tab.id as any);
+              console.log("Switched to", tab.id, "tab");
+            }}
             className={`px-3 py-1.5 text-xs font-medium transition whitespace-nowrap rounded-t ${
-              activeTab === tab
+              activeTab === tab.id
                 ? "bg-blue-600 text-white"
-                : "text-gray-400 hover:text-gray-300 hover:bg-gray-700/30"
+                : "text-gray-400 hover:text-gray-300 hover:bg-gray-700"
             }`}
+            title={`${tab.label} tab`}
           >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -156,8 +166,11 @@ export function PropertiesPanel() {
             {/* Transform Section */}
             <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
-                onClick={() => toggleSection("transform")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
+                onClick={() => {
+                  toggleSection("transform");
+                  console.log("Transform section toggled");
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.transform ? "" : "-rotate-90"}`} />
                 <Move className="w-4 h-4 text-blue-400" />
@@ -230,8 +243,11 @@ export function PropertiesPanel() {
             {/* Appearance Section */}
             <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
-                onClick={() => toggleSection("appearance")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
+                onClick={() => {
+                  toggleSection("appearance");
+                  console.log("Appearance section toggled");
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.appearance ? "" : "-rotate-90"}`} />
                 <Palette className="w-4 h-4 text-green-400" />
@@ -268,8 +284,11 @@ export function PropertiesPanel() {
             {/* Material Section */}
             <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
-                onClick={() => toggleSection("material")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
+                onClick={() => {
+                  toggleSection("material");
+                  console.log("Material section toggled");
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.material ? "" : "-rotate-90"}`} />
                 <Palette className="w-4 h-4 text-purple-400" />
@@ -348,8 +367,11 @@ export function PropertiesPanel() {
             {/* Behavior Section */}
             <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
-                onClick={() => toggleSection("behavior")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
+                onClick={() => {
+                  toggleSection("behavior");
+                  console.log("Behavior section toggled");
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.behavior ? "" : "-rotate-90"}`} />
                 <Lock className="w-4 h-4 text-yellow-400" />
@@ -396,7 +418,7 @@ export function PropertiesPanel() {
             <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
                 onClick={() => toggleSection("physics")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.physics ? "" : "-rotate-90"}`} />
                 <Move className="w-4 h-4 text-cyan-400" />

@@ -22,8 +22,8 @@ const SERVICES = [
 ];
 
 export function Explorer() {
-  const { objects, selectedObjectId, selectObject } = useStudio();
-  const [expandedServices, setExpandedServices] = useState(new Set(["workspace"]));
+  const { objects, selectedObjectId, selectObject, addObject } = useStudio();
+  const [expandedServices, setExpandedServices] = useState(new Set(["workspace", "starterplayer"]));
 
   const toggleService = (id: string) => {
     const newExpanded = new Set(expandedServices);
@@ -40,7 +40,13 @@ export function Explorer() {
       {/* Header */}
       <div className="p-3 border-b border-gray-700 bg-gray-900 flex items-center justify-between">
         <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Explorer</h2>
-        <button className="text-gray-400 hover:text-gray-300 text-lg">+</button>
+        <button 
+          onClick={() => addObject("cube")}
+          className="text-gray-400 hover:text-gray-300 text-lg transition hover:bg-gray-700 w-6 h-6 flex items-center justify-center rounded"
+          title="Add new object"
+        >
+          +
+        </button>
       </div>
 
       {/* Services list */}
