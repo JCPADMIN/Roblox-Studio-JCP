@@ -11,6 +11,7 @@ import { useEmote } from "@/lib/stores/useEmote";
 import { emotes } from "@/lib/emotes/emoteDefinitions";
 import { luaEngine } from "@/lib/luaEngine";
 import { useCoinCollection } from "@/lib/stores/useCoinCollection";
+import { PhysicsEngine } from "@/lib/physics/PhysicsEngine";
 import * as THREE from "three";
 
 function createStairsGeometry(): THREE.BufferGeometry {
@@ -794,8 +795,53 @@ function getSkyboxProps(skybox: SkyboxType) {
 }
 
 export function PlaySceneContainer() {
-  const { objects } = useStudio();
+  const { objects, updateObject } = useStudio();
   const skyboxProps = getSkyboxProps("day");
+  const physicsEngine = useRef<PhysicsEngine | null>(null);
+  const lastTimeRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    physicsEngine.current = new PhysicsEngine();
+    
+    // Initialize physics bodies for all non-anchored objects
+    objects.forEach(obj => {
+      if (obj.anchored !== true) {
+        physicsEngine.current!.addBody(
+          obj.id,
+          obj.position,
+          obj.mass ?? 1,
+          obj.elasticity ?? 0.5,
+          obj.friction ?? 0.3,
+          false,
+          obj.velocity
+        );
+      }
+    });
+
+    return () => {
+      physicsEngine.current?.clear();
+    };
+  }, []);
+
+  useFrame(() => {
+    if (!physicsEngine.current) return;
+
+    const now = Date.now();
+    const deltaTime = (now - lastTimeRef.current) / 1000;
+    lastTimeRef.current = now;
+
+    // Step physics simulation
+    physicsEngine.current.step(deltaTime, objects);
+
+    // Update object positions from physics bodies
+    const bodies = physicsEngine.current.getAllBodies();
+    bodies.forEach(body => {
+      updateObject(body.id, {
+        position: [body.position.x, body.position.y, body.position.z],
+        velocity: [body.velocity.x, body.velocity.y, body.velocity.z]
+      });
+    });
+  });
 
   return (
     <>

@@ -13,6 +13,7 @@ export function PropertiesPanel() {
     appearance: true,
     material: true,
     behavior: true,
+    physics: false,
   });
   
   const selectedObject = objects.find((obj) => obj.id === selectedObjectId);
@@ -86,6 +87,21 @@ export function PropertiesPanel() {
     updateObject(selectedObject.id, { 
       canCollide: selectedObject.canCollide !== undefined ? !selectedObject.canCollide : true 
     });
+  };
+
+  const handleMassChange = (value: string) => {
+    const numValue = Math.max(0.1, parseFloat(value) || 1);
+    updateObject(selectedObject.id, { mass: numValue });
+  };
+
+  const handleElasticityChange = (value: string) => {
+    const numValue = Math.max(0, Math.min(1, parseFloat(value) || 0.5));
+    updateObject(selectedObject.id, { elasticity: numValue });
+  };
+
+  const handleFrictionChange = (value: string) => {
+    const numValue = Math.max(0, Math.min(1, parseFloat(value) || 0.3));
+    updateObject(selectedObject.id, { friction: numValue });
   };
 
   const toggleSection = (section: keyof typeof expandedSections) => {
@@ -372,6 +388,66 @@ export function PropertiesPanel() {
                   <p className="text-xs text-slate-500">
                     {selectedObject.canCollide !== false ? "Object blocks other objects" : "Passes through objects"}
                   </p>
+                </div>
+              )}
+            </div>
+
+            {/* Physics Section */}
+            <div className="bg-slate-700/30 rounded border border-slate-600">
+              <button
+                onClick={() => toggleSection("physics")}
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+              >
+                <ChevronDown className={`w-4 h-4 transition ${expandedSections.physics ? "" : "-rotate-90"}`} />
+                <Move className="w-4 h-4 text-cyan-400" />
+                <span className="text-sm font-semibold text-slate-300">Physics</span>
+              </button>
+              
+              {expandedSections.physics && !selectedObject.anchored && (
+                <div className="px-3 py-3 space-y-3 border-t border-slate-600">
+                  <div>
+                    <label className="text-xs text-slate-500 block mb-1">Mass ({(selectedObject.mass ?? 1).toFixed(2)})</label>
+                    <input
+                      type="range"
+                      min="0.1"
+                      max="10"
+                      step="0.1"
+                      value={selectedObject.mass ?? 1}
+                      onChange={(e) => handleMassChange(e.target.value)}
+                      className="w-full h-2 bg-slate-700 rounded cursor-pointer"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-slate-500 block mb-1">Elasticity ({((selectedObject.elasticity ?? 0.5) * 100).toFixed(0)}%)</label>
+                    <input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.1"
+                      value={selectedObject.elasticity ?? 0.5}
+                      onChange={(e) => handleElasticityChange(e.target.value)}
+                      className="w-full h-2 bg-slate-700 rounded cursor-pointer"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-slate-500 block mb-1">Friction ({((selectedObject.friction ?? 0.3) * 100).toFixed(0)}%)</label>
+                    <input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.1"
+                      value={selectedObject.friction ?? 0.3}
+                      onChange={(e) => handleFrictionChange(e.target.value)}
+                      className="w-full h-2 bg-slate-700 rounded cursor-pointer"
+                    />
+                  </div>
+                </div>
+              )}
+              {expandedSections.physics && selectedObject.anchored && (
+                <div className="px-3 py-3 text-xs text-slate-400 border-t border-slate-600">
+                  Physics disabled for anchored objects
                 </div>
               )}
             </div>

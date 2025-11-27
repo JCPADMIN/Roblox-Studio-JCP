@@ -68,14 +68,18 @@ export class PhysicsEngine {
   }
 
   getAllBodies(): PhysicsBody[] {
-    return Array.from(this.bodies.values());
+    const result: PhysicsBody[] = [];
+    this.bodies.forEach(body => result.push(body));
+    return result;
   }
 
   step(deltaTime: number, objects: Array<{ id: string; scale: [number, number, number] }>) {
     const dt = Math.min(deltaTime, 0.016); // Cap at 60fps
 
     // Update velocities and positions
-    for (const body of this.bodies.values()) {
+    const bodyArray: PhysicsBody[] = [];
+    this.bodies.forEach(body => bodyArray.push(body));
+    for (const body of bodyArray) {
       if (body.anchored) continue;
 
       // Apply gravity
@@ -106,7 +110,8 @@ export class PhysicsEngine {
     }
 
     // Simple collision detection and response
-    const bodyArray = Array.from(this.bodies.values());
+    const bodyArray: PhysicsBody[] = [];
+    this.bodies.forEach(body => bodyArray.push(body));
     for (let i = 0; i < bodyArray.length; i++) {
       for (let j = i + 1; j < bodyArray.length; j++) {
         this.resolveCollision(bodyArray[i], bodyArray[j], objects);
