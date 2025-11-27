@@ -5,6 +5,7 @@ import { generateObbyGame } from '@/lib/games/obbyGenerator';
 import { generateDeathrunGame } from '@/lib/games/deathrunGenerator';
 import { generateCoinCollectorGame } from '@/lib/games/coinCollectorGenerator';
 import { generateSurvivalGame } from '@/lib/games/survivalGenerator';
+import { generateRacingGame } from '@/lib/games/racingGenerator';
 import { Gamepad2, Users, Trophy } from 'lucide-react';
 
 interface Game {
@@ -43,6 +44,16 @@ export function GamesHub() {
       difficulty: 'Hard',
       type: 'builtin',
       generator: generateDeathrunGame
+    },
+    {
+      id: 'racing',
+      name: 'Racing',
+      description: 'High-speed racing game - drive laps and complete checkpoints',
+      icon: '🏎️',
+      playerCount: 18,
+      difficulty: 'Medium',
+      type: 'builtin',
+      generator: generateRacingGame
     },
     {
       id: 'simulator',
