@@ -102,6 +102,10 @@ interface UIVisibility {
   explorer: boolean;
   toolbox: boolean;
   properties: boolean;
+  quickTips: boolean;
+  currentToolUI: boolean;
+  cameraInstructions: boolean;
+  toolShortcuts: boolean;
 }
 
 interface StudioState {
@@ -159,7 +163,7 @@ interface StudioState {
   deleteReplicatedData: (id: string) => void;
   setSelectedServiceTab: (tab: "serverScripts" | "playerGui" | "replicatedStorage" | null) => void;
   selectGuiElement: (id: string | null) => void;
-  toggleUIVisibility: (panel: "explorer" | "toolbox" | "properties") => void;
+  toggleUIVisibility: (panel: keyof UIVisibility) => void;
   setUIVisibility: (visibility: Partial<UIVisibility>) => void;
   addPropGroup: (parts: Array<{ type: ObjectType; position: [number, number, number]; scale: [number, number, number]; color: string; name: string }>) => void;
   setSeat: (chairId: string | null) => void;
@@ -201,7 +205,11 @@ export const useStudio = create<StudioState>()(
     uiVisibility: {
       explorer: true,
       toolbox: true,
-      properties: true
+      properties: true,
+      quickTips: true,
+      currentToolUI: true,
+      cameraInstructions: true,
+      toolShortcuts: true
     },
     
     setMode: (mode) => set({ mode, selectedObjectId: null }),

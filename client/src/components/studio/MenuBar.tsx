@@ -204,6 +204,7 @@ export function MenuBar() {
 
           {showViewMenu && (
             <div className="absolute top-full left-0 mt-1 bg-gray-800 border border-gray-700 rounded shadow-lg z-50 min-w-48">
+              <div className="text-xs text-gray-500 px-4 py-1 font-bold mt-2">PANELS</div>
               <button
                 onClick={() => {
                   toggleUIVisibility("explorer");
@@ -235,9 +236,51 @@ export function MenuBar() {
                 Properties {uiVisibility.properties ? "✓" : ""}
               </button>
               <div className="border-t border-gray-700" />
+              <div className="text-xs text-gray-500 px-4 py-1 font-bold mt-2">VIEWPORT HINTS</div>
               <button
                 onClick={() => {
-                  setUIVisibility({ explorer: true, toolbox: true, properties: true });
+                  toggleUIVisibility("cameraInstructions");
+                  setShowViewMenu(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2"
+              >
+                {uiVisibility.cameraInstructions ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 opacity-50" />}
+                Camera Instructions {uiVisibility.cameraInstructions ? "✓" : ""}
+              </button>
+              <button
+                onClick={() => {
+                  toggleUIVisibility("toolShortcuts");
+                  setShowViewMenu(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2"
+              >
+                {uiVisibility.toolShortcuts ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 opacity-50" />}
+                Tool Shortcuts {uiVisibility.toolShortcuts ? "✓" : ""}
+              </button>
+              <button
+                onClick={() => {
+                  toggleUIVisibility("currentToolUI");
+                  setShowViewMenu(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2"
+              >
+                {uiVisibility.currentToolUI ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 opacity-50" />}
+                Current Tool {uiVisibility.currentToolUI ? "✓" : ""}
+              </button>
+              <button
+                onClick={() => {
+                  toggleUIVisibility("quickTips");
+                  setShowViewMenu(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2"
+              >
+                {uiVisibility.quickTips ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 opacity-50" />}
+                Quick Tips {uiVisibility.quickTips ? "✓" : ""}
+              </button>
+              <div className="border-t border-gray-700" />
+              <button
+                onClick={() => {
+                  setUIVisibility({ explorer: true, toolbox: true, properties: true, quickTips: true, currentToolUI: true, cameraInstructions: true, toolShortcuts: true });
                   setShowViewMenu(false);
                 }}
                 className="w-full text-left px-4 py-2 text-sm text-blue-300 hover:bg-gray-700 transition"
@@ -246,7 +289,7 @@ export function MenuBar() {
               </button>
               <button
                 onClick={() => {
-                  setUIVisibility({ explorer: false, toolbox: false, properties: false });
+                  setUIVisibility({ explorer: false, toolbox: false, properties: false, quickTips: false, currentToolUI: false, cameraInstructions: false, toolShortcuts: false });
                   setShowViewMenu(false);
                 }}
                 className="w-full text-left px-4 py-2 text-sm text-gray-400 hover:bg-gray-700 transition"
