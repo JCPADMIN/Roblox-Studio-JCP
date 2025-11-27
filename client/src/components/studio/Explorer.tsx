@@ -95,16 +95,16 @@ export function Explorer() {
         addObject(itemType as any, [0, 1, 0]);
         break;
       case "script":
-        addServerScript("Script", "");
-        break;
       case "localscript":
-        addServerScript("LocalScript", "");
-        break;
       case "modulescript":
-        addServerScript("ModuleScript", "");
-        break;
       case "promptscript":
-        addServerScript("ProximityPrompt", "");
+      case "remoteevent":
+      case "remotefunction":
+        addServerScript(itemType === "script" ? "Script" : itemType === "localscript" ? "LocalScript" : itemType === "modulescript" ? "ModuleScript" : itemType === "promptscript" ? "ProximityPrompt" : itemType === "remoteevent" ? "RemoteEvent" : "RemoteFunction", "");
+        break;
+      case "billboardgui":
+      case "surfacegui":
+        addObject(itemType as any, [0, 1, 0]);
         break;
     }
     setPlusMenu(null);
@@ -152,15 +152,13 @@ export function Explorer() {
                   )}
                   <ServiceIcon className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
                   <span className="text-xs text-gray-300 font-medium">{service.name}</span>
-                  {service.id === "workspace" && (
-                    <button
-                      onClick={(e) => handlePlusMenu(e, service.id, "workspace")}
-                      className="ml-auto opacity-0 group-hover:opacity-100 transition text-gray-400 hover:text-white"
-                      title="Add item"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                  <button
+                    onClick={(e) => handlePlusMenu(e, service.id, service.id)}
+                    className="ml-auto opacity-0 group-hover:opacity-100 transition text-gray-400 hover:text-white"
+                    title="Add item"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
                 </div>
 
                 {/* Objects in workspace */}
@@ -214,10 +212,17 @@ export function Explorer() {
                     {service.children.map((child) => (
                       <div
                         key={child.id}
-                        className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer text-gray-400 hover:bg-gray-700 transition"
+                        className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer text-gray-400 hover:bg-gray-700 transition group"
                       >
                         <child.icon className="w-3 h-3 flex-shrink-0" />
                         <span className="text-xs truncate">{child.name}</span>
+                        <button
+                          onClick={(e) => handlePlusMenu(e, child.id, child.id)}
+                          className="ml-auto opacity-0 group-hover:opacity-100 transition text-gray-400 hover:text-white"
+                          title="Add item"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -272,16 +277,26 @@ export function Explorer() {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="text-xs text-gray-500 px-3 py-1.5 font-bold uppercase">Add</div>
-          <button onClick={() => handleAddItem("cube")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
-            <Box className="w-3.5 h-3.5" /> Part
-          </button>
-          <button onClick={() => handleAddItem("model")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
-            <Box className="w-3.5 h-3.5" /> Model
-          </button>
-          <button onClick={() => handleAddItem("folder")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
-            <Folder className="w-3.5 h-3.5" /> Folder
-          </button>
-          <div className="border-t border-gray-700" />
+          {plusMenu?.parentType !== "replicatedstorage" && plusMenu?.parentType !== "serverscriptservice" && (
+            <>
+              <button onClick={() => handleAddItem("cube")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
+                <Box className="w-3.5 h-3.5" /> Part
+              </button>
+              <button onClick={() => handleAddItem("model")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
+                <Box className="w-3.5 h-3.5" /> Model
+              </button>
+              <button onClick={() => handleAddItem("folder")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
+                <Folder className="w-3.5 h-3.5" /> Folder
+              </button>
+              <button onClick={() => handleAddItem("billboardgui")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
+                <Grid className="w-3.5 h-3.5" /> BillboardGui
+              </button>
+              <button onClick={() => handleAddItem("surfacegui")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
+                <Grid className="w-3.5 h-3.5" /> SurfaceGui
+              </button>
+              <div className="border-t border-gray-700" />
+            </>
+          )}
           <button onClick={() => handleAddItem("script")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
             <Code className="w-3.5 h-3.5" /> Script
           </button>
@@ -293,6 +308,13 @@ export function Explorer() {
           </button>
           <button onClick={() => handleAddItem("promptscript")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
             <Zap className="w-3.5 h-3.5" /> ProximityPrompt
+          </button>
+          <div className="border-t border-gray-700" />
+          <button onClick={() => handleAddItem("remoteevent")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
+            <Zap className="w-3.5 h-3.5" /> RemoteEvent
+          </button>
+          <button onClick={() => handleAddItem("remotefunction")} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
+            <Zap className="w-3.5 h-3.5" /> RemoteFunction
           </button>
         </div>
       )}
