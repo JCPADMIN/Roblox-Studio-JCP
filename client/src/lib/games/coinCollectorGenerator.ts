@@ -3,32 +3,32 @@ import { WorldObject } from '@/lib/stores/useStudio';
 export function generateCoinCollectorGame(): WorldObject[] {
   const objects: WorldObject[] = [];
 
-  // Baseplate
+  // Baseplate - dark forest
   objects.push({
     id: 'baseplate',
     type: 'platform',
     position: [0, -1, 0] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
     scale: [80, 1, 80] as [number, number, number],
-    color: '#2d5016',
+    color: '#1b4332',
     name: 'Baseplate'
   });
 
-  // Starting platform
+  // Starting platform - mint
   objects.push({
     id: 'start',
     type: 'platform',
     position: [0, 1, 0] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
     scale: [6, 0.5, 6] as [number, number, number],
-    color: '#4CAF50',
+    color: '#52b788',
     name: 'Start'
   });
 
   let coinIndex = 0;
   let platformIndex = 0;
 
-  // Scattered coins around the map (represented as small spheres)
+  // Scattered coins around the map
   const coinPositions = [
     { x: 5, y: 2, z: 3 },
     { x: 8, y: 3, z: -2 },
@@ -59,21 +59,21 @@ export function generateCoinCollectorGame(): WorldObject[] {
       position: [coin.x, coin.y, coin.z] as [number, number, number],
       rotation: [0, 0, 0] as [number, number, number],
       scale: [0.4, 0.4, 0.4] as [number, number, number],
-      color: '#FFD700',
+      color: '#f4a261',
       name: `Coin ${coinIndex}`
     });
   });
 
-  // Platform islands for navigation
+  // Platform islands - sapphire blue
   const islands = [
-    { x: 8, z: 3, scale: [3, 0.5, 3], color: '#4A90E2' },
-    { x: 15, z: -3, scale: [3, 0.5, 3], color: '#4A90E2' },
-    { x: 25, z: 5, scale: [3, 0.5, 3], color: '#4A90E2' },
-    { x: 32, z: -4, scale: [3, 0.5, 3], color: '#4A90E2' },
-    { x: -8, z: 3, scale: [3, 0.5, 3], color: '#4A90E2' },
-    { x: -15, z: -3, scale: [3, 0.5, 3], color: '#4A90E2' },
-    { x: 0, z: -15, scale: [4, 0.5, 4], color: '#7B68EE' },
-    { x: 0, z: 15, scale: [4, 0.5, 4], color: '#7B68EE' },
+    { x: 8, z: 3, scale: [3, 0.5, 3], color: '#3a86ff' },
+    { x: 15, z: -3, scale: [3, 0.5, 3], color: '#3a86ff' },
+    { x: 25, z: 5, scale: [3, 0.5, 3], color: '#3a86ff' },
+    { x: 32, z: -4, scale: [3, 0.5, 3], color: '#3a86ff' },
+    { x: -8, z: 3, scale: [3, 0.5, 3], color: '#3a86ff' },
+    { x: -15, z: -3, scale: [3, 0.5, 3], color: '#3a86ff' },
+    { x: 0, z: -15, scale: [4, 0.5, 4], color: '#8338ec' },
+    { x: 0, z: 15, scale: [4, 0.5, 4], color: '#8338ec' },
   ];
 
   islands.forEach((island: any) => {
@@ -88,23 +88,23 @@ export function generateCoinCollectorGame(): WorldObject[] {
     });
   });
 
-  // Central plaza with elevated viewing platform
+  // Central plaza - coral rose
   objects.push({
     id: 'plaza',
     type: 'platform',
     position: [0, 0.5, -25] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
     scale: [15, 0.5, 15] as [number, number, number],
-    color: '#FF6B6B',
+    color: '#e0aaff',
     name: 'Central Plaza'
   });
 
-  // Towers for high coins
+  // Towers - amber
   const towers = [
-    { x: 20, z: 8, color: '#FFAA00' },
-    { x: -20, z: 8, color: '#FFAA00' },
-    { x: 20, z: -20, color: '#FFAA00' },
-    { x: -20, z: -20, color: '#FFAA00' },
+    { x: 20, z: 8, color: '#d4a574' },
+    { x: -20, z: 8, color: '#d4a574' },
+    { x: 20, z: -20, color: '#d4a574' },
+    { x: -20, z: -20, color: '#d4a574' },
   ];
 
   towers.forEach((tower: any) => {
@@ -121,7 +121,7 @@ export function generateCoinCollectorGame(): WorldObject[] {
     }
   });
 
-  // High-value coins on towers
+  // High-value coins on towers - copper gold
   const highCoins = [
     { x: 20, y: 5.5, z: 8 },
     { x: -20, y: 5.5, z: 8 },
@@ -135,8 +135,8 @@ export function generateCoinCollectorGame(): WorldObject[] {
       type: 'sphere',
       position: [coin.x, coin.y, coin.z] as [number, number, number],
       rotation: [0, 0, 0] as [number, number, number],
-      scale: [0.5, 0.5, 0.5] as [number, number, number],
-      color: '#FFD700',
+      scale: [0.6, 0.6, 0.6] as [number, number, number],
+      color: '#e9c46a',
       name: `High Value Coin`
     });
   });

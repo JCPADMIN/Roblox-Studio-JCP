@@ -3,36 +3,36 @@ import { WorldObject } from '@/lib/stores/useStudio';
 export function generateDeathrunGame(): WorldObject[] {
   const objects: WorldObject[] = [];
 
-  // Baseplate
+  // Baseplate - dark slate
   objects.push({
     id: 'baseplate',
     type: 'platform',
     position: [0, -1, 0] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
     scale: [60, 1, 60] as [number, number, number],
-    color: '#1a1a2e',
+    color: '#2c3e50',
     name: 'Baseplate'
   });
 
-  // Start area
+  // Start area - mint green
   objects.push({
     id: 'start',
     type: 'platform',
     position: [0, 1, 0] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
     scale: [5, 0.5, 5] as [number, number, number],
-    color: '#00FF00',
+    color: '#1abc9c',
     name: 'START'
   });
 
   let platformIndex = 0;
 
-  // Trap corridor - alternating safe/unsafe platforms with wider spacing
+  // Trap corridor - safe(teal)/unsafe(coral)
   const trapCorridor = [
-    { x: 5, z: 0, scale: [1.5, 0.5, 1.5], color: '#44FF44' },
-    { x: 7.5, z: 0, scale: [1.5, 0.5, 1.5], color: '#FF4444' },
-    { x: 10, z: 0, scale: [1.5, 0.5, 1.5], color: '#44FF44' },
-    { x: 12.5, z: 0, scale: [1.5, 0.5, 1.5], color: '#FF4444' },
+    { x: 5, z: 0, scale: [1.5, 0.5, 1.5], color: '#16a085' },
+    { x: 7.5, z: 0, scale: [1.5, 0.5, 1.5], color: '#e74c3c' },
+    { x: 10, z: 0, scale: [1.5, 0.5, 1.5], color: '#16a085' },
+    { x: 12.5, z: 0, scale: [1.5, 0.5, 1.5], color: '#e74c3c' },
   ];
 
   trapCorridor.forEach((obs) => {
@@ -47,11 +47,11 @@ export function generateDeathrunGame(): WorldObject[] {
     });
   });
 
-  // Spike pits with safe platform in middle
+  // Spike pits - danger zone with safe center
   const spikePits = [
-    { x: 14, z: 2, scale: [1.5, 0.2, 2], color: '#8B0000' },
-    { x: 14, z: 0, scale: [1.2, 0.6, 1.2], color: '#FFD700' }, // Safe platform
-    { x: 14, z: -2, scale: [1.5, 0.2, 2], color: '#8B0000' },
+    { x: 14, z: 2, scale: [1.5, 0.2, 2], color: '#8b0000' },
+    { x: 14, z: 0, scale: [1.2, 0.6, 1.2], color: '#f39c12' },
+    { x: 14, z: -2, scale: [1.5, 0.2, 2], color: '#8b0000' },
   ];
 
   spikePits.forEach((obs: any) => {
@@ -66,11 +66,11 @@ export function generateDeathrunGame(): WorldObject[] {
     });
   });
 
-  // Narrow beam section
+  // Narrow beam section - slate gray
   const narrowBeams = [
-    { x: 19, z: 0, scale: [0.8, 0.5, 3], color: '#FFD700' },
-    { x: 21, z: -1, scale: [0.8, 0.5, 3], color: '#FFD700' },
-    { x: 23, z: 1, scale: [0.8, 0.5, 3], color: '#FFD700' },
+    { x: 19, z: 0, scale: [0.8, 0.5, 3], color: '#34495e' },
+    { x: 21, z: -1, scale: [0.8, 0.5, 3], color: '#34495e' },
+    { x: 23, z: 1, scale: [0.8, 0.5, 3], color: '#34495e' },
   ];
 
   narrowBeams.forEach((obs: any) => {
@@ -85,12 +85,12 @@ export function generateDeathrunGame(): WorldObject[] {
     });
   });
 
-  // Rising platforms section
+  // Rising platforms - sky blue gradient
   const risingPlatforms = [
-    { x: 25, z: 0, scale: [1.5, 0.5, 1.5], color: '#00CCFF', y: 2 },
-    { x: 27, z: 0, scale: [1.5, 0.5, 1.5], color: '#00CCFF', y: 3 },
-    { x: 29, z: 0, scale: [1.5, 0.5, 1.5], color: '#00CCFF', y: 4 },
-    { x: 31, z: 0, scale: [1.5, 0.5, 1.5], color: '#00CCFF', y: 5 },
+    { x: 25, z: 0, scale: [1.5, 0.5, 1.5], color: '#3498db', y: 2 },
+    { x: 27, z: 0, scale: [1.5, 0.5, 1.5], color: '#2980b9', y: 3 },
+    { x: 29, z: 0, scale: [1.5, 0.5, 1.5], color: '#21618c', y: 4 },
+    { x: 31, z: 0, scale: [1.5, 0.5, 1.5], color: '#154360', y: 5 },
   ];
 
   risingPlatforms.forEach((obs: any) => {
@@ -105,11 +105,11 @@ export function generateDeathrunGame(): WorldObject[] {
     });
   });
 
-  // Final deadly gauntlet - tight corridor
+  // Final deadly gauntlet - copper
   const finalGauntlet = [
-    { x: 33, z: 0, scale: [1.2, 0.5, 1.2], color: '#FF6600' },
-    { x: 35, z: 1, scale: [1.2, 0.5, 1.2], color: '#FF6600' },
-    { x: 37, z: 0, scale: [1.2, 0.5, 1.2], color: '#FF6600' },
+    { x: 33, z: 0, scale: [1.2, 0.5, 1.2], color: '#b8860b' },
+    { x: 35, z: 1, scale: [1.2, 0.5, 1.2], color: '#b8860b' },
+    { x: 37, z: 0, scale: [1.2, 0.5, 1.2], color: '#b8860b' },
   ];
 
   finalGauntlet.forEach((obs: any) => {
@@ -124,25 +124,25 @@ export function generateDeathrunGame(): WorldObject[] {
     });
   });
 
-  // Final safe zone
+  // Final safe zone - emerald
   objects.push({
     id: 'final_stretch',
     type: 'platform',
     position: [40, 6, 0] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
     scale: [6, 0.5, 6] as [number, number, number],
-    color: '#00FF00',
+    color: '#27ae60',
     name: 'ESCAPED!'
   });
 
-  // Finish marker
+  // Finish marker - trophy
   objects.push({
     id: 'finish_marker',
     type: 'sphere',
     position: [40, 8, 0] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
-    scale: [1, 1, 1] as [number, number, number],
-    color: '#00FF00',
+    scale: [1.2, 1.2, 1.2] as [number, number, number],
+    color: '#2ecc71',
     name: 'Victory!'
   });
 
