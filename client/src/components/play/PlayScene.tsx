@@ -799,47 +799,62 @@ export function PlaySceneContainer() {
   const skyboxProps = getSkyboxProps("day");
   const physicsEngine = useRef<PhysicsEngine | null>(null);
   const lastTimeRef = useRef<number>(Date.now());
+  const initializedIds = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    physicsEngine.current = new PhysicsEngine();
-    
-    // Initialize physics bodies for all non-anchored objects
+    if (!physicsEngine.current) {
+      physicsEngine.current = new PhysicsEngine();
+      initializedIds.current.clear();
+    }
+
+    // Add physics bodies only for newly added non-anchored objects (skip baseplate and player)
     objects.forEach(obj => {
-      if (obj.anchored !== true) {
-        physicsEngine.current!.addBody(
-          obj.id,
-          obj.position,
-          obj.mass ?? 1,
-          obj.elasticity ?? 0.5,
-          obj.friction ?? 0.3,
-          false,
-          obj.velocity
-        );
-      }
+      if (obj.id === "baseplate" || obj.id === "player") return;
+      if (obj.anchored === true) return;
+      if (initializedIds.current.has(obj.id)) return;
+
+      initializedIds.current.add(obj.id);
+      physicsEngine.current!.addBody(
+        obj.id,
+        obj.position,
+        obj.mass ?? 1,
+        obj.elasticity ?? 0.5,
+        obj.friction ?? 0.3,
+        false,
+        obj.velocity ?? [0, 0, 0]
+      );
     });
 
-    return () => {
-      physicsEngine.current?.clear();
-    };
-  }, []);
+    // Remove physics bodies for deleted objects
+    const existingIds = new Set(objects.filter(o => o.id !== "baseplate" && o.id !== "player" && o.anchored !== true).map(o => o.id));
+    for (const id of initializedIds.current) {
+      if (!existingIds.has(id)) {
+        initializedIds.current.delete(id);
+        physicsEngine.current?.removeBody(id);
+      }
+    }
+  }, [objects.length]); // Only check on count change to avoid excessive updates
 
   useFrame(() => {
     if (!physicsEngine.current) return;
 
     const now = Date.now();
-    const deltaTime = (now - lastTimeRef.current) / 1000;
+    const deltaTime = Math.min((now - lastTimeRef.current) / 1000, 0.05); // Cap delta time
     lastTimeRef.current = now;
 
     // Step physics simulation
     physicsEngine.current.step(deltaTime, objects);
 
-    // Update object positions from physics bodies
+    // Update only physics-controlled objects (not player-controlled ones)
     const bodies = physicsEngine.current.getAllBodies();
     bodies.forEach(body => {
-      updateObject(body.id, {
-        position: [body.position.x, body.position.y, body.position.z],
-        velocity: [body.velocity.x, body.velocity.y, body.velocity.z]
-      });
+      const obj = objects.find(o => o.id === body.id);
+      if (obj && obj.anchored !== true && obj.id !== "player") {
+        updateObject(body.id, {
+          position: [body.position.x, body.position.y, body.position.z] as [number, number, number],
+          velocity: [body.velocity.x, body.velocity.y, body.velocity.z] as [number, number, number]
+        });
+      }
     });
   });
 
