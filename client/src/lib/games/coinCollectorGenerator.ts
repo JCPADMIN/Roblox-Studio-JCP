@@ -45,6 +45,11 @@ export function generateCoinCollectorGame(): WorldObject[] {
     { x: -15, y: 2, z: 5 },
     { x: -20, y: 3, z: 1 },
     { x: 5, y: 2, z: -8 },
+    { x: 10, y: 2, z: 15 },
+    { x: -8, y: 2, z: -15 },
+    { x: 18, y: 2, z: 10 },
+    { x: -25, y: 2, z: -10 },
+    { x: 30, y: 3, z: 15 },
   ];
 
   coinPositions.forEach((coin) => {

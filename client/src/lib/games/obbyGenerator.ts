@@ -3,14 +3,14 @@ import { WorldObject } from '@/lib/stores/useStudio';
 export function generateObbyGame(): WorldObject[] {
   const objects: WorldObject[] = [];
 
-  // Baseplate
+  // Baseplate with grid pattern
   objects.push({
     id: 'baseplate',
     type: 'platform',
     position: [0, -1, 0] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
     scale: [50, 1, 50] as [number, number, number],
-    color: '#1a5f1a',
+    color: '#0d3d0d',
     name: 'Baseplate'
   });
 
@@ -126,26 +126,45 @@ export function generateObbyGame(): WorldObject[] {
     });
   });
 
+  // Section 6: Speed run (thin platforms)
+  const section6 = [
+    { x: 40, z: 0, y: 5, scale: [0.6, 0.4, 1.2], color: '#FF1493' },
+    { x: 42, z: -0.5, y: 5.2, scale: [0.6, 0.4, 1.2], color: '#FF1493' },
+    { x: 44, z: 0, y: 5.4, scale: [0.6, 0.4, 1.2], color: '#FF1493' },
+  ];
+
+  section6.forEach((obs: any) => {
+    objects.push({
+      id: `plat_${platformIndex++}`,
+      type: 'platform',
+      position: [obs.x, obs.y, obs.z] as [number, number, number],
+      rotation: [0, 0, 0] as [number, number, number],
+      scale: obs.scale as [number, number, number],
+      color: obs.color,
+      name: `Platform ${platformIndex}`
+    });
+  });
+
   // Finish platform
   objects.push({
     id: 'finish_platform',
     type: 'platform',
-    position: [42, 6.5, 0] as [number, number, number],
+    position: [47, 6, 0] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
     scale: [5, 0.5, 5] as [number, number, number],
     color: '#FFD700',
     name: 'FINISH'
   });
 
-  // Finish marker
+  // Finish marker (glowing goal)
   objects.push({
     id: 'finish_marker',
     type: 'sphere',
-    position: [42, 8, 0] as [number, number, number],
+    position: [47, 8, 0] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
-    scale: [0.8, 0.8, 0.8] as [number, number, number],
-    color: '#FFD700',
-    name: 'Finish Marker'
+    scale: [1, 1, 1] as [number, number, number],
+    color: '#FFFF00',
+    name: 'Victory!'
   });
 
   return objects;
