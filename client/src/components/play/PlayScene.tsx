@@ -385,6 +385,7 @@ export function PlayScene() {
   const playerRef = useRef<THREE.Group>(null);
   const velocity = useRef({ x: 0, y: 0, z: 0 });
   const playerPitch = useRef(0);
+  const playerYaw = useRef(0);
   const isGrounded = useRef(true);
   const armSwing = useRef(0);
   const legSwing = useRef(0);
@@ -513,6 +514,7 @@ export function PlayScene() {
     camera.rotation.order = "YXZ";
     camera.rotation.y = yaw;
     camera.rotation.x = playerPitch.current;
+    playerYaw.current = yaw;
 
     let moveX = 0;
     let moveZ = 0;
@@ -655,7 +657,7 @@ export function PlayScene() {
   });
   
   return (
-    <group ref={playerRef} rotation={[0, 0, 0]}>
+    <group ref={playerRef} rotation={[0, playerYaw.current, 0]}>
       <PlayerAvatarModel
         scale={1} 
         armSwing={animState.armSwing} 
