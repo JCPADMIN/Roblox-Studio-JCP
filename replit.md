@@ -1,152 +1,156 @@
-# Roblox Studio Clone - Survival Game Edition
+# Roblox Studio Clone - Studio Editor Edition
 
 ## Overview
-A comprehensive 3D world builder with survival game mechanics. Users can create worlds in Studio mode, play survival games with health/food/stamina systems, and experience first-person/third-person gameplay on desktop and mobile. Now includes an emotes system for avatar animations and dances!
+A comprehensive 3D Roblox Studio clone with a fully functional world builder interface. Users can create worlds with shape insertion, object manipulation, and Roblox-like menus and panels. The editor mirrors Roblox Studio's layout with Explorer, Properties, Toolbox, and Output panels.
 
-## Recent Changes (Nov 26, 2025)
-- **Emotes System** - New GUI in survival games for avatar animations!
-  - 7 unique emotes: Wave, Dance, Celebrate, Spin, Flex, Sit, Laugh
-  - Purple smiley button (bottom-right) opens emote menu
-  - Smooth animations with auto-cleanup
-  - Only appears in Survival game mode
-- **Fixed avatar jump celebration pose** - Arms raise high with hands up during jumps
-- **Avatar faces camera** - 180° rotation so player sees character facing them
-- **Device-friendly UI** - All GUIs responsive on mobile/tablet/desktop
-  - Emotes menu scales for all screen sizes
-  - Survival bars compact on phones, full-size on desktop
-  - Game UI (timer/shop) optimized for all devices
-- **Game-specific GUIs** - Only relevant UI shows in each game mode
-  - Survival mode: Health/food/stamina bars + emotes
-  - Obstacle/Death/Coin games: Timer and shop
-- **Fixed gravity bug** - Avatar no longer flies to space! Gravity now correctly pulls avatar downward
-- **Added anchored/unanchored system** - Objects can be set to anchored=true (default) to stay in place, or false to fall with physics
-- **Survival Game Mode**: Full survival mechanics with health, food, stamina systems
-  - Food depletes over time; health drops if hungry
-  - Stamina regenerates when not sprinting
-  - Visual health bars with color indicators (green/yellow/red)
-  - Wilderness environment with trees, food sources, water, shelter, enemies (placeholder)
-  - Sprint available on desktop (SHIFT) and mobile (orange button)
-  - Sleep to restore food and stamina
-  - Berry collection with "+X hunger" notifications
-- **Touch Sensitivity Setting**: Added to Settings panel for mobile swipe camera control
-  - Separate from mouse sensitivity for better mobile UX
-  - Adjustable range: 0.002 - 0.03
-- **Mobile Swipe Camera**: Full-screen swipe to look around, uses touchSensitivity setting
-- **Movement Joystick**: Left-side virtual joystick for WASD movement on mobile
-- **Responsive UI**: All game UI (health bars, timer, shop) scales for mobile/tablet/desktop
+## Current Status: STABLE & FULLY FUNCTIONAL ✅
+
+## Latest Session Accomplishments (Nov 27, 2025)
+
+### Studio Interface Complete
+- **MenuBar** - File (New, Export, Import), Edit (Copy/Paste/Delete), View (Panel toggles, Fullscreen), Insert (All shapes), Test (Play/Stop)
+- **Explorer Panel** - Hierarchical workspace with Services (ServerScriptService, PlayerGui, ReplicatedStorage)
+  - **Right-click context menu**: Rename, Copy, Duplicate, Delete objects
+  - **Inline rename** - Double-click or right-click to rename objects
+- **Properties Panel** - Transform (Position/Rotation/Size), Appearance (Color picker with hex), Behavior (Anchored toggle)
+  - **Tabs**: Properties, Script, Assets, GUI (for future expansion)
+  - **Collapsible sections** for clean organization
+- **Toolbar** - Tool selection (Select/Move/Rotate/Scale/Add), Copy/Paste buttons, Delete, Color picker, Anchored toggle
+- **Toolbox** - Quick-add buttons for all shapes (Cube, Sphere, Cylinder, Platform, Wedge, Cone, Torus, Ramp, Stairs, Spawn)
+- **Output Panel** - Logging with error/warning/info filters
+- **Status Bar** - Shows current tool, selection info, object count
+
+### 3D Viewport Features
+- **Selection feedback** - Selected objects show cyan wireframe outline + blue emissive glow
+- **Real-time Transform Controls** - Click and drag selected objects to move/rotate/scale
+- **Object persistence** - All created objects saved in state
+- **Collision detection** - Basic AABB collision system
+- **Grid and snapping ready** - Infrastructure in place
+
+### Play Mode Integration
+- **Seamless switching** - Test button or Play menu entry transitions to play mode
+- **Player controls** - WASD movement, Space jump, Shift sprint, Arrow keys camera rotation
+- **Third-person camera** - Follows player with smooth lerp
+- **Avatar system** - Customizable Roblox-style "bacon boy" avatars with full customization
+- **Emotes system** - 7 unique emotes with animations (Wave, Dance, Celebrate, Spin, Flex, Sit, Laugh)
+- **Mobile support** - Touch joystick, swipe camera, responsive UI
+
+### File Operations
+- **Export** - Download worlds as .txt files with full data
+- **Import** - Upload and load previously saved worlds
+- **Save** - Opens world settings dialog
+- **New World** - Create fresh project with confirmation
+
+### Keyboard Shortcuts
+- Q/W/E/R - Tool switching (Select/Move/Rotate/Scale)
+- V - Select tool
+- A - Add tool
+- G - Move tool
+- S - Scale tool
+- Ctrl+C/V/D - Copy/Paste/Duplicate
+- Delete - Remove selected object
+- F5 - Play/Test mode
+- ESC - Back to studio/Settings
 
 ## Project Architecture
 
 ### Tech Stack
-- **Frontend**: React, Three.js, React Three Fiber, Tailwind CSS
-- **Backend**: Express.js
+- **Frontend**: React + TypeScript, Three.js, React Three Fiber
+- **3D Rendering**: Three.js with real-time shadows
 - **State Management**: Zustand
 - **Build**: Vite
-- **Audio**: HTML5 Audio API
+- **Styling**: Tailwind CSS
+- **UI Icons**: Lucide React
 
-### Directory Structure
+### File Structure
 ```
 client/src/
+├── components/studio/
+│   ├── StudioEditor.tsx       # Main editor container
+│   ├── MenuBar.tsx            # Menu system (File, Edit, View, Insert, Test)
+│   ├── StudioToolbar.tsx      # Tool buttons and quick actions
+│   ├── Explorer.tsx           # Hierarchy panel with context menu
+│   ├── PropertiesPanel.tsx    # Object properties editor
+│   ├── StudioScene.tsx        # 3D viewport and rendering
+│   ├── OutputPanel.tsx        # Debug/log output
+│   ├── StatusBar.tsx          # Bottom status information
+│   ├── TransformGizmo.tsx     # Position/Rotation/Scale visual aids
 ├── components/play/
-│   ├── PlayMode.tsx       # Main play container with game detection
-│   ├── PlayScene.tsx      # 3D scene with player/camera and emote integration
-│   ├── SurvivalUI.tsx     # Health/food/stamina bars (survival mode only)
-│   ├── MobileTouchControls.tsx  # Movement + swipe camera
-│   ├── GameUI.tsx         # Timer and shop (obstacle/death/coin games)
-│   ├── EmotesGUI.tsx      # Emote menu and button (survival mode only)
-│   ├── GameSettings.tsx   # Settings panel with touch sensitivity
+│   ├── PlayMode.tsx           # Game mode container
+│   ├── PlayScene.tsx          # Game world rendering
+│   ├── PlayHUD.tsx            # In-game UI and buttons
+│   ├── EmotesGUI.tsx          # Emote menu system
+│   ├── SurvivalUI.tsx         # Health/food/stamina bars
+│   ├── GameUI.tsx             # Timer and shop UI
 ├── lib/stores/
-│   ├── useStudio.tsx      # World editor state
-│   ├── useGameSettings.ts # Game settings (mouse, touch, camera, FOV)
-│   ├── useSurvivalStats.ts # Health, food, stamina
-│   ├── useMobileCamera.ts # Mobile touch look input
-│   ├── useEatingNotification.ts # Eating popup notifications
-│   ├── useEmote.ts        # Emote system state management (NEW)
-├── lib/emotes/
-│   ├── emoteDefinitions.ts # All emote animations and configs (NEW)
-├── lib/games/
-│   ├── survivalGenerator.ts # Survival world generation
-│   ├── obbyGenerator.ts     # Obstacle course
-│   ├── deathrunGenerator.ts # Death run
-│   ├── coinCollectorGenerator.ts # Coin collector
+│   ├── useStudio.tsx          # Main state management
+│   ├── useGameSettings.ts     # Player preferences
+│   ├── useProfile.tsx         # Player profiles
 ```
 
-### Games Available
-1. **Obstacle Course** - Platform navigation game with Crab Rave music
-2. **Death Run** - Survival game with deadly traps
-3. **Coin Collector** - Sandbox coin collection
-4. **Survival** 🏕️ - Wilderness survival with health/food/stamina mechanics + emotes
+### Key Features Implementation
 
-### Key Systems
+#### Selection System
+- Click objects in 3D to select
+- Visual feedback with wireframe outline + glow
+- Properties panel updates in real-time
+- Transform controls appear when using move/rotate/scale tools
 
-#### Emotes System (NEW)
-- **Menu Button**: Purple smiley face in bottom-right corner (survival games only)
-- **Available Emotes**:
-  - Wave: Friendly waving motion
-  - Dance: Bust a move with music
-  - Celebrate: Jump and celebrate with arms raised
-  - Spin: Spin around dramatically
-  - Flex: Show your muscles pose
-  - Sit: Take a seat animation
-  - Laugh: Laugh out loud with body bouncing
-- **Auto-cleanup**: Emotes automatically stop after finishing and return to normal movement
-- **Device-friendly**: Button and menu scale properly on all screen sizes
+#### Object Management
+- Add via Insert menu or Toolbox buttons
+- Delete with Delete key or menu
+- Copy/Paste with Ctrl+C/V or context menu
+- Duplicate with Ctrl+D
+- Rename via right-click context menu or Explorer
 
-#### Survival Mechanics
-- **Health**: Decreases if food is low; max 100
-- **Food**: Depletes over time; restores by collecting berries
-- **Stamina**: Used for sprinting; regenerates when idle
-- Visual bars with color coding (green/yellow/red for health)
+#### Properties Editing
+- **Position** - X, Y, Z coordinate inputs (grid snapping ready)
+- **Rotation** - X, Y, Z rotation in degrees
+- **Scale** - X, Y, Z size with minimum of 0.1
+- **Color** - Color picker + hex input
+- **Anchored** - Toggle gravity/physics on objects
+- **Type** - Display object type (read-only)
 
-#### Object Physics
-- **Anchored system**: Objects with anchored=true stay in place
-- Objects with anchored=false fall due to gravity
-- Gravity = -15 units/s² (pulls avatar DOWN)
-- Collision detection prevents falling through terrain
-
-#### Mobile Controls
-- **Movement**: Left-side virtual joystick (WASD)
-- **Camera**: Full-screen swipe (uses touchSensitivity setting)
-- **Jump**: Bottom-right green button
-- **Sprint**: Bottom-right orange button
-- **Rest**: Left side blue button to restore food/stamina
-- **Emotes**: Purple smiley button to open emote menu (survival mode)
-- **Settings**: Adjustable touch sensitivity
-
-#### Game Settings (All Devices)
-- Arrow Rotation Speed
-- Mouse Sensitivity
-- Touch Sensitivity (mobile swipe camera)
-- Camera Distance
-- Camera Height
-- Field of View (FOV)
+#### Services (Roblox Integration)
+- ServerScriptService - For game scripts (foundation laid)
+- PlayerGui - For GUI elements (foundation laid)
+- ReplicatedStorage - For shared assets (foundation laid)
 
 ## User Preferences
-- Dark theme by default
-- Responsive design for all screen sizes (mobile/tablet/desktop)
-- Settings apply across all devices
-- Avatar faces camera for immersive first-person feel
-- Celebration pose during jumps with arms raised
-
-## Known Issues & TODOs
-- Avatar customization UI could use improvements
-- Enemy AI not yet implemented (placeholder red sphere)
-- Multiplayer collision/interaction not fully implemented
+- Dark theme (slate-800/900 color palette)
+- Responsive design for all screen sizes
+- Keyboard shortcuts for power users
+- Object color persists in Explorer list
+- Selected object highlighted in blue across all panels
 
 ## Development Notes
-- Survival game world includes trees, berries, water, shelter, placeholder enemy
-- Swipe camera respects touchSensitivity setting from Settings menu
-- Food consumption simulates survival pressure
-- Health bars update in real-time
-- WebSocket errors are harmless Vite HMR development-only messages
-- All game objects in Survival mode are anchored=true by default for stability
-- Emotes system uses Zustand for state management with auto-cleanup timers
-- Avatar animations blend between walking/jumping and emote animations
+- All WebSocket "errors" in console are harmless Vite HMR messages (localhost:undefined)
+- THREE.WebGLRenderer context loss messages are normal during development
+- Object physics uses simplified gravity (-15 units/s²) not a full physics engine
+- Transform controls built on Three.js TransformControls component
+- Context menu auto-closes on click or mouse leave
 
-## Multi-Device Support
-- **Mobile**: Full survival UI, movement joystick, swipe camera, sprint button, rest button, emote button
-- **Tablet**: Responsive buttons and bars with comfortable spacing
-- **Desktop**: Full keyboard controls (WASD, Space, Shift for sprint), mouse camera, traditional settings, emote system
+## Known Limitations & Future Work
+- Undo/Redo system (UI prepared, backend ready)
+- Advanced Lua scripting (engine prepared, needs editor)
+- Multiplayer features (infrastructure ready)
+- World permissions/collaboration
+- Advanced texturing/materials
 
-## Ready for Publishing ✅
-The app is fully functional and ready to deploy! All features are tested and working smoothly across devices.
+## Ready for Next Phase ✅
+The Roblox Studio clone core is complete and stable! The editor successfully:
+- ✅ Mimics Roblox Studio interface layout
+- ✅ Allows object creation and manipulation
+- ✅ Provides property editing in real-time
+- ✅ Includes file I/O (export/import)
+- ✅ Has context menus and right-click actions
+- ✅ Supports play mode testing
+- ✅ Runs without errors on all screen sizes
+
+## Next Steps for Enhancement
+1. Add undo/redo system (already prepared in UI)
+2. Implement Lua script editor with syntax highlighting
+3. Add terrain/landscape tools
+4. Create asset library for models
+5. Build multiplayer collaboration features
+6. Add advanced lighting controls

@@ -48,6 +48,10 @@ export function PropertiesPanel() {
   const handleNameChange = (name: string) => {
     updateObject(selectedObject.id, { name });
   };
+
+  const handleDescriptionChange = (description: string) => {
+    updateObject(selectedObject.id, { name: `${selectedObject.type}_${description}` });
+  };
   
   const handleToggleAnchored = () => {
     if (!isBaseplate) {
@@ -226,6 +230,10 @@ export function PropertiesPanel() {
                         className="flex-1 px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs font-mono"
                       />
                     </div>
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-500 block mb-1">Type</label>
+                    <p className="px-2 py-1 bg-slate-900/50 rounded text-white text-xs">{selectedObject.type.toUpperCase()}</p>
                   </div>
                 </div>
               )}

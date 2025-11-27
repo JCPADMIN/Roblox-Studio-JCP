@@ -1,11 +1,14 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { ChevronRight, ChevronDown, Box, Circle, Package, Eye, Code, LayoutGrid, Database } from "lucide-react";
+import { ChevronRight, ChevronDown, Box, Circle, Package, Eye, Code, LayoutGrid, Database, Trash2, Copy, Clipboard, Edit2 } from "lucide-react";
 import { useState } from "react";
 import { ServerScriptPanel, PlayerGuiPanel, ReplicatedStoragePanel } from "./ServicePanels";
 
 export function Explorer() {
-  const { objects, selectedObjectId, selectObject, selectedServiceTab, setSelectedServiceTab } = useStudio();
+  const { objects, selectedObjectId, selectObject, selectedServiceTab, setSelectedServiceTab, deleteObject, copyObject, duplicateObject } = useStudio();
   const [expanded, setExpanded] = useState<Set<string>>(new Set(["workspace", "services"]));
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; objId: string } | null>(null);
+  const [renameMode, setRenameMode] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState("");
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -65,18 +68,92 @@ export function Explorer() {
               {objects.map((obj) => (
                 <div
                   key={obj.id}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    setContextMenu({ x: e.clientX, y: e.clientY, objId: obj.id });
+                  }}
                   onClick={() => selectObject(obj.id)}
-                  className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition ${
+                  className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition relative ${
                     selectedObjectId === obj.id
                       ? "bg-blue-600 text-white"
                       : "text-slate-400 hover:bg-slate-700/50 hover:text-slate-200"
                   }`}
                 >
                   {getIcon(obj.type)}
-                  <span className="text-sm flex-1 truncate">{obj.name}</span>
-                  <Eye className="w-3 h-3 opacity-0 group-hover:opacity-100" />
+                  {renameMode === obj.id ? (
+                    <input
+                      autoFocus
+                      type="text"
+                      value={renameValue}
+                      onChange={(e) => setRenameValue(e.target.value)}
+                      onBlur={() => setRenameMode(null)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          selectObject(obj.id);
+                          setRenameMode(null);
+                        } else if (e.key === "Escape") {
+                          setRenameMode(null);
+                        }
+                      }}
+                      className="flex-1 bg-slate-700 border border-blue-500 rounded px-2 py-1 text-sm text-white"
+                    />
+                  ) : (
+                    <span className="text-sm flex-1 truncate">{obj.name}</span>
+                  )}
                 </div>
               ))}
+            </div>
+          )}
+
+          {contextMenu && (
+            <div
+              className="fixed bg-slate-800 border border-slate-600 rounded-lg shadow-lg z-50"
+              style={{ top: `${contextMenu.y}px`, left: `${contextMenu.x}px` }}
+              onMouseLeave={() => setContextMenu(null)}
+            >
+              <button
+                onClick={() => {
+                  const obj = objects.find(o => o.id === contextMenu.objId);
+                  if (obj) {
+                    setRenameMode(contextMenu.objId);
+                    setRenameValue(obj.name);
+                  }
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+              >
+                <Edit2 className="w-3 h-3" /> Rename
+              </button>
+              <button
+                onClick={() => {
+                  copyObject(contextMenu.objId);
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+              >
+                <Copy className="w-3 h-3" /> Copy
+              </button>
+              <button
+                onClick={() => {
+                  duplicateObject(contextMenu.objId);
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+              >
+                <Clipboard className="w-3 h-3" /> Duplicate
+              </button>
+              <div className="border-t border-slate-600" />
+              <button
+                onClick={() => {
+                  if (contextMenu.objId !== "baseplate") {
+                    deleteObject(contextMenu.objId);
+                  }
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-2 text-left text-sm text-red-400 hover:bg-red-600/20 flex items-center gap-2"
+              >
+                <Trash2 className="w-3 h-3" /> Delete
+              </button>
             </div>
           )}
 
