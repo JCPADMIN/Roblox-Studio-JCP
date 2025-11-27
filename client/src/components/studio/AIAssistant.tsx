@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Code, Lightbulb, Bug, X, Loader } from 'lucide-react';
+import { Send, Code, Lightbulb, Bug, X, Loader, Sparkles, Wand2 } from 'lucide-react';
 import { useStudio } from '@/lib/stores/useStudio';
 
 interface Message {
@@ -10,7 +10,7 @@ interface Message {
 }
 
 export function AIAssistant() {
-  const { selectedObjectId, objects, updateObject } = useStudio();
+  const { selectedObjectId, objects, updateObject, addObject, addPropGroup, updateWorldSettings } = useStudio();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -21,6 +21,39 @@ export function AIAssistant() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  const executeAICommand = (response: any) => {
+    // Execute any commands returned by AI
+    if (response.commands) {
+      response.commands.forEach((cmd: any) => {
+        switch(cmd.type) {
+          case 'addObject':
+            addObject(cmd.objectType, cmd.position);
+            break;
+          case 'updateObject':
+            if (selectedObject) {
+              updateObject(selectedObject.id, cmd.updates);
+            }
+            break;
+          case 'addProp':
+            console.log('Adding prop:', cmd.propName);
+            // This will be handled by prop library integration
+            break;
+          case 'updateLighting':
+            updateWorldSettings(cmd.settings);
+            break;
+        }
+      });
+    }
+    
+    // Apply script if generated and object is selected
+    if (response.code && selectedObject) {
+      const applyCode = confirm(`\nGenerated Lua code. Apply to ${selectedObject.name}?`);
+      if (applyCode) {
+        updateObject(selectedObject.id, { script: response.code });
+      }
+    }
+  };
 
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,9 +87,10 @@ export function AIAssistant() {
               id: o.id,
               name: o.name,
               type: o.type
-            }))
+            })),
+            totalObjects: objects.length
           },
-          conversationHistory: messages.slice(-5) // Send last 5 messages for context
+          conversationHistory: messages.slice(-5)
         })
       });
 
@@ -70,14 +104,9 @@ export function AIAssistant() {
       };
 
       setMessages(prev => [...prev, assistantMessage]);
-
-      // If AI generated code, offer to apply it
-      if (data.code && selectedObject) {
-        const applyCode = confirm(`\nGenerated Lua code. Apply to ${selectedObject.name}?`);
-        if (applyCode) {
-          updateObject(selectedObject.id, { script: data.code });
-        }
-      }
+      
+      // Execute any AI commands
+      executeAICommand(data);
     } catch (error) {
       console.error('AI request failed:', error);
       const errorMessage: Message = {
@@ -93,9 +122,31 @@ export function AIAssistant() {
   };
 
   const quickActions = [
-    { icon: Code, label: 'Write Script', prompt: `Help me write a Lua script for "${selectedObject?.name}" that...` },
-    { icon: Lightbulb, label: 'Design Help', prompt: 'How can I improve the design of my game world?' },
-    { icon: Bug, label: 'Debug', prompt: `Debug my script for "${selectedObject?.name}":` }
+    { 
+      icon: Wand2, 
+      label: 'Generate Scene', 
+      prompt: 'Create a cozy living room scene with furniture, a window, and nice lighting'
+    },
+    { 
+      icon: Sparkles, 
+      label: 'Add Prop', 
+      prompt: 'Add a wooden chair to the scene'
+    },
+    { 
+      icon: Lightbulb, 
+      label: 'Design Help', 
+      prompt: 'How can I improve the atmosphere of my world? Suggest lighting changes'
+    },
+    { 
+      icon: Code, 
+      label: 'Write Script', 
+      prompt: selectedObject ? `Write a Lua script for "${selectedObject.name}" that...` : 'First select an object, then ask me to write a script'
+    },
+    { 
+      icon: Bug, 
+      label: 'Debug', 
+      prompt: selectedObject ? `Debug my script for "${selectedObject.name}":` : 'Select an object with a script to debug'
+    }
   ];
 
   return (
@@ -103,17 +154,20 @@ export function AIAssistant() {
       <button
         onClick={() => setIsOpen(true)}
         className="fixed bottom-20 right-4 z-40 w-12 h-12 bg-gradient-to-br from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-110"
-        title="AI Assistant"
+        title="AI Assistant - Design & Generate"
       >
-        <Lightbulb className="w-6 h-6" />
+        <Sparkles className="w-6 h-6" />
       </button>
 
       {isOpen && (
         <div className="fixed bottom-0 right-0 z-50 w-96 h-[600px] bg-gradient-to-br from-slate-900 to-slate-800 rounded-tl-2xl shadow-2xl border-l border-t border-slate-700 flex flex-col">
           <div className="bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-4 rounded-tl-2xl flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Lightbulb className="w-5 h-5" />
-              <h3 className="font-bold text-white">AI Assistant</h3>
+              <Sparkles className="w-5 h-5" />
+              <div>
+                <h3 className="font-bold text-white">AI Assistant</h3>
+                <p className="text-xs text-white/80">Design, Generate & Modify</p>
+              </div>
             </div>
             <button
               onClick={() => setIsOpen(false)}
@@ -125,29 +179,28 @@ export function AIAssistant() {
 
           {selectedObject && (
             <div className="px-4 py-2 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-400">
-              Helping with: <span className="text-blue-400 font-semibold">{selectedObject.name}</span>
+              Selected: <span className="text-blue-400 font-semibold">{selectedObject.name}</span>
             </div>
           )}
 
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center">
-                <Lightbulb className="w-12 h-12 text-purple-500/50 mb-3" />
-                <p className="text-slate-400 text-sm">Ask me to help design, code, or debug your game!</p>
-                {selectedObject && (
-                  <div className="mt-4 space-y-2 w-full">
-                    {quickActions.map((action, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => setInput(action.prompt)}
-                        className="w-full text-left px-3 py-2 rounded bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white transition text-xs flex items-center gap-2"
-                      >
-                        <action.icon className="w-4 h-4" />
-                        {action.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <Sparkles className="w-12 h-12 text-purple-500/50 mb-3" />
+                <p className="text-slate-400 text-sm mb-4">Ask me to design scenes, generate props, or write scripts!</p>
+                <div className="mt-4 space-y-2 w-full">
+                  {quickActions.map((action, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setInput(action.prompt)}
+                      className="w-full text-left px-3 py-2 rounded bg-slate-700/50 hover:bg-slate-700 text-slate-300 hover:text-white transition text-xs flex items-center gap-2"
+                    >
+                      <action.icon className="w-4 h-4" />
+                      <span className="flex-1">{action.label}</span>
+                      <span className="text-xs text-slate-500">→</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
               <>
@@ -183,13 +236,13 @@ export function AIAssistant() {
               type="text"
               value={input}
               onChange={e => setInput(e.target.value)}
-              placeholder={selectedObject ? 'Ask about your script...' : 'Select an object first...'}
-              disabled={!selectedObject || isLoading}
+              placeholder="Ask me anything about your world..."
+              disabled={isLoading}
               className="flex-1 bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 disabled:opacity-50"
             />
             <button
               type="submit"
-              disabled={!input.trim() || !selectedObject || isLoading}
+              disabled={!input.trim() || isLoading}
               className="bg-purple-600 hover:bg-purple-700 text-white p-2 rounded-lg transition disabled:opacity-50"
             >
               <Send className="w-4 h-4" />
