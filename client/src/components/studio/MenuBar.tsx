@@ -2,6 +2,7 @@ import { useStudio } from "@/lib/stores/useStudio";
 import { ChevronDown, File, Edit, Eye, Plus, Settings, HelpCircle, Play, Square } from "lucide-react";
 import { useState } from "react";
 import { WorldSettingsPanel } from "./WorldSettingsPanel";
+import { KeyboardShortcutsPanel } from "./KeyboardShortcutsPanel";
 
 export function MenuBar() {
   const { 
@@ -14,6 +15,7 @@ export function MenuBar() {
   
   const [showMenu, setShowMenu] = useState<string | null>(null);
   const [showWorldSettings, setShowWorldSettings] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
   const handleNewWorld = () => {
     if (confirm("Create a new world? Any unsaved changes will be lost.")) {
@@ -315,13 +317,20 @@ export function MenuBar() {
         </button>
 
         {/* Help */}
-        <button className="px-3 py-1 rounded hover:bg-slate-800 transition flex items-center gap-1">
+        <button
+          onClick={() => setShowShortcuts(true)}
+          className="px-3 py-1 rounded hover:bg-slate-800 transition flex items-center gap-1"
+        >
           <HelpCircle className="w-4 h-4" /> Help
         </button>
       </div>
 
       {showWorldSettings && (
         <WorldSettingsPanel onClose={() => setShowWorldSettings(false)} />
+      )}
+
+      {showShortcuts && (
+        <KeyboardShortcutsPanel onClose={() => setShowShortcuts(false)} />
       )}
 
       {/* Close menu when clicking elsewhere */}

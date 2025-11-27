@@ -10,6 +10,7 @@ import { AIAssistant } from "./AIAssistant";
 import { MenuBar } from "./MenuBar";
 import { OutputPanel } from "./OutputPanel";
 import { StatusBar } from "./StatusBar";
+import { ViewportHints } from "./ViewportHints";
 import { useStudio } from "@/lib/stores/useStudio";
 
 const controls = [
@@ -85,31 +86,30 @@ export function StudioEditor() {
           {uiVisibility.explorer && <Explorer />}
           {uiVisibility.toolbox && <StudioSidebar />}
           
-          <div className="flex-1 relative">
-          <KeyboardControls map={controls}>
-            <Canvas
-              shadows
-              camera={{
-                position: [15, 15, 15],
-                fov: 60,
-                near: 0.1,
-                far: 1000
-              }}
-              gl={{
-                antialias: true,
-                powerPreference: "default"
-              }}
-            >
-              <color attach="background" args={["#1a1a2e"]} />
-              <Suspense fallback={null}>
-                <StudioScene />
-              </Suspense>
-            </Canvas>
-          </KeyboardControls>
-          
-            <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-3 py-2 rounded-lg text-white/70 text-sm">
-              <p>Right-click + drag to rotate | Scroll to zoom | Middle-click to pan</p>
-            </div>
+          <div className="flex-1 relative overflow-hidden">
+            <KeyboardControls map={controls}>
+              <Canvas
+                shadows
+                camera={{
+                  position: [15, 15, 15],
+                  fov: 60,
+                  near: 0.1,
+                  far: 1000
+                }}
+                gl={{
+                  antialias: true,
+                  powerPreference: "default",
+                  alpha: true
+                }}
+              >
+                <color attach="background" args={["#0f0f1e"]} />
+                <Suspense fallback={null}>
+                  <StudioScene />
+                </Suspense>
+              </Canvas>
+            </KeyboardControls>
+            
+            <ViewportHints />
           </div>
           
           {selectedObjectId && uiVisibility.properties && <PropertiesPanel />}
