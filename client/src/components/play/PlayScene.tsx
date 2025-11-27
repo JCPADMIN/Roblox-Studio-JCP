@@ -585,6 +585,22 @@ export function PlayScene() {
     let newY = currentPos.y + velocity.current.y * dt;
     let newZ = currentPos.z + velocity.current.z * dt;
     
+    // Respawn if player falls into the void
+    if (newY < -50) {
+      const spawnPoint = objects.find(o => o.type === "spawn");
+      if (spawnPoint) {
+        newX = spawnPoint.position[0];
+        newY = spawnPoint.position[1] + 2;
+        newZ = spawnPoint.position[2];
+      } else {
+        newX = 0;
+        newY = 3;
+        newZ = 0;
+      }
+      velocity.current.set(0, 0, 0);
+      isGrounded.current = false;
+    }
+    
     isGrounded.current = false;
     let groundLevel = 0;
     
@@ -827,12 +843,16 @@ export function PlaySceneContainer() {
 
     // Remove physics bodies for deleted objects
     const existingIds = new Set(objects.filter(o => o.id !== "baseplate" && o.id !== "player" && o.anchored !== true).map(o => o.id));
-    for (const id of initializedIds.current) {
+    const idsToRemove: string[] = [];
+    initializedIds.current.forEach(id => {
       if (!existingIds.has(id)) {
-        initializedIds.current.delete(id);
-        physicsEngine.current?.removeBody(id);
+        idsToRemove.push(id);
       }
-    }
+    });
+    idsToRemove.forEach(id => {
+      initializedIds.current.delete(id);
+      physicsEngine.current?.removeBody(id);
+    });
   }, [objects.length]); // Only check on count change to avoid excessive updates
 
   useFrame(() => {
