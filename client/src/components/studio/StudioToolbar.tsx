@@ -1,10 +1,15 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { Play, Home, AlertCircle, Pencil, Lightbulb, ChevronDown } from "lucide-react";
+import { Play, Pause, MousePointer, Move, RotateCcw, Maximize2, Copy, Trash2, ChevronDown, Grid3X3, Lightbulb, Settings } from "lucide-react";
 import { useState } from "react";
 
 export function StudioToolbar() {
-  const { addObject, setMode } = useStudio();
+  const { addObject, setMode, setTool, currentTool, selectedObjectId, deleteObject, copyObject, pasteObject, clipboard } = useStudio();
   const [showInsertMenu, setShowInsertMenu] = useState(false);
+
+  const handleToolClick = (tool: string) => {
+    setTool(tool as any);
+    console.log("Tool changed to:", tool);
+  };
 
   const handleInsertShape = (type: string) => {
     console.log("Adding object:", type);
@@ -17,58 +22,106 @@ export function StudioToolbar() {
     setMode("play");
   };
 
-  return (
-    <div className="h-12 bg-gray-900 border-b border-gray-700 flex items-center px-3 gap-3">
-      {/* Icon buttons */}
-      <button className="p-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition" title="Home">
-        <Home className="w-4 h-4" />
-      </button>
-      <button className="p-2 text-yellow-400 hover:bg-gray-800 rounded transition" title="Anchor">
-        ⚓
-      </button>
-      <button className="p-2 text-gray-400 hover:bg-gray-800 rounded transition" title="Edit">
-        <Pencil className="w-4 h-4" />
-      </button>
-      <button className="p-2 text-gray-400 hover:bg-gray-800 rounded transition" title="Lighting">
-        <Lightbulb className="w-4 h-4" />
-      </button>
+  const tools = [
+    { id: "select", icon: MousePointer, label: "Select", key: "V" },
+    { id: "move", icon: Move, label: "Move", key: "G" },
+    { id: "rotate", icon: RotateCcw, label: "Rotate", key: "R" },
+    { id: "scale", icon: Maximize2, label: "Scale", key: "S" },
+  ];
 
-      {/* Insert dropdown */}
+  return (
+    <div className="h-14 bg-gray-900 border-b border-gray-700 flex items-center px-2 gap-1">
+      {/* Tool buttons */}
+      <div className="flex items-center gap-1 border-r border-gray-700 pr-2">
+        {tools.map((tool) => {
+          const Icon = tool.icon;
+          return (
+            <button
+              key={tool.id}
+              onClick={() => handleToolClick(tool.id)}
+              title={`${tool.label} (${tool.key})`}
+              className={`p-2.5 rounded transition flex items-center justify-center ${
+                currentTool === tool.id
+                  ? "bg-blue-600 text-white"
+                  : "text-gray-400 hover:bg-gray-800 hover:text-gray-300"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Edit tools */}
+      <div className="flex items-center gap-1 border-r border-gray-700 px-2">
+        <button
+          onClick={() => copyObject(selectedObjectId || "")}
+          disabled={!selectedObjectId}
+          title="Copy (Ctrl+C)"
+          className={`p-2.5 rounded transition ${
+            selectedObjectId
+              ? "text-gray-400 hover:bg-gray-800 hover:text-gray-300"
+              : "text-gray-600 opacity-50 cursor-not-allowed"
+          }`}
+        >
+          <Copy className="w-4 h-4" />
+        </button>
+        <button
+          onClick={() => pasteObject()}
+          disabled={!clipboard}
+          title="Paste (Ctrl+V)"
+          className={`p-2.5 rounded transition ${
+            clipboard
+              ? "text-gray-400 hover:bg-gray-800 hover:text-gray-300"
+              : "text-gray-600 opacity-50 cursor-not-allowed"
+          }`}
+        >
+          📋
+        </button>
+        <button
+          onClick={() => deleteObject(selectedObjectId || "")}
+          disabled={!selectedObjectId}
+          title="Delete"
+          className={`p-2.5 rounded transition ${
+            selectedObjectId
+              ? "text-red-400 hover:bg-red-900/20 hover:text-red-300"
+              : "text-gray-600 opacity-50 cursor-not-allowed"
+          }`}
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Insert menu */}
       <div className="relative">
         <button
           onClick={() => setShowInsertMenu(!showInsertMenu)}
-          className="flex items-center gap-2 px-3 py-1 text-sm text-gray-300 hover:bg-gray-800 rounded transition"
+          className="flex items-center gap-1 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800 rounded transition"
+          title="Insert objects"
         >
-          Insert:
+          <Grid3X3 className="w-4 h-4" />
+          Insert
           <ChevronDown className="w-3 h-3" />
         </button>
 
         {showInsertMenu && (
-          <div className="absolute top-full left-0 mt-1 bg-gray-800 border border-gray-700 rounded shadow-lg z-50 min-w-40">
-            <button
-              onClick={() => handleInsertShape("cube")}
-              className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
-            >
-              Part
-            </button>
-            <button
-              onClick={() => handleInsertShape("sphere")}
-              className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
-            >
-              Sphere
-            </button>
-            <button
-              onClick={() => handleInsertShape("cylinder")}
-              className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
-            >
-              Cylinder
-            </button>
-            <button
-              onClick={() => handleInsertShape("wedge")}
-              className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
-            >
-              Wedge
-            </button>
+          <div className="absolute top-full left-0 mt-1 bg-gray-800 border border-gray-700 rounded shadow-lg z-50 w-40">
+            {[
+              { type: "cube", label: "Part" },
+              { type: "sphere", label: "Sphere" },
+              { type: "cylinder", label: "Cylinder" },
+              { type: "wedge", label: "Wedge" },
+              { type: "cone", label: "Cone" },
+              { type: "torus", label: "Torus" },
+            ].map((item) => (
+              <button
+                key={item.type}
+                onClick={() => handleInsertShape(item.type)}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
         )}
       </div>
@@ -76,10 +129,21 @@ export function StudioToolbar() {
       {/* Spacer */}
       <div className="flex-1" />
 
+      {/* Utility buttons */}
+      <div className="flex items-center gap-1 border-l border-gray-700 pl-2">
+        <button className="p-2.5 text-gray-400 hover:bg-gray-800 rounded transition" title="Lighting">
+          <Lightbulb className="w-4 h-4" />
+        </button>
+        <button className="p-2.5 text-gray-400 hover:bg-gray-800 rounded transition" title="Settings">
+          <Settings className="w-4 h-4" />
+        </button>
+      </div>
+
       {/* Play button */}
       <button
         onClick={handlePlay}
-        className="flex items-center gap-2 px-4 py-1.5 bg-green-600 hover:bg-green-700 text-white text-sm rounded font-semibold transition"
+        className="flex items-center gap-2 px-4 py-2 ml-2 bg-green-600 hover:bg-green-700 text-white text-sm rounded font-semibold transition"
+        title="Play (F5)"
       >
         <Play className="w-4 h-4 fill-current" />
         Play
