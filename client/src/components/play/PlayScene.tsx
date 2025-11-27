@@ -132,7 +132,7 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
   );
 }
 
-function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: any) {
+function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar, sittingAnimation = 0 }: any) {
   const { activeEmote, getEmoteProgress, stopEmote } = useEmote();
   
   // Fallback avatar if not provided
@@ -201,10 +201,17 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
     }
   }
 
+  // Sitting pose - crouch down and adjust limbs
+  const sittingScale = 1 - sittingAnimation * 0.3;
+  const sittingHeadY = 1.1 - sittingAnimation * 0.6;
+  const sittingBodyY = 0.68 - sittingAnimation * 0.4;
+  const sittingArmSwing = finalArmSwing * (1 - sittingAnimation);
+  const sittingLegSwing = finalLegSwing * (1 - sittingAnimation) - sittingAnimation * 0.8;
+
   return (
-    <group scale={scale} position={[0, jumpBob, 0]} rotation={[bodyTilt, Math.PI, 0]}>
+    <group scale={scale} position={[0, jumpBob - sittingAnimation * 0.5, 0]} rotation={[bodyTilt + sittingAnimation * 0.3, Math.PI, 0]}>
       {/* Head */}
-      <mesh position={[0, 1.1, 0]} scale={[0.35, 0.35, 0.35]} castShadow receiveShadow>
+      <mesh position={[0, sittingHeadY, 0]} scale={[0.35, 0.35, 0.35]} castShadow receiveShadow>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={currentAvatar.skinColor} />
       </mesh>
@@ -244,7 +251,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       )}
 
       {/* Torso */}
-      <mesh position={[0, 0.68, 0]} scale={[0.3, 0.55, 0.25]} castShadow receiveShadow>
+      <mesh position={[0, sittingBodyY, 0]} scale={[0.3 * sittingScale, 0.55, 0.25]} castShadow receiveShadow>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={currentAvatar.shirtColor} />
       </mesh>
@@ -264,7 +271,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       )}
 
       {/* Left Arm Joint */}
-      <group position={[-0.25, 0.78 + emoteFinalJumpBob * 1.2, emoteFinalJumpBob * 0.3]} rotation={[finalArmSwing * 0.6 - emoteFinalJumpBob * 0.8, 0, 0]}>
+      <group position={[-0.25, 0.78 + emoteFinalJumpBob * 1.2 - sittingAnimation * 0.4, emoteFinalJumpBob * 0.3]} rotation={[sittingArmSwing * 0.6 - emoteFinalJumpBob * 0.8 + sittingAnimation * 0.5, 0, 0]}>
         <mesh position={[0, -0.25, 0]} scale={[0.12, 0.5, 0.12]} castShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.armsColor} />
@@ -272,7 +279,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       </group>
 
       {/* Right Arm Joint */}
-      <group position={[0.25, 0.78 + emoteFinalJumpBob * 1.2, emoteFinalJumpBob * 0.3]} rotation={[-finalArmSwing * 0.6 + emoteFinalJumpBob * 0.8, 0, 0]}>
+      <group position={[0.25, 0.78 + emoteFinalJumpBob * 1.2 - sittingAnimation * 0.4, emoteFinalJumpBob * 0.3]} rotation={[-sittingArmSwing * 0.6 + emoteFinalJumpBob * 0.8 + sittingAnimation * 0.5, 0, 0]}>
         <mesh position={[0, -0.25, 0]} scale={[0.12, 0.5, 0.12]} castShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.armsColor} />
@@ -280,7 +287,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       </group>
 
       {/* Left Leg Joint with Foot */}
-      <group position={[-0.1, 0.48, 0]} rotation={[finalLegSwing * 0.6, 0, 0]}>
+      <group position={[-0.1, 0.48 - sittingAnimation * 0.3, 0]} rotation={[sittingLegSwing * 0.6, 0, 0]}>
         <mesh position={[0, -0.3, 0]} scale={[0.15, 0.5, 0.15]} castShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.pantsColor} />
@@ -293,7 +300,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
       </group>
 
       {/* Right Leg Joint with Foot */}
-      <group position={[0.1, 0.48, 0]} rotation={[-finalLegSwing * 0.6, 0, 0]}>
+      <group position={[0.1, 0.48 - sittingAnimation * 0.3, 0]} rotation={[-sittingLegSwing * 0.6, 0, 0]}>
         <mesh position={[0, -0.3, 0]} scale={[0.15, 0.5, 0.15]} castShadow>
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color={currentAvatar.pantsColor} />
@@ -832,6 +839,7 @@ export function PlayScene() {
         legSwing={animState.legSwing} 
         jumpBob={animState.jumpBob}
         avatar={profile?.avatar}
+        sittingAnimation={sittingAnimation}
       />
     </group>
   );
