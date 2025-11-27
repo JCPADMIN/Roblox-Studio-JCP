@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type GuiElementType = "button" | "label" | "textbox" | "frame";
+export type GuiElementType = "button" | "label" | "textbox" | "frame" | "image" | "checkbox" | "slider" | "scrollbar" | "textlabel";
 
 export interface GuiElement {
   id: string;
@@ -15,6 +15,11 @@ export interface GuiElement {
   fontSize: number;
   onClick?: string;
   visible: boolean;
+  zIndex?: number;
+  rotation?: number;
+  borderRadius?: number;
+  borderWidth?: number;
+  borderColor?: string;
 }
 
 interface PlayerGuiState {
