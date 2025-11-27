@@ -11,6 +11,7 @@ import { MobileTouchControls } from "./MobileTouchControls";
 import { MultiplayerChat } from "./MultiplayerChat";
 import { PlayerList } from "./PlayerList";
 import { EmotesGUI } from "./EmotesGUI";
+import { CarGameScene, CarGameHUD } from "./CarGame";
 import { useMultiplayer } from "@/lib/stores/useMultiplayer";
 import { useStudio } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
@@ -20,12 +21,12 @@ import { useCoinCollection } from "@/lib/stores/useCoinCollection";
 const controls = [
   { name: "forward", keys: ["KeyW", "ArrowUp"] },
   { name: "backward", keys: ["KeyS", "ArrowDown"] },
-  { name: "left", keys: ["KeyA"] },
-  { name: "right", keys: ["KeyD"] },
+  { name: "left", keys: ["KeyA", "ArrowLeft"] },
+  { name: "right", keys: ["KeyD", "ArrowRight"] },
   { name: "jump", keys: ["Space"] },
   { name: "sprint", keys: ["ShiftLeft", "ShiftRight"] },
-  { name: "rotateLeft", keys: ["ArrowLeft"] },
-  { name: "rotateRight", keys: ["ArrowRight"] }
+  { name: "rotateLeft", keys: [] },
+  { name: "rotateRight", keys: [] }
 ];
 
 export function PlayMode() {
@@ -45,7 +46,12 @@ export function PlayMode() {
   const isObstacleCourse = gameType.includes('OBSTACLE') || gameType.includes('COURSE');
   const isDeathRun = gameType.includes('DEATH');
   const isCoinCollector = gameType.includes('COIN');
-  const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame;
+  const isCarGame = gameType.includes('RACING') || gameType.includes('CAR') || gameType.includes('RACE');
+  const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame || isCarGame;
+  
+  const [carSpeed, setCarSpeed] = useState(0);
+  const [lapCount, setLapCount] = useState(0);
+  const [checkpointsPassed, setCheckpointsPassed] = useState(0);
 
   useEffect(() => {
     if (isCoinCollector) {
@@ -145,15 +151,24 @@ export function PlayMode() {
             state.camera.userData.autoUpdate = false;
           }}
         >
-          <color attach="background" args={["#87CEEB"]} />
-          <fog attach="fog" args={["#87CEEB", 50, 200]} />
-          <Suspense fallback={null}>
-            <PlaySceneContainer />
-          </Suspense>
+          {isCarGame ? (
+            <Suspense fallback={null}>
+              <CarGameScene />
+            </Suspense>
+          ) : (
+            <>
+              <color attach="background" args={["#87CEEB"]} />
+              <fog attach="fog" args={["#87CEEB", 50, 200]} />
+              <Suspense fallback={null}>
+                <PlaySceneContainer />
+              </Suspense>
+            </>
+          )}
         </Canvas>
-        <MobileTouchControls />
-        <PlayerGuiRenderer />
-        <PlayHUD />
+        {!isCarGame && <MobileTouchControls />}
+        {!isCarGame && <PlayerGuiRenderer />}
+        {!isCarGame && <PlayHUD />}
+        {isCarGame && <CarGameHUD speed={carSpeed} lapCount={lapCount} checkpointsPassed={checkpointsPassed} lapTime={timeElapsed} />}
         {(isObstacleCourse || isDeathRun || isCoinCollector) && <GameUI score={score} coins={coinsCollected} timeElapsed={timeElapsed} />}
         {isSurvivalGame && <SurvivalUI />}
         <GameSettings />
