@@ -1,6 +1,5 @@
 import { useStudio, ObjectType } from "@/lib/stores/useStudio";
-import { Box, Circle, Cylinder, Square, Triangle, Layers, Cone, Loader, Navigation, Donut, Code, LayoutGrid, Database } from "lucide-react";
-import { ServerScriptPanel, PlayerGuiPanel, ReplicatedStoragePanel } from "./ServicePanels";
+import { Box, Circle, Cylinder, Square, Triangle, Layers, Cone, Loader, Navigation, Donut } from "lucide-react";
 import { useState } from "react";
 
 const objectTypes: { type: ObjectType; icon: any; label: string }[] = [
@@ -25,12 +24,9 @@ export function StudioSidebar() {
     setObjectToAdd,
     currentTool,
     setTool,
-    addObject,
-    selectedServiceTab,
-    setSelectedServiceTab
+    addObject
   } = useStudio();
   
-  const [showServices, setShowServices] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showAllShapes, setShowAllShapes] = useState(false);
   
@@ -47,51 +43,6 @@ export function StudioSidebar() {
   
   return (
     <div className="w-64 bg-slate-800 border-r border-slate-700 flex flex-col">
-      <div className="p-3 border-b border-slate-700 space-y-2">
-        <button
-          onClick={() => setShowServices(!showServices)}
-          className="w-full text-sm font-semibold text-purple-400 uppercase tracking-wide p-2 rounded bg-slate-700 hover:bg-slate-600 transition"
-        >
-          {showServices ? "Hide" : "Show"} Services
-        </button>
-        {showServices && (
-          <div className="grid grid-cols-3 gap-1">
-            <button
-              onClick={() => setSelectedServiceTab(selectedServiceTab === "serverScripts" ? null : "serverScripts")}
-              className={`p-2 rounded text-xs flex flex-col items-center gap-1 transition ${selectedServiceTab === "serverScripts" ? "bg-blue-600" : "bg-slate-700 hover:bg-slate-600"}`}
-              title="Server Scripts"
-            >
-              <Code className="w-4 h-4" />
-              <span>Scripts</span>
-            </button>
-            <button
-              onClick={() => setSelectedServiceTab(selectedServiceTab === "playerGui" ? null : "playerGui")}
-              className={`p-2 rounded text-xs flex flex-col items-center gap-1 transition ${selectedServiceTab === "playerGui" ? "bg-green-600" : "bg-slate-700 hover:bg-slate-600"}`}
-              title="PlayerGui"
-            >
-              <LayoutGrid className="w-4 h-4" />
-              <span>GUI</span>
-            </button>
-            <button
-              onClick={() => setSelectedServiceTab(selectedServiceTab === "replicatedStorage" ? null : "replicatedStorage")}
-              className={`p-2 rounded text-xs flex flex-col items-center gap-1 transition ${selectedServiceTab === "replicatedStorage" ? "bg-purple-600" : "bg-slate-700 hover:bg-slate-600"}`}
-              title="ReplicatedStorage"
-            >
-              <Database className="w-4 h-4" />
-              <span>Data</span>
-            </button>
-          </div>
-        )}
-      </div>
-      
-      {selectedServiceTab && (
-        <div className="p-4 border-b border-slate-700 max-h-40 overflow-y-auto">
-          {selectedServiceTab === "serverScripts" && <ServerScriptPanel />}
-          {selectedServiceTab === "playerGui" && <PlayerGuiPanel />}
-          {selectedServiceTab === "replicatedStorage" && <ReplicatedStoragePanel />}
-        </div>
-      )}
-      
       <div className="p-3 border-b border-slate-700 space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide">
