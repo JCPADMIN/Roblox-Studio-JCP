@@ -119,6 +119,11 @@ interface UIVisibility {
   toolShortcuts: boolean;
 }
 
+interface HistoryState {
+  objects: WorldObject[];
+  worldSettings: WorldSettings;
+}
+
 interface StudioState {
   mode: AppMode;
   currentTool: Tool;
@@ -139,6 +144,8 @@ interface StudioState {
   uiVisibility: UIVisibility;
   seatedOnChairId: string | null;
   savedVersions: SavedVersion[];
+  history: HistoryState[];
+  historyIndex: number;
   
   setMode: (mode: AppMode) => void;
   setTool: (tool: Tool) => void;
@@ -184,6 +191,10 @@ interface StudioState {
   loadVersion: (versionId: string) => boolean;
   deleteVersion: (versionId: string) => void;
   getSavedVersions: () => SavedVersion[];
+  undo: () => void;
+  redo: () => void;
+  canUndo: () => boolean;
+  canRedo: () => boolean;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -230,6 +241,8 @@ export const useStudio = create<StudioState>()(
     },
     seatedOnChairId: null,
     savedVersions: JSON.parse(localStorage.getItem('studioSavedVersions') || '[]'),
+    history: [],
+    historyIndex: -1,
 
     setMode: (mode) => set({ mode }),
     
@@ -273,18 +286,32 @@ export const useStudio = create<StudioState>()(
     },
     
     updateObject: (id, updates) => {
-      set((state) => ({
-        objects: state.objects.map(obj =>
+      set((state) => {
+        const newObjects = state.objects.map(obj =>
           obj.id === id ? { ...obj, ...updates } : obj
-        )
-      }));
+        );
+        const newHistory = state.history.slice(0, state.historyIndex + 1);
+        newHistory.push({ objects: newObjects, worldSettings: state.worldSettings });
+        return {
+          objects: newObjects,
+          history: newHistory,
+          historyIndex: newHistory.length - 1
+        };
+      });
     },
     
     deleteObject: (id) => {
-      set((state) => ({
-        objects: state.objects.filter(obj => obj.id !== id),
-        selectedObjectId: state.selectedObjectId === id ? null : state.selectedObjectId
-      }));
+      set((state) => {
+        const newObjects = state.objects.filter(obj => obj.id !== id);
+        const newHistory = state.history.slice(0, state.historyIndex + 1);
+        newHistory.push({ objects: newObjects, worldSettings: state.worldSettings });
+        return {
+          objects: newObjects,
+          selectedObjectId: state.selectedObjectId === id ? null : state.selectedObjectId,
+          history: newHistory,
+          historyIndex: newHistory.length - 1
+        };
+      });
     },
     
     duplicateObject: (id) => {
@@ -647,6 +674,35 @@ export const useStudio = create<StudioState>()(
 
     getSavedVersions: () => {
       return get().savedVersions;
-    }
+    },
+
+    undo: () => {
+      const { history, historyIndex } = get();
+      if (historyIndex > 0) {
+        const newIndex = historyIndex - 1;
+        const previousState = history[newIndex];
+        set({
+          objects: previousState.objects,
+          worldSettings: previousState.worldSettings,
+          historyIndex: newIndex
+        });
+      }
+    },
+
+    redo: () => {
+      const { history, historyIndex } = get();
+      if (historyIndex < history.length - 1) {
+        const newIndex = historyIndex + 1;
+        const nextState = history[newIndex];
+        set({
+          objects: nextState.objects,
+          worldSettings: nextState.worldSettings,
+          historyIndex: newIndex
+        });
+      }
+    },
+
+    canUndo: () => get().historyIndex > 0,
+    canRedo: () => get().historyIndex < get().history.length - 1
   }))
 );

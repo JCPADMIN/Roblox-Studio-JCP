@@ -1,5 +1,5 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { ChevronDown, Eye, EyeOff, Share2 } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, Share2, RotateCcw, RotateCw } from "lucide-react";
 import { useState } from "react";
 import { ShareDialog } from "./ShareDialog";
 import { SaveAsDialog } from "./SaveAsDialog";
@@ -26,7 +26,11 @@ export function MenuBar() {
     saveVersion,
     getSavedVersions,
     loadVersion,
-    deleteVersion
+    deleteVersion,
+    undo,
+    redo,
+    canUndo,
+    canRedo
   } = useStudio();
   const [activeTab, setActiveTab] = useState("home");
   const [showFileMenu, setShowFileMenu] = useState(false);
