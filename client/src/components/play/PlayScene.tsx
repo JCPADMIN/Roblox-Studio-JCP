@@ -379,7 +379,7 @@ export function PlayScene() {
   const { objects, updateObject } = useStudio();
   const { camera } = useThree();
   const settings = useGameSettings((s) => s.settings);
-  const { updateFood, updateHealth } = useSurvivalStats();
+  const { updateFood, updateHealth, sleep } = useSurvivalStats();
   const { addNotification } = useEatingNotification();
   const { profile } = useProfile();
   const { collectCoin } = useCoinCollection();
@@ -617,8 +617,8 @@ export function PlayScene() {
         }
       }
 
-      // Berry collection logic
-      if ((obj.name?.includes('Berry') || obj.id?.includes('food')) && obj.type === 'sphere') {
+      // Berry collection logic - works with both sphere and model types
+      if ((obj.name?.includes('Berry') || obj.id?.includes('food')) && (obj.type === 'sphere' || (obj.type === 'model' && obj.id?.includes('food')))) {
         const dist = Math.sqrt(
           (newX - obj.position[0]) ** 2 +
           (newY - obj.position[1]) ** 2 +
@@ -630,6 +630,21 @@ export function PlayScene() {
           const berryValue = 15;
           updateFood(berryValue);
           addNotification(berryValue, window.innerWidth / 2, window.innerHeight / 2);
+        }
+      }
+
+      // Bed interaction logic
+      if (obj.id === 'bed') {
+        const dist = Math.sqrt(
+          (newX - obj.position[0]) ** 2 +
+          (newY - obj.position[1]) ** 2 +
+          (newZ - obj.position[2]) ** 2
+        );
+
+        if (dist < 2 && isGrounded.current) {
+          sleep();
+          addNotification(100, window.innerWidth / 2, window.innerHeight / 2 - 40);
+          console.log('Slept! Health, food, and stamina restored.');
         }
       }
 

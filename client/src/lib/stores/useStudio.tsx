@@ -3,7 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 
 export type AppMode = "home" | "studio" | "play" | "gallery" | "games" | "profile";
 export type Tool = "select" | "move" | "rotate" | "scale" | "add";
-export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge" | "ramp" | "stairs" | "arch" | "spawn" | "torus" | "cone";
+export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge" | "ramp" | "stairs" | "arch" | "spawn" | "torus" | "cone" | "model";
 
 export interface ImportedAsset {
   id: string;
@@ -25,6 +25,7 @@ export interface WorldObject {
   meshAssetId?: string;
   audioAssets?: string[];
   anchored?: boolean;
+  model?: string;
 }
 
 export interface ServerScript {

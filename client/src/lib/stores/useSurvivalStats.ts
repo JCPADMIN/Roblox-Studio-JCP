@@ -13,6 +13,7 @@ interface SurvivalState extends SurvivalStats {
   updateHealth: (amount: number) => void;
   updateFood: (amount: number) => void;
   updateStamina: (amount: number) => void;
+  sleep: () => void;
   reset: () => void;
 }
 
@@ -46,6 +47,14 @@ export const useSurvivalStats = create<SurvivalState>((set, get) => ({
     const { maxStamina } = get();
     set((state) => ({
       stamina: Math.max(0, Math.min(maxStamina, state.stamina + amount))
+    }));
+  },
+
+  sleep: () => {
+    set(() => ({
+      health: defaultStats.maxHealth,
+      food: defaultStats.maxFood,
+      stamina: defaultStats.maxStamina
     }));
   },
   
