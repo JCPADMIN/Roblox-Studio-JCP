@@ -232,12 +232,42 @@ function getSkyboxProps(skybox: SkyboxType) {
 export function StudioScene() {
   const { objects, selectedObjectId, selectObject, currentTool, worldSettings } = useStudio();
   const controlsRef = useRef<any>(null);
+  const cameraRef = useRef<THREE.Camera>(null);
   
   const handlePointerMissed = () => {
     if (currentTool === "select") {
       selectObject(null);
     }
   };
+  
+  const frameSelected = () => {
+    if (!selectedObjectId || !controlsRef.current) return;
+    
+    const selected = objects.find(o => o.id === selectedObjectId);
+    if (!selected) return;
+    
+    const targetPos = new THREE.Vector3(...selected.position);
+    const camera = controlsRef.current.object;
+    const distance = Math.max(
+      Math.max(...selected.scale) * 3,
+      5
+    );
+    
+    const direction = new THREE.Vector3(1, 0.5, 1).normalize();
+    camera.position.copy(targetPos.clone().add(direction.multiplyScalar(distance)));
+    controlsRef.current.target = targetPos;
+    controlsRef.current.update();
+  };
+  
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'f' || e.key === 'F') {
+        frameSelected();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedObjectId, objects]);
   
   const skyProps = getSkyboxProps(worldSettings.skybox);
   
