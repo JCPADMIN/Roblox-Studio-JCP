@@ -57,26 +57,6 @@ function createStairsGeometry(): THREE.BufferGeometry {
   return mergedGeometry;
 }
 
-function ModelLoader({ modelPath, object }: { modelPath: string; object: WorldObject }) {
-  const [model, setModel] = useState<THREE.Group | null>(null);
-
-  useEffect(() => {
-    const loader = new (window as any).THREE.GLTFLoader();
-    loader.load(modelPath, (gltf: any) => {
-      const clonedModel = gltf.scene.clone();
-      setModel(clonedModel);
-    });
-  }, [modelPath]);
-
-  if (!model) return null;
-
-  return (
-    <group position={object.position} rotation={[object.rotation[0] * Math.PI / 180, object.rotation[1] * Math.PI / 180, object.rotation[2] * Math.PI / 180]} scale={object.scale}>
-      <primitive object={model} castShadow receiveShadow />
-    </group>
-  );
-}
-
 function WorldObjectMesh({ object }: { object: WorldObject }) {
   const stairsGeometry = useMemo(() => createStairsGeometry(), []);
   const grassTexture = useTexture("/textures/grass.png");
@@ -85,10 +65,6 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
   grassTexture.minFilter = THREE.NearestFilter;
   grassTexture.wrapS = THREE.RepeatWrapping;
   grassTexture.wrapT = THREE.RepeatWrapping;
-
-  if (object.type === "model" && object.model) {
-    return <ModelLoader modelPath={object.model} object={object} />;
-  }
   
   const geometry = useMemo(() => {
     switch (object.type) {
@@ -641,8 +617,8 @@ export function PlayScene() {
         }
       }
 
-      // Berry collection logic - works with both sphere and model types
-      if ((obj.name?.includes('Berry') || obj.id?.includes('food')) && (obj.type === 'sphere' || (obj.type === 'model' && obj.id?.includes('food')))) {
+      // Berry collection logic
+      if ((obj.name?.includes('Berry') || obj.id?.includes('food')) && obj.type === 'sphere') {
         const dist = Math.sqrt(
           (newX - obj.position[0]) ** 2 +
           (newY - obj.position[1]) ** 2 +
