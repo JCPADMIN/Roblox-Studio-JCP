@@ -10,7 +10,17 @@ export function MenuBar() {
     toggleUIVisibility, 
     uiVisibility,
     setMode,
-    mode
+    mode,
+    selectedObjectId,
+    deleteObject,
+    duplicateObject,
+    copyObject,
+    pasteObject,
+    clipboard,
+    objects,
+    selectObject,
+    exportWorldAsJson,
+    importWorldFromJson
   } = useStudio();
   
   const [showMenu, setShowMenu] = useState<string | null>(null);
@@ -25,10 +35,80 @@ export function MenuBar() {
 
   const handlePlay = () => {
     setMode("play");
+    setShowMenu(null);
   };
 
   const handleStop = () => {
     setMode("studio");
+    setShowMenu(null);
+  };
+
+  const handleExport = () => {
+    const code = exportWorldAsJson();
+    const blob = new Blob([code], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `world-${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setShowMenu(null);
+  };
+
+  const handleImport = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.txt';
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const content = event.target?.result as string;
+          importWorldFromJson(content);
+          alert('World imported successfully!');
+        };
+        reader.readAsText(file);
+      }
+    };
+    input.click();
+    setShowMenu(null);
+  };
+
+  const handleSelectAll = () => {
+    if (objects.length > 0) {
+      selectObject(objects[0].id);
+    }
+    setShowMenu(null);
+  };
+
+  const handleCopy = () => {
+    if (selectedObjectId) {
+      copyObject(selectedObjectId);
+    }
+    setShowMenu(null);
+  };
+
+  const handlePaste = () => {
+    if (clipboard) {
+      pasteObject();
+    }
+    setShowMenu(null);
+  };
+
+  const handleDuplicate = () => {
+    if (selectedObjectId) {
+      duplicateObject(selectedObjectId);
+    }
+    setShowMenu(null);
+  };
+
+  const handleDelete = () => {
+    if (selectedObjectId && selectedObjectId !== "baseplate") {
+      deleteObject(selectedObjectId);
+      selectObject(null);
+    }
+    setShowMenu(null);
   };
 
   return (
@@ -48,21 +128,21 @@ export function MenuBar() {
               <button onClick={handleNewWorld} className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
                 <File className="w-4 h-4" /> New World
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 opacity-50 cursor-not-allowed">
                 <File className="w-4 h-4" /> Open World
               </button>
               <div className="border-t border-slate-600" />
               <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
                 📁 Save (Ctrl+S)
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 opacity-50 cursor-not-allowed">
                 📁 Save As
               </button>
               <div className="border-t border-slate-600" />
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button onClick={handleExport} className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
                 📤 Export
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button onClick={handleImport} className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
                 📥 Import
               </button>
             </div>
@@ -80,30 +160,30 @@ export function MenuBar() {
           </button>
           {showMenu === "edit" && (
             <div className="absolute top-full left-0 bg-slate-800 border border-slate-700 rounded mt-0 z-50 min-w-48 shadow-lg">
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 opacity-50 cursor-not-allowed">
                 ↶ Undo (Ctrl+Z)
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 opacity-50 cursor-not-allowed">
                 ↷ Redo (Ctrl+Y)
               </button>
               <div className="border-t border-slate-600" />
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 opacity-50 cursor-not-allowed">
                 ✂️ Cut (Ctrl+X)
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button onClick={handleCopy} disabled={!selectedObjectId} className={`w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 ${!selectedObjectId ? 'opacity-50 cursor-not-allowed' : ''}`}>
                 📋 Copy (Ctrl+C)
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button onClick={handlePaste} disabled={!clipboard} className={`w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 ${!clipboard ? 'opacity-50 cursor-not-allowed' : ''}`}>
                 📌 Paste (Ctrl+V)
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button onClick={handleDuplicate} disabled={!selectedObjectId} className={`w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 ${!selectedObjectId ? 'opacity-50 cursor-not-allowed' : ''}`}>
                 🔀 Duplicate (Ctrl+D)
               </button>
               <div className="border-t border-slate-600" />
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button onClick={handleDelete} disabled={!selectedObjectId || selectedObjectId === "baseplate"} className={`w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 ${!selectedObjectId || selectedObjectId === "baseplate" ? 'opacity-50 cursor-not-allowed' : ''}`}>
                 🗑️ Delete (Delete)
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
+              <button onClick={handleSelectAll} className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2">
                 ⬜ Select All (Ctrl+A)
               </button>
             </div>
@@ -280,28 +360,22 @@ export function MenuBar() {
           {showMenu === "test" && (
             <div className="absolute top-full left-0 bg-slate-800 border border-slate-700 rounded mt-0 z-50 min-w-48 shadow-lg">
               <button
-                onClick={() => {
-                  handlePlay();
-                  setShowMenu(null);
-                }}
+                onClick={handlePlay}
                 className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2"
               >
                 <Play className="w-4 h-4" /> Play (F5)
               </button>
               <button
-                onClick={() => {
-                  handleStop();
-                  setShowMenu(null);
-                }}
-                className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2"
+                onClick={handleStop}
+                className={`w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 ${mode !== "play" ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 <Square className="w-4 h-4" /> Stop
               </button>
               <div className="border-t border-slate-600" />
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700">
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 opacity-50 cursor-not-allowed">
                 🎬 Pause (F6)
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700">
+              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 opacity-50 cursor-not-allowed">
                 ▶️ Resume (F6)
               </button>
             </div>

@@ -123,6 +123,17 @@ export function StudioToolbar() {
   const handlePlay = () => {
     setMode("play");
   };
+
+  const handleShare = () => {
+    const code = exportWorldAsJson();
+    setShareCode(code);
+    setShowShareDialog(true);
+  };
+
+  const copyShareCode = () => {
+    navigator.clipboard.writeText(shareCode);
+    alert("Share code copied to clipboard!");
+  };
   
   const handleShare = () => {
     const code = exportWorldAsJson();
@@ -298,7 +309,11 @@ export function StudioToolbar() {
       
       <div className="flex items-center gap-3">
         <button
-          onClick={handleShare}
+          onClick={() => {
+            const code = exportWorldAsJson();
+            setShareCode(code);
+            setShowShareDialog(true);
+          }}
           className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-500 rounded-lg transition text-white"
         >
           <Share2 className="w-4 h-4" />
