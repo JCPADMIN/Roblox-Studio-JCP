@@ -18,7 +18,10 @@ export function MenuBar() {
     newWorld,
     exportWorldAsJson,
     importWorldFromJson,
-    uiVisibility
+    uiVisibility,
+    currentWorld,
+    setWorldPublic,
+    generateShareId
   } = useStudio();
   const [activeTab, setActiveTab] = useState("home");
   const [showFileMenu, setShowFileMenu] = useState(false);
