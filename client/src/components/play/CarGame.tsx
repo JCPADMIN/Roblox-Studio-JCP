@@ -191,22 +191,6 @@ function CarGameScene() {
     }
   });
 
-  // Render track
-  const trackGeometry = useMemo(() => {
-    const points = [];
-    for (let i = 0; i <= 64; i++) {
-      const angle = (i / 64) * Math.PI * 2;
-      points.push(
-        new THREE.Vector3(
-          Math.cos(angle) * TRACK_RADIUS,
-          0,
-          Math.sin(angle) * TRACK_RADIUS
-        )
-      );
-    }
-    return new THREE.BufferGeometry().setFromPoints(points);
-  }, []);
-
   return (
     <>
       {/* Sky */}
@@ -222,11 +206,18 @@ function CarGameScene() {
         <meshStandardMaterial color="#2d5016" />
       </mesh>
 
-      {/* Track */}
-      <mesh position={[0, 0.1, 0]}>
-        <tubeGeometry args={[trackGeometry, 1, 3, 8, false]} />
-        <meshStandardMaterial color="#333333" />
-      </mesh>
+      {/* Track rings */}
+      {[...Array(8)].map((_, i) => {
+        const angle = (i / 8) * Math.PI * 2;
+        const x = Math.cos(angle) * TRACK_RADIUS;
+        const z = Math.sin(angle) * TRACK_RADIUS;
+        return (
+          <mesh key={`ring_${i}`} position={[x, 0.1, z]}>
+            <cylinderGeometry args={[2, 2, 0.2, 32]} />
+            <meshStandardMaterial color="#333333" />
+          </mesh>
+        );
+      })}
 
       {/* Track center line */}
       {useMemo(() => {
