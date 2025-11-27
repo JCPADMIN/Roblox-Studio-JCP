@@ -1,17 +1,8 @@
-import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
 
 export function TransformGizmo({ position }: { position: [number, number, number] }) {
   const groupRef = useRef<THREE.Group>(null);
-
-  useFrame(() => {
-    if (groupRef.current) {
-      // Face camera
-      groupRef.current.lookAt(0, 0, 0);
-      groupRef.current.rotation.order = "YXZ";
-    }
-  });
 
   return (
     <group ref={groupRef} position={position} scale={0.5}>
@@ -20,8 +11,8 @@ export function TransformGizmo({ position }: { position: [number, number, number
         <boxGeometry args={[1, 0.1, 0.1]} />
         <meshBasicMaterial color="#ff6b6b" />
       </mesh>
-      <mesh position={[1, 0, 0]}>
-        <coneGeometry args={[0.15, 0.2, 8]} rotation-z={Math.PI / 2} />
+      <mesh position={[1, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
+        <coneGeometry args={[0.15, 0.2, 8]} />
         <meshBasicMaterial color="#ff6b6b" />
       </mesh>
 
@@ -40,7 +31,7 @@ export function TransformGizmo({ position }: { position: [number, number, number
         <boxGeometry args={[0.1, 0.1, 1]} />
         <meshBasicMaterial color="#4dabf7" />
       </mesh>
-      <mesh position={[0, 0, 1]} rotation-x={Math.PI / 2}>
+      <mesh position={[0, 0, 1]} rotation={[Math.PI / 2, 0, 0]}>
         <coneGeometry args={[0.15, 0.2, 8]} />
         <meshBasicMaterial color="#4dabf7" />
       </mesh>

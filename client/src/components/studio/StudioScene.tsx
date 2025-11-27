@@ -3,8 +3,6 @@ import { useThree } from "@react-three/fiber";
 import { OrbitControls, Grid, TransformControls, Sky } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import * as THREE from "three";
-import { TransformGizmo } from "./TransformGizmo";
-import { CameraController } from "./CameraController";
 
 function createStairsGeometry(): THREE.BufferGeometry {
   const steps = 6;
@@ -141,18 +139,14 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
       )}
       
       {isSelected && (
-        <>
-          <mesh
-            position={object.position}
-            rotation={object.type === "ramp" ? rampRotation : rotation}
-            scale={object.scale.map(s => s * 1.05) as [number, number, number]}
-          >
-            <ObjectGeometry type={object.type} />
-            <meshBasicMaterial color="#00ddff" wireframe transparent opacity={0.7} />
-          </mesh>
-          
-          <TransformGizmo position={object.position} />
-        </>
+        <mesh
+          position={object.position}
+          rotation={object.type === "ramp" ? rampRotation : rotation}
+          scale={object.scale.map(s => s * 1.05) as [number, number, number]}
+        >
+          <ObjectGeometry type={object.type} />
+          <meshBasicMaterial color="#00ddff" wireframe transparent opacity={0.7} />
+        </mesh>
       )}
     </group>
   );
@@ -229,7 +223,6 @@ export function StudioScene() {
   
   return (
     <>
-      <CameraController />
       <Sky {...skyProps} />
       
       <ambientLight intensity={worldSettings.ambientIntensity} />
