@@ -98,20 +98,6 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
   const meshRef = useRef<THREE.Mesh>(null);
   const { selectObject, currentTool, updateObject } = useStudio();
   
-  // Load grass texture for baseplate
-  const grassTexture = useMemo(() => {
-    try {
-      const tex = useTexture("/textures/grass.png");
-      tex.magFilter = THREE.NearestFilter;
-      tex.minFilter = THREE.NearestFilter;
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      return tex;
-    } catch (e) {
-      return null;
-    }
-  }, []);
-  
   const handleClick = (e: any) => {
     e.stopPropagation();
     selectObject(object.id);
@@ -126,7 +112,7 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
     : rotation;
   
   const isBaseplate = object.id === "baseplate";
-  const usesTexture = object.type === "platform" && isBaseplate && grassTexture;
+  const usesTexture = object.type === "platform" && isBaseplate;
   
   return (
     <group>
@@ -140,25 +126,15 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
         receiveShadow
       >
         <ObjectGeometry type={object.type} />
-        {usesTexture ? (
-          <meshStandardMaterial 
-            map={grassTexture}
-            roughness={0.8}
-            metalness={0}
-            emissive={isSelected ? "#0088ff" : undefined}
-            emissiveIntensity={isSelected ? 0.5 : 0}
-          />
-        ) : (
-          <meshStandardMaterial 
-            color={object.color} 
-            emissive={isSelected ? "#0088ff" : (object.type === "spawn" ? object.color : (object.type === "driverSeat" ? "#ff6600" : undefined))}
-            emissiveIntensity={isSelected ? 0.5 : (["spawn", "driverSeat"].includes(object.type) ? 0.3 : 0)}
-            roughness={object.roughness ?? 0.7}
-            metalness={object.metalness ?? (object.type === "spawn" ? 0.3 : (object.type === "wheel" ? 0.8 : 0))}
-            transparent={object.transparency ? object.transparency > 0 : false}
-            opacity={1 - (object.transparency ?? 0)}
-          />
-        )}
+        <meshStandardMaterial 
+          color={object.color} 
+          emissive={isSelected ? "#0088ff" : (object.type === "spawn" ? object.color : (object.type === "driverSeat" ? "#ff6600" : undefined))}
+          emissiveIntensity={isSelected ? 0.5 : (["spawn", "driverSeat"].includes(object.type) ? 0.3 : 0)}
+          roughness={object.roughness ?? 0.7}
+          metalness={object.metalness ?? (object.type === "spawn" ? 0.3 : (object.type === "wheel" ? 0.8 : 0))}
+          transparent={object.transparency ? object.transparency > 0 : false}
+          opacity={1 - (object.transparency ?? 0)}
+        />
       </mesh>
       
       {isSelected && meshRef.current && (currentTool === "move" || currentTool === "rotate" || currentTool === "scale") && (
