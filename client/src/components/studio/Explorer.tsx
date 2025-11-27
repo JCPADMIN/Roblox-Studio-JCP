@@ -1,10 +1,10 @@
-import { useStudio } from "@/lib/stores/useStudio";
+import { useStudio, WorldObject } from "@/lib/stores/useStudio";
 import { ChevronRight, ChevronDown, Box, Circle, Package, Eye, EyeOff, Code, LayoutGrid, Database, Trash2, Copy, Clipboard, Edit2, Plus } from "lucide-react";
 import { useState } from "react";
 import { ServerScriptPanel, PlayerGuiPanel, ReplicatedStoragePanel } from "./ServicePanels";
 
 export function Explorer() {
-  const { objects, selectedObjectId, selectObject, selectedServiceTab, setSelectedServiceTab, deleteObject, copyObject, duplicateObject, addObject, addServerScript, addGuiElement, addReplicatedData } = useStudio();
+  const { objects, selectedObjectId, selectObject, selectedServiceTab, setSelectedServiceTab, deleteObject, copyObject, duplicateObject, addObject, addServerScript, addGuiElement, addReplicatedData, updateObject } = useStudio();
   const [expanded, setExpanded] = useState<Set<string>>(new Set(["workspace", "services"]));
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; objId: string } | null>(null);
   const [renameMode, setRenameMode] = useState<string | null>(null);
@@ -111,67 +111,86 @@ export function Explorer() {
           {expanded.has("workspace") && (
             <div className="ml-3 space-y-0.5">
               {objects.map((obj) => (
-                <div
-                  key={obj.id}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    setContextMenu({ x: e.clientX, y: e.clientY, objId: obj.id });
-                  }}
-                  onClick={() => selectObject(obj.id)}
-                  onMouseEnter={() => setHoveredObjId(obj.id)}
-                  onMouseLeave={() => setHoveredObjId(null)}
-                  className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition relative group ${
-                    selectedObjectId === obj.id
-                      ? "bg-blue-600/80 text-white"
-                      : hoveredObjId === obj.id
-                      ? "bg-slate-700 text-slate-100"
-                      : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
-                  }`}
-                >
-                  {getIcon(obj.type)}
-                  
-                  {/* Color square */}
+                <div key={obj.id}>
                   <div
-                    className="w-3 h-3 rounded-sm border border-slate-600 flex-shrink-0"
-                    style={{ backgroundColor: obj.color }}
-                    title={obj.color}
-                  />
-                  
-                  {renameMode === obj.id ? (
-                    <input
-                      autoFocus
-                      type="text"
-                      value={renameValue}
-                      onChange={(e) => setRenameValue(e.target.value)}
-                      onBlur={() => setRenameMode(null)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          selectObject(obj.id);
-                          setRenameMode(null);
-                        } else if (e.key === "Escape") {
-                          setRenameMode(null);
-                        }
-                      }}
-                      className="flex-1 bg-slate-700 border border-blue-500 rounded px-2 py-0.5 text-xs text-white"
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      setContextMenu({ x: e.clientX, y: e.clientY, objId: obj.id });
+                    }}
+                    onClick={() => selectObject(obj.id)}
+                    onMouseEnter={() => setHoveredObjId(obj.id)}
+                    onMouseLeave={() => setHoveredObjId(null)}
+                    className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition relative group ${
+                      selectedObjectId === obj.id
+                        ? "bg-blue-600/80 text-white"
+                        : hoveredObjId === obj.id
+                        ? "bg-slate-700 text-slate-100"
+                        : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
+                    }`}
+                  >
+                    {getIcon(obj.type)}
+                    
+                    {/* Color square */}
+                    <div
+                      className="w-3 h-3 rounded-sm border border-slate-600 flex-shrink-0"
+                      style={{ backgroundColor: obj.color }}
+                      title={obj.color}
                     />
-                  ) : (
-                    <div className="flex-1 min-w-0">
-                      <span className="text-xs truncate block">{obj.name}</span>
-                      <span className="text-xs text-slate-500">{getTypeLabel(obj.type)}</span>
+                    
+                    {renameMode === obj.id ? (
+                      <input
+                        autoFocus
+                        type="text"
+                        value={renameValue}
+                        onChange={(e) => setRenameValue(e.target.value)}
+                        onBlur={() => setRenameMode(null)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            selectObject(obj.id);
+                            setRenameMode(null);
+                          } else if (e.key === "Escape") {
+                            setRenameMode(null);
+                          }
+                        }}
+                        className="flex-1 bg-slate-700 border border-blue-500 rounded px-2 py-0.5 text-xs text-white"
+                      />
+                    ) : (
+                      <div className="flex-1 min-w-0">
+                        <span className="text-xs truncate block">{obj.name}</span>
+                        <span className="text-xs text-slate-500">{getTypeLabel(obj.type)}</span>
+                      </div>
+                    )}
+                    
+                    {/* Plus button on hover - Roblox style */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setAddMenu({ service: `object_${obj.id}`, x: e.clientX, y: e.clientY });
+                      }}
+                      className="ml-auto opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-slate-200 flex-shrink-0"
+                      title="Add child or script"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  
+                  {/* Script under object */}
+                  {obj.script && (
+                    <div className="ml-6 py-1 px-2 rounded text-xs flex items-center gap-2 text-blue-300 hover:bg-slate-700/30 group">
+                      <Code className="w-3 h-3" />
+                      <span>Script</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setAddMenu({ service: `script_${obj.id}`, x: e.clientX, y: e.clientY });
+                        }}
+                        className="ml-auto opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-slate-200"
+                        title="Edit or delete script"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
                     </div>
                   )}
-                  
-                  {/* Plus button on hover - Roblox style */}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setAddMenu({ service: `object_${obj.id}`, x: e.clientX, y: e.clientY });
-                    }}
-                    className="ml-auto opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-slate-200 flex-shrink-0"
-                    title="Add child object"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                  </button>
                 </div>
               ))}
             </div>
@@ -185,6 +204,24 @@ export function Explorer() {
             >
               {(addMenu.service === "workspace" || addMenu.service.startsWith("object_")) && (
                 <>
+                  {addMenu.service.startsWith("object_") && (
+                    <>
+                      <button
+                        onClick={() => {
+                          const objId = addMenu.service.replace("object_", "");
+                          const obj = objects.find(o => o.id === objId);
+                          if (obj && !obj.script) {
+                            updateObject(objId, { script: `-- Script for ${obj.name}\nprint('Hello from ' .. script.Parent.Name)` });
+                          }
+                          setAddMenu(null);
+                        }}
+                        className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                      >
+                        <Code className="w-3 h-3" /> Script
+                      </button>
+                      <div className="border-t border-slate-600" />
+                    </>
+                  )}
                   <button onClick={() => { addObject("cube"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
                     <Box className="w-3 h-3" /> Cube
                   </button>
