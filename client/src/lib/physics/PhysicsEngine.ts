@@ -100,10 +100,10 @@ export class PhysicsEngine {
       
       if (bottomY <= PhysicsEngine.GROUND_LEVEL) {
         body.position.y = PhysicsEngine.GROUND_LEVEL + (obj?.scale[1] ?? 1) / 2;
-        body.velocity.y *= -body.elasticity;
+        body.velocity.y *= -Math.min(body.elasticity, 0.2); // Cap elasticity at 0.2 to reduce bouncing
 
         // Stop sliding if very slow
-        if (Math.abs(body.velocity.y) < 0.1) {
+        if (Math.abs(body.velocity.y) < 0.05) {
           body.velocity.y = 0;
         }
       }

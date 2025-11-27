@@ -22,7 +22,8 @@ export function generateObbyGame(): WorldObject[] {
     rotation: [0, 0, 0] as [number, number, number],
     scale: [6, 0.5, 6] as [number, number, number],
     color: '#1dd1a1',
-    name: 'START'
+    name: 'START',
+    anchored: true
   });
 
   let platformIndex = 0;
@@ -42,7 +43,8 @@ export function generateObbyGame(): WorldObject[] {
       rotation: [0, 0, 0] as [number, number, number],
       scale: obs.scale as [number, number, number],
       color: obs.color,
-      name: `Platform ${platformIndex}`
+      name: `Platform ${platformIndex}`,
+    anchored: true
     });
   });
 
@@ -61,7 +63,8 @@ export function generateObbyGame(): WorldObject[] {
       rotation: [0, 0, 0] as [number, number, number],
       scale: obs.scale as [number, number, number],
       color: obs.color,
-      name: `Platform ${platformIndex}`
+      name: `Platform ${platformIndex}`,
+    anchored: true
     });
   });
 
@@ -81,7 +84,8 @@ export function generateObbyGame(): WorldObject[] {
       rotation: [0, 0, 0] as [number, number, number],
       scale: obs.scale as [number, number, number],
       color: obs.color,
-      name: `Platform ${platformIndex}`
+      name: `Platform ${platformIndex}`,
+    anchored: true
     });
   });
 
@@ -93,7 +97,8 @@ export function generateObbyGame(): WorldObject[] {
     rotation: [0, 0, 0] as [number, number, number],
     scale: [5, 0.5, 5] as [number, number, number],
     color: '#00b894',
-    name: 'Rest Area 1'
+    name: 'Rest Area 1',
+    anchored: true
   });
 
   // Section 5: Staircase climb - gradual height increase
@@ -112,7 +117,8 @@ export function generateObbyGame(): WorldObject[] {
       rotation: [0, 0, 0] as [number, number, number],
       scale: obs.scale as [number, number, number],
       color: obs.color,
-      name: `Platform ${platformIndex}`
+      name: `Platform ${platformIndex}`,
+    anchored: true
     });
   });
 
@@ -131,7 +137,8 @@ export function generateObbyGame(): WorldObject[] {
       rotation: [0, 0, 0] as [number, number, number],
       scale: obs.scale as [number, number, number],
       color: obs.color,
-      name: `Platform ${platformIndex}`
+      name: `Platform ${platformIndex}`,
+    anchored: true
     });
   });
 
@@ -150,7 +157,8 @@ export function generateObbyGame(): WorldObject[] {
       rotation: [0, 0, 0] as [number, number, number],
       scale: obs.scale as [number, number, number],
       color: obs.color,
-      name: `Platform ${platformIndex}`
+      name: `Platform ${platformIndex}`,
+    anchored: true
     });
   });
 
@@ -162,7 +170,8 @@ export function generateObbyGame(): WorldObject[] {
     rotation: [0, 0, 0] as [number, number, number],
     scale: [5, 0.5, 5] as [number, number, number],
     color: '#00b894',
-    name: 'Rest Area 2'
+    name: 'Rest Area 2',
+    anchored: true
   });
 
   // Section 9: Diagonal descent - going down
@@ -180,7 +189,8 @@ export function generateObbyGame(): WorldObject[] {
       rotation: [0, 0, 0] as [number, number, number],
       scale: obs.scale as [number, number, number],
       color: obs.color,
-      name: `Platform ${platformIndex}`
+      name: `Platform ${platformIndex}`,
+    anchored: true
     });
   });
 
@@ -201,7 +211,8 @@ export function generateObbyGame(): WorldObject[] {
       rotation: [0, 0, 0] as [number, number, number],
       scale: obs.scale as [number, number, number],
       color: obs.color,
-      name: `Platform ${platformIndex}`
+      name: `Platform ${platformIndex}`,
+    anchored: true
     });
   });
 
@@ -220,7 +231,8 @@ export function generateObbyGame(): WorldObject[] {
       rotation: [0, 0, 0] as [number, number, number],
       scale: obs.scale as [number, number, number],
       color: obs.color,
-      name: `Platform ${platformIndex}`
+      name: `Platform ${platformIndex}`,
+    anchored: true
     });
   });
 
