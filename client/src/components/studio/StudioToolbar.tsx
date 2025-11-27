@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { WorldSettingsPanel } from "./WorldSettingsPanel";
+import { LightingPanel } from "./LightingPanel";
+import { Sun } from "lucide-react";
 
 export function StudioToolbar() {
   const {
@@ -48,6 +50,7 @@ export function StudioToolbar() {
   const [worldName, setWorldName] = useState("Untitled World");
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [showSettingsPanel, setShowSettingsPanel] = useState(false);
+  const [showLightingPanel, setShowLightingPanel] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [shareCode, setShareCode] = useState("");
   const [showColorPicker, setShowColorPicker] = useState(false);
@@ -208,6 +211,14 @@ export function StudioToolbar() {
           <Settings className="w-5 h-5" />
         </button>
         
+        <button
+          onClick={() => setShowLightingPanel(true)}
+          className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition"
+          title="Lighting Settings"
+        >
+          <Sun className="w-5 h-5" />
+        </button>
+        
         {selectedObjectId && selectedObjectId !== "baseplate" && (
           <>
             <div className="h-6 w-px bg-slate-600" />
@@ -342,6 +353,10 @@ export function StudioToolbar() {
       
       {showSettingsPanel && (
         <WorldSettingsPanel onClose={() => setShowSettingsPanel(false)} />
+      )}
+      
+      {showLightingPanel && (
+        <LightingPanel onClose={() => setShowLightingPanel(false)} />
       )}
       
       {showShareDialog && (
