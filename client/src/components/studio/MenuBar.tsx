@@ -2,6 +2,7 @@ import { useStudio } from "@/lib/stores/useStudio";
 import { ChevronDown, Eye, EyeOff, Share2 } from "lucide-react";
 import { useState } from "react";
 import { ShareDialog } from "./ShareDialog";
+import { SaveAsDialog } from "./SaveAsDialog";
 
 export function MenuBar() {
   const { 
@@ -21,13 +22,18 @@ export function MenuBar() {
     uiVisibility,
     currentWorld,
     setWorldPublic,
-    generateShareId
+    generateShareId,
+    saveVersion,
+    getSavedVersions,
+    loadVersion,
+    deleteVersion
   } = useStudio();
   const [activeTab, setActiveTab] = useState("home");
   const [showFileMenu, setShowFileMenu] = useState(false);
   const [showEditMenu, setShowEditMenu] = useState(false);
   const [showViewMenu, setShowViewMenu] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
+  const [showSaveAsDialog, setShowSaveAsDialog] = useState(false);
 
   const handleNewWorld = () => {
     if (confirm("Create a new world? Any unsaved changes will be lost.")) {
@@ -95,6 +101,13 @@ export function MenuBar() {
     setShowEditMenu(false);
   };
 
+  const handleSaveAs = (name: string, description: string) => {
+    saveVersion(name, description);
+    alert(`World saved as "${name}"`);
+    setShowSaveAsDialog(false);
+    setShowFileMenu(false);
+  };
+
   return (
     <div className="h-10 bg-gray-950 border-b border-gray-700 flex items-center justify-between px-3 gap-2">
       {/* Left menus */}
@@ -114,6 +127,9 @@ export function MenuBar() {
               </button>
               <button onClick={handleSave} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition">
                 💾 Save (Ctrl+S)
+              </button>
+              <button onClick={() => { setShowSaveAsDialog(true); setShowFileMenu(false); }} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition">
+                💾 Save As
               </button>
               <button onClick={handleImport} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition">
                 📂 Open
@@ -324,6 +340,14 @@ export function MenuBar() {
         shareId={currentWorld?.shareId || "world_unknown"}
         isPublic={currentWorld?.isPublic || false}
         onTogglePublic={setWorldPublic}
+      />
+
+      {/* Save As Dialog */}
+      <SaveAsDialog
+        isOpen={showSaveAsDialog}
+        onClose={() => setShowSaveAsDialog(false)}
+        onSave={handleSaveAs}
+        defaultName={currentWorld?.name || "My World"}
       />
     </div>
   );

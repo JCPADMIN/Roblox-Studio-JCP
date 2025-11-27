@@ -90,6 +90,15 @@ export interface World {
   isPublic?: boolean;
 }
 
+export interface SavedVersion {
+  id: string;
+  worldId: string;
+  name: string;
+  description: string;
+  data: string;
+  savedAt: number;
+}
+
 const defaultSettings: WorldSettings = {
   skybox: "day",
   ambientIntensity: 0.5,
@@ -129,6 +138,7 @@ interface StudioState {
   selectedServiceTab: "serverScripts" | "playerGui" | "replicatedStorage" | null;
   uiVisibility: UIVisibility;
   seatedOnChairId: string | null;
+  savedVersions: SavedVersion[];
   
   setMode: (mode: AppMode) => void;
   setTool: (tool: Tool) => void;
@@ -151,47 +161,52 @@ interface StudioState {
   getCurrentWorld: () => World;
   clearAll: () => void;
   exportWorldAsJson: () => string;
-  importWorldFromJson: (json: string) => boolean;
+  importWorldFromJson: (encoded: string) => boolean;
   addImportedAsset: (asset: ImportedAsset) => void;
   removeImportedAsset: (id: string) => void;
   addServerScript: (name: string, code: string) => void;
-  updateServerScript: (id: string, updates: Partial<ServerScript>) => void;
-  deleteServerScript: (id: string) => void;
+  removeServerScript: (id: string) => void;
+  updateServerScript: (id: string, code: string) => void;
   addGuiElement: (element: Omit<GuiElement, "id">) => void;
   updateGuiElement: (id: string, updates: Partial<GuiElement>) => void;
   deleteGuiElement: (id: string) => void;
-  addReplicatedData: (key: string, value: any) => void;
-  updateReplicatedData: (id: string, value: any) => void;
-  deleteReplicatedData: (id: string) => void;
-  setSelectedServiceTab: (tab: "serverScripts" | "playerGui" | "replicatedStorage" | null) => void;
   selectGuiElement: (id: string | null) => void;
+  addReplicatedData: (key: string, value: any, type: ReplicatedData["type"]) => void;
+  removeReplicatedData: (id: string) => void;
+  setSelectedServiceTab: (tab: "serverScripts" | "playerGui" | "replicatedStorage" | null) => void;
   toggleUIVisibility: (panel: keyof UIVisibility) => void;
   setUIVisibility: (visibility: Partial<UIVisibility>) => void;
   addPropGroup: (parts: Array<{ type: ObjectType; position: [number, number, number]; scale: [number, number, number]; color: string; name: string }>) => void;
   setSeat: (chairId: string | null) => void;
   generateShareId: () => string;
   setWorldPublic: (isPublic: boolean) => void;
+  saveVersion: (name: string, description: string) => void;
+  loadVersion: (versionId: string) => boolean;
+  deleteVersion: (versionId: string) => void;
+  getSavedVersions: () => SavedVersion[];
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
 
 const defaultObjects: WorldObject[] = [
   {
-    id: "baseplate",
+    id: generateId(),
     type: "platform",
-    position: [0, -0.5, 0],
+    position: [0, -5, 0],
     rotation: [0, 0, 0],
-    scale: [50, 1, 50],
-    color: "#2d5a2d",
-    name: "Baseplate"
+    scale: [200, 1, 200],
+    color: "#8B7355",
+    name: "Ground",
+    anchored: true
   }
 ];
 
 export const useStudio = create<StudioState>()(
   subscribeWithSelector((set, get) => ({
-    mode: "home",
+    mode: "studio",
     currentTool: "select",
     selectedObjectId: null,
+    selectedGuiElementId: null,
     objects: [...defaultObjects],
     currentWorld: null,
     objectToAdd: "cube",
@@ -204,8 +219,6 @@ export const useStudio = create<StudioState>()(
     playerGui: [],
     replicatedStorage: [],
     selectedServiceTab: null,
-    selectedGuiElementId: null,
-    seatedOnChairId: null,
     uiVisibility: {
       explorer: true,
       toolbox: true,
@@ -215,125 +228,79 @@ export const useStudio = create<StudioState>()(
       cameraInstructions: true,
       toolShortcuts: true
     },
-    
-    setMode: (mode) => set({ mode, selectedObjectId: null }),
+    seatedOnChairId: null,
+    savedVersions: JSON.parse(localStorage.getItem('studioSavedVersions') || '[]'),
+
+    setMode: (mode) => set({ mode }),
     
     setTool: (tool) => set({ currentTool: tool }),
     
     selectObject: (id) => set({ selectedObjectId: id }),
     
-    addObject: (type, position = [0, 1, 0]) => {
-      const { gridSnap, gridSize } = get();
-      let finalPosition = position;
-      
-      if (gridSnap) {
-        finalPosition = [
-          Math.round(position[0] / gridSize) * gridSize,
-          Math.round(position[1] / gridSize) * gridSize,
-          Math.round(position[2] / gridSize) * gridSize
-        ];
-      }
-      
-      const defaultScales: Record<ObjectType, [number, number, number]> = {
-        cube: [2, 2, 2],
-        sphere: [2, 2, 2],
-        cylinder: [2, 3, 2],
-        platform: [4, 0.5, 4],
-        wedge: [2, 2, 2],
-        ramp: [4, 2, 6],
-        stairs: [4, 3, 6],
-        arch: [4, 4, 1],
-        spawn: [1, 0.1, 1],
-        torus: [2, 2, 2],
-        cone: [2, 3, 2],
-        model: [2, 2, 2],
-        folder: [1, 1, 1],
-        seat: [1, 1, 1],
-        driverSeat: [1, 1, 1],
-        wheel: [1.2, 0.6, 1.2],
-        engine: [1.2, 1, 1.5],
-        door: [0.8, 1.5, 0.2]
-      };
-      
+    addObject: (type, position = [0, 5, 0]) => {
       const newObject: WorldObject = {
         id: generateId(),
         type,
-        position: finalPosition,
+        position,
         rotation: [0, 0, 0],
-        scale: defaultScales[type],
-        color: type === "spawn" ? "#ffff00" : "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0'),
-        name: `${type.charAt(0).toUpperCase() + type.slice(1)} ${get().objects.length}`
+        scale: [2, 2, 2],
+        color: "#4CAF50",
+        name: `${type.charAt(0).toUpperCase() + type.slice(1)}_${Date.now()}`
       };
-      
       set((state) => ({
         objects: [...state.objects, newObject],
-        selectedObjectId: newObject.id,
-        currentTool: "select"
+        selectedObjectId: newObject.id
       }));
     },
     
     updateObject: (id, updates) => {
       set((state) => ({
-        objects: state.objects.map((obj) =>
+        objects: state.objects.map(obj =>
           obj.id === id ? { ...obj, ...updates } : obj
         )
       }));
     },
     
     deleteObject: (id) => {
-      if (id === "baseplate") return;
       set((state) => ({
-        objects: state.objects.filter((obj) => obj.id !== id),
+        objects: state.objects.filter(obj => obj.id !== id),
         selectedObjectId: state.selectedObjectId === id ? null : state.selectedObjectId
       }));
     },
     
     duplicateObject: (id) => {
-      const obj = get().objects.find((o) => o.id === id);
-      if (!obj || id === "baseplate") return;
-      
-      const newObject: WorldObject = {
-        ...obj,
-        id: generateId(),
-        position: [obj.position[0] + 2, obj.position[1], obj.position[2] + 2] as [number, number, number],
-        name: `${obj.name} (copy)`
-      };
-      
-      set((state) => ({
-        objects: [...state.objects, newObject],
-        selectedObjectId: newObject.id
-      }));
+      const obj = get().objects.find(o => o.id === id);
+      if (obj) {
+        const newObject = {
+          ...obj,
+          id: generateId(),
+          position: [obj.position[0] + 3, obj.position[1], obj.position[2]] as [number, number, number]
+        };
+        set((state) => ({
+          objects: [...state.objects, newObject],
+          selectedObjectId: newObject.id
+        }));
+      }
     },
     
     copyObject: (id) => {
-      const obj = get().objects.find((o) => o.id === id);
-      if (!obj || id === "baseplate") return;
-      
-      set({
-        clipboard: {
-          ...obj,
-          position: [...obj.position] as [number, number, number],
-          rotation: [...obj.rotation] as [number, number, number],
-          scale: [...obj.scale] as [number, number, number]
-        }
-      });
+      const obj = get().objects.find(o => o.id === id);
+      if (obj) set({ clipboard: obj });
     },
     
     pasteObject: () => {
       const { clipboard } = get();
-      if (!clipboard) return;
-      
-      const newObject: WorldObject = {
-        ...clipboard,
-        id: generateId(),
-        position: [clipboard.position[0] + 2, clipboard.position[1], clipboard.position[2] + 2] as [number, number, number],
-        name: `${clipboard.name} (paste)`
-      };
-      
-      set((state) => ({
-        objects: [...state.objects, newObject],
-        selectedObjectId: newObject.id
-      }));
+      if (clipboard) {
+        const newObject = {
+          ...clipboard,
+          id: generateId(),
+          position: [clipboard.position[0] + 3, clipboard.position[1], clipboard.position[2]] as [number, number, number]
+        };
+        set((state) => ({
+          objects: [...state.objects, newObject],
+          selectedObjectId: newObject.id
+        }));
+      }
     },
     
     setObjects: (objects) => set({ objects }),
@@ -514,17 +481,17 @@ export const useStudio = create<StudioState>()(
       }));
     },
 
-    updateServerScript: (id, updates) => {
+    removeServerScript: (id) => {
       set((state) => ({
-        serverScripts: state.serverScripts.map((s) =>
-          s.id === id ? { ...s, ...updates } : s
-        )
+        serverScripts: state.serverScripts.filter(s => s.id !== id)
       }));
     },
 
-    deleteServerScript: (id) => {
+    updateServerScript: (id, code) => {
       set((state) => ({
-        serverScripts: state.serverScripts.filter((s) => s.id !== id)
+        serverScripts: state.serverScripts.map(s =>
+          s.id === id ? { ...s, code } : s
+        )
       }));
     },
 
@@ -540,50 +507,40 @@ export const useStudio = create<StudioState>()(
 
     updateGuiElement: (id, updates) => {
       set((state) => ({
-        playerGui: state.playerGui.map((g) =>
-          g.id === id ? { ...g, ...updates } : g
+        playerGui: state.playerGui.map(e =>
+          e.id === id ? { ...e, ...updates } : e
         )
       }));
     },
 
     deleteGuiElement: (id) => {
       set((state) => ({
-        playerGui: state.playerGui.filter((g) => g.id !== id)
+        playerGui: state.playerGui.filter(e => e.id !== id)
       }));
     },
 
-    addReplicatedData: (key, value) => {
+    selectGuiElement: (id) => set({ selectedGuiElementId: id }),
+
+    addReplicatedData: (key, value, type) => {
       const newData: ReplicatedData = {
         id: generateId(),
         key,
         value,
-        type: typeof value === 'object' ? 'object' : (typeof value as any)
+        type
       };
       set((state) => ({
         replicatedStorage: [...state.replicatedStorage, newData]
       }));
     },
 
-    updateReplicatedData: (id, value) => {
+    removeReplicatedData: (id) => {
       set((state) => ({
-        replicatedStorage: state.replicatedStorage.map((r) =>
-          r.id === id ? { ...r, value, type: typeof value === 'object' ? 'object' : (typeof value as any) } : r
-        )
+        replicatedStorage: state.replicatedStorage.filter(d => d.id !== id)
       }));
     },
 
-    deleteReplicatedData: (id) => {
-      set((state) => ({
-        replicatedStorage: state.replicatedStorage.filter((r) => r.id !== id)
-      }));
-    },
+    setSelectedServiceTab: (tab) => set({ selectedServiceTab: tab }),
 
-    setSelectedServiceTab: (tab) => {
-      set({ selectedServiceTab: tab });
-    },
-
-    selectGuiElement: (id) => set({ selectedGuiElementId: id }),
-    
     toggleUIVisibility: (panel) => set((state) => ({
       uiVisibility: {
         ...state.uiVisibility,
@@ -632,6 +589,45 @@ export const useStudio = create<StudioState>()(
           ? { ...state.currentWorld, isPublic }
           : null
       }));
+    },
+
+    saveVersion: (name, description) => {
+      const world = get().getCurrentWorld();
+      const data = get().exportWorldAsJson();
+      const version: SavedVersion = {
+        id: generateId(),
+        worldId: world.id,
+        name,
+        description,
+        data,
+        savedAt: Date.now()
+      };
+      
+      set((state) => {
+        const newVersions = [...state.savedVersions, version];
+        localStorage.setItem('studioSavedVersions', JSON.stringify(newVersions));
+        return { savedVersions: newVersions };
+      });
+    },
+
+    loadVersion: (versionId) => {
+      const version = get().savedVersions.find(v => v.id === versionId);
+      if (version) {
+        return get().importWorldFromJson(version.data);
+      }
+      return false;
+    },
+
+    deleteVersion: (versionId) => {
+      set((state) => {
+        const newVersions = state.savedVersions.filter(v => v.id !== versionId);
+        localStorage.setItem('studioSavedVersions', JSON.stringify(newVersions));
+        return { savedVersions: newVersions };
+      });
+    },
+
+    getSavedVersions: () => {
+      return get().savedVersions;
     }
   }))
 );
