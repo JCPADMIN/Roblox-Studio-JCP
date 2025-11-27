@@ -18,39 +18,41 @@ export function StatusBar() {
   };
 
   return (
-    <div className="h-6 bg-slate-900 border-t border-slate-700 flex items-center px-3 text-xs text-slate-400 gap-4">
+    <div className="h-6 bg-slate-900 border-t border-slate-700 flex items-center px-4 text-xs gap-6">
+      {/* Tool */}
       <div className="flex items-center gap-2">
-        <span>Tool:</span>
+        <span className="text-slate-500">Tool:</span>
         <span className="text-slate-300 font-semibold">
           {getToolName(currentTool)}
         </span>
       </div>
 
-      <div className="w-px h-4 bg-slate-700" />
+      <div className="w-px h-3.5 bg-slate-700" />
 
+      {/* Selection Info */}
       {selectedObject && (
         <>
           <div className="flex items-center gap-2">
-            <span>Selected:</span>
-            <span className="text-slate-300 font-semibold">
+            <span className="text-slate-500">Selected:</span>
+            <span className="text-slate-200 font-semibold truncate max-w-xs">
               {selectedObject.name}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span>Position:</span>
-            <span className="text-slate-300 font-mono">
+            <span className="text-slate-500">Pos:</span>
+            <span className="text-slate-300 font-mono text-xs">
               ({selectedObject.position[0].toFixed(1)},
               {selectedObject.position[1].toFixed(1)},
               {selectedObject.position[2].toFixed(1)})
             </span>
           </div>
 
-          <div className="w-px h-4 bg-slate-700" />
+          <div className="w-px h-3.5 bg-slate-700" />
 
           <div className="flex items-center gap-2">
-            <span>Size:</span>
-            <span className="text-slate-300 font-mono">
+            <span className="text-slate-500">Size:</span>
+            <span className="text-slate-300 font-mono text-xs">
               {(selectedObject.scale[0] * 2).toFixed(1)} ×
               {(selectedObject.scale[1] * 2).toFixed(1)} ×
               {(selectedObject.scale[2] * 2).toFixed(1)}
@@ -59,17 +61,23 @@ export function StatusBar() {
         </>
       )}
 
-      <div className="ml-auto flex items-center gap-2">
-        <span className="text-slate-500">Mode:</span>
-        <span className="text-slate-300 font-semibold uppercase">
-          {mode === "studio" ? "Edit" : "Play"}
-        </span>
-      </div>
+      {/* Right side info */}
+      <div className="ml-auto flex items-center gap-6">
+        <div className="w-px h-3.5 bg-slate-700" />
+        
+        <div className="flex items-center gap-2">
+          <span className="text-slate-500">Mode:</span>
+          <span className="text-slate-300 font-semibold uppercase tracking-wider text-xs">
+            {mode === "studio" ? "Edit" : "Play"}
+          </span>
+        </div>
 
-      <div className="w-px h-4 bg-slate-700" />
+        <div className="w-px h-3.5 bg-slate-700" />
 
-      <div className="text-slate-500">
-        Objects: <span className="text-slate-300 font-semibold">{objects.length}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-slate-500">Objects:</span>
+          <span className="text-slate-300 font-semibold">{objects.length}</span>
+        </div>
       </div>
     </div>
   );
