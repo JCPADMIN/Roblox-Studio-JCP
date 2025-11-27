@@ -1,5 +1,5 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { ChevronRight, ChevronDown, Box, Circle, Package, Eye, Code, LayoutGrid, Database, Trash2, Copy, Clipboard, Edit2 } from "lucide-react";
+import { ChevronRight, ChevronDown, Box, Circle, Package, Eye, EyeOff, Code, LayoutGrid, Database, Trash2, Copy, Clipboard, Edit2 } from "lucide-react";
 import { useState } from "react";
 import { ServerScriptPanel, PlayerGuiPanel, ReplicatedStoragePanel } from "./ServicePanels";
 
@@ -9,6 +9,7 @@ export function Explorer() {
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; objId: string } | null>(null);
   const [renameMode, setRenameMode] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
+  const [hoveredObjId, setHoveredObjId] = useState<string | null>(null);
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -18,17 +19,34 @@ export function Explorer() {
       case "ramp":
       case "stairs":
       case "arch":
-        return <Box className="w-4 h-4" />;
+        return <Box className="w-3.5 h-3.5 flex-shrink-0" />;
       case "sphere":
       case "cone":
       case "spawn":
-        return <Circle className="w-4 h-4" />;
+        return <Circle className="w-3.5 h-3.5 flex-shrink-0" />;
       case "cylinder":
       case "torus":
-        return <Package className="w-4 h-4" />;
+        return <Package className="w-3.5 h-3.5 flex-shrink-0" />;
       default:
-        return <Box className="w-4 h-4" />;
+        return <Box className="w-3.5 h-3.5 flex-shrink-0" />;
     }
+  };
+  
+  const getTypeLabel = (type: string) => {
+    const labels: Record<string, string> = {
+      cube: "Part",
+      sphere: "Sphere",
+      cylinder: "Cylinder",
+      platform: "Part",
+      wedge: "Wedge",
+      cone: "Cone",
+      torus: "Torus",
+      ramp: "Ramp",
+      stairs: "Stairs",
+      arch: "Arch",
+      spawn: "SpawnLocation"
+    };
+    return labels[type] || type;
   };
 
   const toggleExpanded = (id: string) => {
@@ -43,8 +61,8 @@ export function Explorer() {
 
   return (
     <div className="w-64 bg-slate-800 border-r border-slate-700 overflow-hidden flex flex-col">
-      <div className="p-3 border-b border-slate-700">
-        <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Explorer</h2>
+      <div className="p-3 border-b border-slate-700 bg-slate-900/50">
+        <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Explorer</h2>
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -52,19 +70,20 @@ export function Explorer() {
           {/* Workspace */}
           <div
             onClick={() => toggleExpanded("workspace")}
-            className="flex items-center gap-1 px-2 py-1.5 rounded cursor-pointer hover:bg-slate-700/50"
+            className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-slate-700/50 transition"
           >
             {expanded.has("workspace") ? (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
             ) : (
-              <ChevronRight className="w-4 h-4 text-slate-400" />
+              <ChevronRight className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
             )}
-            <Box className="w-4 h-4 text-slate-400" />
-            <span className="text-sm text-slate-300 font-semibold">Workspace</span>
+            <Box className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+            <span className="text-sm text-slate-200 font-semibold">Workspace</span>
+            <span className="text-xs text-slate-500 ml-auto">{objects.length}</span>
           </div>
 
           {expanded.has("workspace") && (
-            <div className="ml-2 space-y-0.5">
+            <div className="ml-3 space-y-0.5">
               {objects.map((obj) => (
                 <div
                   key={obj.id}
@@ -73,13 +92,25 @@ export function Explorer() {
                     setContextMenu({ x: e.clientX, y: e.clientY, objId: obj.id });
                   }}
                   onClick={() => selectObject(obj.id)}
-                  className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition relative ${
+                  onMouseEnter={() => setHoveredObjId(obj.id)}
+                  onMouseLeave={() => setHoveredObjId(null)}
+                  className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition relative group ${
                     selectedObjectId === obj.id
-                      ? "bg-blue-600 text-white"
-                      : "text-slate-400 hover:bg-slate-700/50 hover:text-slate-200"
+                      ? "bg-blue-600/80 text-white"
+                      : hoveredObjId === obj.id
+                      ? "bg-slate-700 text-slate-100"
+                      : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
                   }`}
                 >
                   {getIcon(obj.type)}
+                  
+                  {/* Color square */}
+                  <div
+                    className="w-3 h-3 rounded-sm border border-slate-600 flex-shrink-0"
+                    style={{ backgroundColor: obj.color }}
+                    title={obj.color}
+                  />
+                  
                   {renameMode === obj.id ? (
                     <input
                       autoFocus
@@ -95,10 +126,13 @@ export function Explorer() {
                           setRenameMode(null);
                         }
                       }}
-                      className="flex-1 bg-slate-700 border border-blue-500 rounded px-2 py-1 text-sm text-white"
+                      className="flex-1 bg-slate-700 border border-blue-500 rounded px-2 py-0.5 text-xs text-white"
                     />
                   ) : (
-                    <span className="text-sm flex-1 truncate">{obj.name}</span>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-xs truncate block">{obj.name}</span>
+                      <span className="text-xs text-slate-500">{getTypeLabel(obj.type)}</span>
+                    </div>
                   )}
                 </div>
               ))}
@@ -157,59 +191,62 @@ export function Explorer() {
             </div>
           )}
 
+          {/* Services Separator */}
+          <div className="my-2 border-t border-slate-700/50" />
+          
           {/* Services */}
           <div
             onClick={() => toggleExpanded("services")}
-            className="flex items-center gap-1 px-2 py-1.5 rounded cursor-pointer hover:bg-slate-700/50 mt-2"
+            className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-slate-700/50 transition"
           >
             {expanded.has("services") ? (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
             ) : (
-              <ChevronRight className="w-4 h-4 text-slate-400" />
+              <ChevronRight className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
             )}
-            <Database className="w-4 h-4 text-purple-400" />
-            <span className="text-sm text-slate-300 font-semibold">Services</span>
+            <Database className="w-3.5 h-3.5 text-purple-400 flex-shrink-0" />
+            <span className="text-sm text-slate-200 font-semibold">Services</span>
           </div>
 
           {expanded.has("services") && (
-            <div className="ml-2 space-y-1">
+            <div className="ml-3 space-y-1">
               {/* ServerScriptService */}
               <button
                 onClick={() => setSelectedServiceTab(selectedServiceTab === "serverScripts" ? null : "serverScripts")}
-                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left ${
+                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left text-xs ${
                   selectedServiceTab === "serverScripts"
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-400 hover:bg-slate-700/50 hover:text-slate-200"
+                    ? "bg-blue-600/80 text-white"
+                    : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
                 }`}
               >
-                <Code className="w-4 h-4 flex-shrink-0" />
-                <span className="text-sm truncate">ServerScriptService</span>
+                <Code className="w-3.5 h-3.5 flex-shrink-0" />
+                <span className="truncate">ServerScriptService</span>
               </button>
 
               {/* PlayerGui */}
               <button
                 onClick={() => setSelectedServiceTab(selectedServiceTab === "playerGui" ? null : "playerGui")}
-                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left ${
+                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left text-xs ${
                   selectedServiceTab === "playerGui"
-                    ? "bg-green-600 text-white"
-                    : "text-slate-400 hover:bg-slate-700/50 hover:text-slate-200"
+                    ? "bg-green-600/80 text-white"
+                    : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
                 }`}
               >
-                <LayoutGrid className="w-4 h-4 flex-shrink-0" />
-                <span className="text-sm truncate">PlayerGui</span>
+                <LayoutGrid className="w-3.5 h-3.5 flex-shrink-0" />
+                <span className="truncate">PlayerGui</span>
               </button>
 
               {/* ReplicatedStorage */}
               <button
                 onClick={() => setSelectedServiceTab(selectedServiceTab === "replicatedStorage" ? null : "replicatedStorage")}
-                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left ${
+                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left text-xs ${
                   selectedServiceTab === "replicatedStorage"
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-400 hover:bg-slate-700/50 hover:text-slate-200"
+                    ? "bg-indigo-600/80 text-white"
+                    : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
                 }`}
               >
-                <Database className="w-4 h-4 flex-shrink-0" />
-                <span className="text-sm truncate">ReplicatedStorage</span>
+                <Database className="w-3.5 h-3.5 flex-shrink-0" />
+                <span className="truncate">ReplicatedStorage</span>
               </button>
             </div>
           )}
