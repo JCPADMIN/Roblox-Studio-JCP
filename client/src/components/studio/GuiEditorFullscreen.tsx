@@ -18,8 +18,8 @@ export function GuiEditorFullscreen({ onClose }: { onClose: () => void }) {
 
   const addGuiElement = (type: GuiElementType) => {
     const id = generateId();
-    const centerX = window.innerWidth / 2 - 60;
-    const centerY = window.innerHeight / 2 - 30;
+    const centerX = Math.max(100, (typeof window !== 'undefined' ? window.innerWidth : 1000) / 2 - 60);
+    const centerY = Math.max(100, (typeof window !== 'undefined' ? window.innerHeight : 800) / 2 - 30);
     
     addElement({
       id,
