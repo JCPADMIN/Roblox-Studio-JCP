@@ -110,8 +110,6 @@ export class PhysicsEngine {
     }
 
     // Simple collision detection and response
-    const bodyArray: PhysicsBody[] = [];
-    this.bodies.forEach(body => bodyArray.push(body));
     for (let i = 0; i < bodyArray.length; i++) {
       for (let j = i + 1; j < bodyArray.length; j++) {
         this.resolveCollision(bodyArray[i], bodyArray[j], objects);
