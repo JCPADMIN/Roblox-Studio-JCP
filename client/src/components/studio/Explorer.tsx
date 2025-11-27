@@ -3,14 +3,22 @@ import { ChevronDown, ChevronRight, Box, FileJson, Zap, Users, Lightbulb, Databa
 import { useState } from "react";
 
 const SERVICES = [
-  { id: "workspace", name: "Workspace", icon: Box },
-  { id: "players", name: "Players", icon: Users },
-  { id: "lighting", name: "Lighting", icon: Lightbulb },
-  { id: "replicatedstorage", name: "ReplicatedStorage", icon: Database },
-  { id: "serverscriptservice", name: "ServerScriptService", icon: FileJson },
-  { id: "startergui", name: "StarterGui", icon: Grid },
-  { id: "starterpack", name: "StarterPack", icon: Box },
-  { id: "starterplayer", name: "StarterPlayer", icon: User },
+  { id: "workspace", name: "Workspace", icon: Box, children: [] },
+  { id: "players", name: "Players", icon: Users, children: [] },
+  { id: "lighting", name: "Lighting", icon: Lightbulb, children: [] },
+  { id: "replicatedstorage", name: "ReplicatedStorage", icon: Database, children: [] },
+  { id: "serverscriptservice", name: "ServerScriptService", icon: FileJson, children: [] },
+  { id: "startergui", name: "StarterGui", icon: Grid, children: [] },
+  { id: "starterpack", name: "StarterPack", icon: Box, children: [] },
+  { 
+    id: "starterplayer", 
+    name: "StarterPlayer", 
+    icon: User, 
+    children: [
+      { id: "startercharacterscripts", name: "StarterCharacterScripts", icon: FileJson },
+      { id: "starterplayerscripts", name: "StarterPlayerScripts", icon: FileJson },
+    ]
+  },
 ];
 
 export function Explorer() {
@@ -41,6 +49,8 @@ export function Explorer() {
           {SERVICES.map((service) => {
             const isExpanded = expandedServices.has(service.id);
             const serviceObjects = service.id === "workspace" ? objects : [];
+            const hasChildren = service.children && service.children.length > 0;
+            const totalItems = serviceObjects.length + (hasChildren ? service.children.length : 0);
             const ServiceIcon = service.icon;
 
             return (
@@ -50,7 +60,7 @@ export function Explorer() {
                   onClick={() => toggleService(service.id)}
                   className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-gray-700 transition group"
                 >
-                  {serviceObjects.length > 0 ? (
+                  {totalItems > 0 ? (
                     isExpanded ? (
                       <ChevronDown className="w-3.5 h-3.5 text-gray-500 flex-shrink-0" />
                     ) : (
@@ -78,6 +88,21 @@ export function Explorer() {
                       >
                         <Box className="w-3 h-3 flex-shrink-0" />
                         <span className="text-xs truncate">{obj.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Children items */}
+                {isExpanded && hasChildren && (
+                  <div className="pl-6 space-y-1">
+                    {service.children.map((child) => (
+                      <div
+                        key={child.id}
+                        className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer text-gray-400 hover:bg-gray-700 transition"
+                      >
+                        <child.icon className="w-3 h-3 flex-shrink-0" />
+                        <span className="text-xs truncate">{child.name}</span>
                       </div>
                     ))}
                   </div>
