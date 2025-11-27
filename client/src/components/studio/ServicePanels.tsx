@@ -38,18 +38,29 @@ export function ServerScriptPanel() {
       </div>
 
       {serverScripts.map((script) => (
-        <div key={script.id} className="bg-slate-700 rounded-lg p-2 space-y-1">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 flex-1">
-              <Code className="w-4 h-4 text-blue-400" />
-              <span className="text-white text-sm font-semibold">{script.name}</span>
+        <div key={script.id} className="bg-slate-700 rounded-lg p-2 space-y-1 group">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <Code className="w-4 h-4 text-blue-400 flex-shrink-0" />
+              <span className="text-white text-sm font-semibold truncate">{script.name}</span>
             </div>
-            <button
-              onClick={() => deleteServerScript(script.id)}
-              className="p-1 hover:bg-red-600/50 rounded"
-            >
-              <Trash2 className="w-4 h-4 text-red-400" />
-            </button>
+            <div className="flex items-center gap-1 flex-shrink-0">
+              <button
+                onClick={() => {
+                  addServerScript(`${script.name}_Child`, `-- Child Script\nprint('Child of ${script.name}')`);
+                }}
+                className="p-1 opacity-0 group-hover:opacity-100 transition hover:bg-blue-600/50 rounded"
+                title="Add child script"
+              >
+                <Plus className="w-4 h-4 text-blue-400" />
+              </button>
+              <button
+                onClick={() => deleteServerScript(script.id)}
+                className="p-1 hover:bg-red-600/50 rounded"
+              >
+                <Trash2 className="w-4 h-4 text-red-400" />
+              </button>
+            </div>
           </div>
           <p className="text-slate-300 text-xs truncate">{script.code.substring(0, 50)}...</p>
         </div>
@@ -93,13 +104,28 @@ export function PlayerGuiPanel() {
       </div>
 
       {playerGui.map((element) => (
-        <div key={element.id} className="bg-slate-700 rounded-lg p-3 space-y-2">
-          <div className="flex items-center justify-between">
+        <div key={element.id} className="bg-slate-700 rounded-lg p-3 space-y-2 group">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex-1 min-w-0">
               <p className="text-white text-sm font-semibold truncate">{element.name}</p>
               <p className="text-slate-300 text-xs">{element.type}</p>
             </div>
-            <div className="flex gap-1">
+            <div className="flex gap-1 flex-shrink-0">
+              <button
+                onClick={() => {
+                  addGuiElement({
+                    name: `${element.name}_Child`,
+                    type: 'TextLabel',
+                    position: [0, 0],
+                    size: [200, 50],
+                    properties: { text: 'Child', backgroundColor: '#FFFFFF' }
+                  });
+                }}
+                className="p-1 opacity-0 group-hover:opacity-100 transition hover:bg-green-600/50 rounded"
+                title="Add child element"
+              >
+                <Plus className="w-4 h-4 text-green-400" />
+              </button>
               <button
                 onClick={() => setEditingId(editingId === element.id ? null : element.id)}
                 className="p-1 hover:bg-blue-600/50 rounded"
@@ -185,13 +211,22 @@ export function ReplicatedStoragePanel() {
       </div>
 
       {replicatedStorage.map((data) => (
-        <div key={data.id} className="bg-slate-700 rounded-lg p-3 space-y-2">
-          <div className="flex items-center justify-between">
+        <div key={data.id} className="bg-slate-700 rounded-lg p-3 space-y-2 group">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex-1 min-w-0">
               <p className="text-white text-sm font-semibold truncate">{data.key}</p>
               <p className="text-slate-300 text-xs">{data.type}</p>
             </div>
-            <div className="flex gap-1">
+            <div className="flex gap-1 flex-shrink-0">
+              <button
+                onClick={() => {
+                  addReplicatedData(`${data.key}_Child`, { type: 'ModuleScript', code: '-- Child Module' });
+                }}
+                className="p-1 opacity-0 group-hover:opacity-100 transition hover:bg-purple-600/50 rounded"
+                title="Add child item"
+              >
+                <Plus className="w-4 h-4 text-purple-400" />
+              </button>
               <button
                 onClick={() => setEditingId(editingId === data.id ? null : data.id)}
                 className="p-1 hover:bg-blue-600/50 rounded"

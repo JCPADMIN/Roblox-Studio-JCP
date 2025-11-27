@@ -160,6 +160,18 @@ export function Explorer() {
                       <span className="text-xs text-slate-500">{getTypeLabel(obj.type)}</span>
                     </div>
                   )}
+                  
+                  {/* Plus button on hover - Roblox style */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setAddMenu({ service: `object_${obj.id}`, x: e.clientX, y: e.clientY });
+                    }}
+                    className="ml-auto opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-slate-200 flex-shrink-0"
+                    title="Add child object"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               ))}
             </div>
@@ -171,7 +183,7 @@ export function Explorer() {
               style={{ top: `${addMenu.y}px`, left: `${addMenu.x}px`, maxHeight: '400px', maxWidth: '200px' }}
               onMouseLeave={() => setAddMenu(null)}
             >
-              {addMenu.service === "workspace" && (
+              {(addMenu.service === "workspace" || addMenu.service.startsWith("object_")) && (
                 <>
                   <button onClick={() => { addObject("cube"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
                     <Box className="w-3 h-3" /> Cube
