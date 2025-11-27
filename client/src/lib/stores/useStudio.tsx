@@ -86,6 +86,8 @@ export interface World {
   thumbnail?: string;
   owner: string;
   collaborators: string[];
+  shareId?: string;
+  isPublic?: boolean;
 }
 
 const defaultSettings: WorldSettings = {
@@ -167,6 +169,8 @@ interface StudioState {
   setUIVisibility: (visibility: Partial<UIVisibility>) => void;
   addPropGroup: (parts: Array<{ type: ObjectType; position: [number, number, number]; scale: [number, number, number]; color: string; name: string }>) => void;
   setSeat: (chairId: string | null) => void;
+  generateShareId: () => string;
+  setWorldPublic: (isPublic: boolean) => void;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -593,6 +597,24 @@ export const useStudio = create<StudioState>()(
       }));
     },
 
-    setSeat: (chairId) => set({ seatedOnChairId: chairId })
+    setSeat: (chairId) => set({ seatedOnChairId: chairId }),
+    
+    generateShareId: () => {
+      const shareId = `world_${Math.random().toString(36).substring(2, 12)}`;
+      set((state) => ({
+        currentWorld: state.currentWorld 
+          ? { ...state.currentWorld, shareId }
+          : null
+      }));
+      return shareId;
+    },
+
+    setWorldPublic: (isPublic) => {
+      set((state) => ({
+        currentWorld: state.currentWorld 
+          ? { ...state.currentWorld, isPublic }
+          : null
+      }));
+    }
   }))
 );

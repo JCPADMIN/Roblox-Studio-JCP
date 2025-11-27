@@ -1,6 +1,7 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { ChevronDown, Eye, EyeOff } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, Share2 } from "lucide-react";
 import { useState } from "react";
+import { ShareDialog } from "./ShareDialog";
 
 export function MenuBar() {
   const { 
@@ -23,6 +24,7 @@ export function MenuBar() {
   const [showFileMenu, setShowFileMenu] = useState(false);
   const [showEditMenu, setShowEditMenu] = useState(false);
   const [showViewMenu, setShowViewMenu] = useState(false);
+  const [showShareDialog, setShowShareDialog] = useState(false);
 
   const handleNewWorld = () => {
     if (confirm("Create a new world? Any unsaved changes will be lost.")) {
@@ -300,6 +302,26 @@ export function MenuBar() {
           )}
         </div>
       </div>
+
+      {/* Share Button */}
+      <button
+        onClick={() => setShowShareDialog(true)}
+        className="ml-auto px-3 py-1 text-sm text-gray-300 hover:bg-gray-800 rounded transition flex items-center gap-1"
+        title="Share world"
+      >
+        <Share2 className="w-4 h-4" />
+        Share
+      </button>
+
+      {/* Share Dialog */}
+      <ShareDialog
+        isOpen={showShareDialog}
+        onClose={() => setShowShareDialog(false)}
+        worldName="My World"
+        shareId="demo-share-id-12345"
+        isPublic={false}
+        onTogglePublic={() => {}}
+      />
     </div>
   );
 }
