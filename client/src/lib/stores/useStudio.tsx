@@ -241,8 +241,8 @@ export const useStudio = create<StudioState>()(
     },
     seatedOnChairId: null,
     savedVersions: JSON.parse(localStorage.getItem('studioSavedVersions') || '[]'),
-    history: [],
-    historyIndex: -1,
+    history: [{ objects: [...defaultObjects], worldSettings: { ...defaultSettings } }],
+    historyIndex: 0,
 
     setMode: (mode) => set({ mode }),
     
@@ -275,8 +275,8 @@ export const useStudio = create<StudioState>()(
         type,
         position: spawnPos as [number, number, number],
         rotation: [0, 0, 0],
-        scale: [2, 2, 2],
-        color: "#4CAF50",
+        scale: type === "car" ? [2, 1.5, 2.5] : [2, 2, 2],
+        color: type === "car" ? "#FF0000" : "#4CAF50",
         name: `${type.charAt(0).toUpperCase() + type.slice(1)}_${Date.now()}`
       };
       set((state) => ({

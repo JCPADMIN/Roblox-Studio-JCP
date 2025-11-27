@@ -91,6 +91,8 @@ function WorldObjectMesh({ object }: { object: WorldObject }) {
         return new THREE.TorusGeometry(0.35, 0.15, 16, 32);
       case "cone":
         return new THREE.ConeGeometry(0.5, 1, 32);
+      case "car":
+        return new THREE.BoxGeometry(2, 1.2, 4);
       default:
         return new THREE.BoxGeometry(1, 1, 1);
     }
