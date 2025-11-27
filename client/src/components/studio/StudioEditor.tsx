@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import { StudioScene } from "./StudioScene";
 import { StudioToolbar } from "./StudioToolbar";
@@ -11,6 +11,7 @@ import { MenuBar } from "./MenuBar";
 import { OutputPanel } from "./OutputPanel";
 import { StatusBar } from "./StatusBar";
 import { ViewportHints } from "./ViewportHints";
+import { GuiEditorFullscreen } from "./GuiEditorFullscreen";
 import { useStudio } from "@/lib/stores/useStudio";
 
 const controls = [
@@ -26,9 +27,23 @@ const controls = [
 
 export function StudioEditor() {
   const { selectedObjectId, uiVisibility, selectObject, deleteObject, duplicateObject, copyObject, pasteObject, clipboard, setTool } = useStudio();
+  const [isGuiEditorOpen, setIsGuiEditorOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenGuiEditor = () => setIsGuiEditorOpen(true);
+    window.addEventListener("openGuiEditor", handleOpenGuiEditor);
+    return () => window.removeEventListener("openGuiEditor", handleOpenGuiEditor);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // ESC: Close GUI editor
+      if (e.key === "Escape" && isGuiEditorOpen) {
+        e.preventDefault();
+        setIsGuiEditorOpen(false);
+        return;
+      }
+
       // Ctrl/Cmd + D: Duplicate
       if ((e.ctrlKey || e.metaKey) && e.key === "d" && selectedObjectId) {
         e.preventDefault();
@@ -74,51 +89,57 @@ export function StudioEditor() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedObjectId, clipboard, selectObject, deleteObject, duplicateObject, copyObject, pasteObject, setTool]);
+  }, [selectedObjectId, clipboard, selectObject, deleteObject, duplicateObject, copyObject, pasteObject, setTool, isGuiEditorOpen]);
   
   return (
     <div className="w-full h-full flex flex-col bg-slate-900">
-      <MenuBar />
-      <StudioToolbar />
+      {isGuiEditorOpen && <GuiEditorFullscreen onClose={() => setIsGuiEditorOpen(false)} />}
       
-      <div className="flex-1 flex overflow-hidden flex-col">
-        <div className="flex-1 flex overflow-hidden">
-          {uiVisibility.explorer && <Explorer />}
-          {uiVisibility.toolbox && <StudioSidebar />}
+      {!isGuiEditorOpen && (
+        <>
+          <MenuBar />
+          <StudioToolbar />
           
-          <div className="flex-1 relative overflow-hidden">
-            <KeyboardControls map={controls}>
-              <Canvas
-                shadows
-                camera={{
-                  position: [15, 15, 15],
-                  fov: 60,
-                  near: 0.1,
-                  far: 1000
-                }}
-                gl={{
-                  antialias: true,
-                  powerPreference: "default",
-                  alpha: true
-                }}
-              >
-                <color attach="background" args={["#0f0f1e"]} />
-                <Suspense fallback={null}>
-                  <StudioScene />
-                </Suspense>
-              </Canvas>
-            </KeyboardControls>
+          <div className="flex-1 flex overflow-hidden flex-col">
+            <div className="flex-1 flex overflow-hidden">
+              {uiVisibility.explorer && <Explorer />}
+              {uiVisibility.toolbox && <StudioSidebar />}
+              
+              <div className="flex-1 relative overflow-hidden">
+                <KeyboardControls map={controls}>
+                  <Canvas
+                    shadows
+                    camera={{
+                      position: [15, 15, 15],
+                      fov: 60,
+                      near: 0.1,
+                      far: 1000
+                    }}
+                    gl={{
+                      antialias: true,
+                      powerPreference: "default",
+                      alpha: true
+                    }}
+                  >
+                    <color attach="background" args={["#0f0f1e"]} />
+                    <Suspense fallback={null}>
+                      <StudioScene />
+                    </Suspense>
+                  </Canvas>
+                </KeyboardControls>
+                
+                <ViewportHints />
+              </div>
+              
+              {selectedObjectId && uiVisibility.properties && <PropertiesPanel />}
+            </div>
             
-            <ViewportHints />
+            <OutputPanel />
+            <StatusBar />
           </div>
-          
-          {selectedObjectId && uiVisibility.properties && <PropertiesPanel />}
-        </div>
-        
-        <OutputPanel />
-        <StatusBar />
-      </div>
-      <AIAssistant />
+          <AIAssistant />
+        </>
+      )}
     </div>
   );
 }
