@@ -1,11 +1,12 @@
 import { useStudio, ImportedAsset } from "@/lib/stores/useStudio";
-import { Upload, X, Music, Box } from "lucide-react";
-import { useRef } from "react";
+import { Upload, X, Music, Box, Copy } from "lucide-react";
+import { useRef, useState } from "react";
 
 export function AssetImporter() {
-  const { importedAssets, addImportedAsset, removeImportedAsset } = useStudio();
+  const { importedAssets, addImportedAsset, removeImportedAsset, selectedObjectId, updateObject } = useStudio();
   const meshInputRef = useRef<HTMLInputElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   
   const handleMeshUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -43,6 +44,18 @@ export function AssetImporter() {
       reader.readAsDataURL(file);
     }
     if (audioInputRef.current) audioInputRef.current.value = "";
+  };
+
+  const handleMeshClick = (assetId: string) => {
+    if (selectedObjectId) {
+      updateObject(selectedObjectId, { meshAssetId: assetId });
+    }
+  };
+
+  const copyToClipboard = (id: string) => {
+    navigator.clipboard.writeText(id);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
   
   return (
@@ -89,24 +102,56 @@ export function AssetImporter() {
           <h4 className="text-xs font-semibold text-slate-400 mb-2">Imported Assets ({importedAssets.length})</h4>
           <div className="space-y-1 max-h-40 overflow-y-auto">
             {importedAssets.map((asset) => (
-              <div key={asset.id} className="flex items-center justify-between bg-slate-900 px-2 py-1.5 rounded text-xs">
-                <div className="flex items-center gap-2 min-w-0">
+              <div 
+                key={asset.id}
+                onClick={() => asset.type === "mesh" && handleMeshClick(asset.id)}
+                className={`flex items-center justify-between bg-slate-900 px-2 py-1.5 rounded text-xs cursor-pointer transition ${
+                  asset.type === "mesh" 
+                    ? "hover:bg-blue-900/40 hover:border-blue-500 border border-blue-900" 
+                    : "border border-slate-700"
+                }`}
+                title={asset.type === "mesh" && selectedObjectId ? "Click to apply to selected object" : ""}
+              >
+                <div className="flex items-center gap-2 min-w-0 flex-1">
                   {asset.type === "mesh" ? (
                     <Box className="w-3 h-3 text-blue-400 flex-shrink-0" />
                   ) : (
                     <Music className="w-3 h-3 text-purple-400 flex-shrink-0" />
                   )}
-                  <span className="text-slate-300 truncate">{asset.name}</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-slate-300 truncate">{asset.name}</span>
+                    <span className="text-slate-500 text-xs truncate font-mono">{asset.id}</span>
+                  </div>
                 </div>
-                <button
-                  onClick={() => removeImportedAsset(asset.id)}
-                  className="text-slate-500 hover:text-red-400 transition flex-shrink-0"
-                >
-                  <X className="w-3 h-3" />
-                </button>
+                <div className="flex items-center gap-1 flex-shrink-0">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      copyToClipboard(asset.id);
+                    }}
+                    className="text-slate-500 hover:text-slate-300 transition p-1"
+                    title="Copy ID"
+                  >
+                    <Copy className="w-3 h-3" />
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeImportedAsset(asset.id);
+                    }}
+                    className="text-slate-500 hover:text-red-400 transition p-1"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
+          {copiedId && (
+            <div className="mt-2 text-xs text-green-400 text-center">
+              ID copied to clipboard!
+            </div>
+          )}
         </div>
       )}
     </div>
