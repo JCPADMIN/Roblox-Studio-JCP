@@ -237,11 +237,30 @@ export const useStudio = create<StudioState>()(
     
     selectObject: (id) => set({ selectedObjectId: id }),
     
-    addObject: (type, position = [0, 5, 0]) => {
+    addObject: (type, position) => {
+      // If no position provided, calculate Roblox Studio-like spawn position
+      let spawnPos = position || [0, 5, 0];
+      
+      if (!position) {
+        get().objects;
+        // Count non-baseplate objects to offset new spawns
+        const objectCount = get().objects.filter(o => o.id !== "baseplate").length;
+        // Spread objects in a grid pattern around the origin to avoid stacking
+        const gridSize = Math.ceil(Math.sqrt(objectCount + 1));
+        const row = objectCount % gridSize;
+        const col = Math.floor(objectCount / gridSize);
+        
+        spawnPos = [
+          (row - gridSize / 2) * 4, // Spread along X axis
+          5, // Always 5 units above ground
+          (col - gridSize / 2) * 4  // Spread along Z axis
+        ];
+      }
+      
       const newObject: WorldObject = {
         id: generateId(),
         type,
-        position,
+        position: spawnPos as [number, number, number],
         rotation: [0, 0, 0],
         scale: [2, 2, 2],
         color: "#4CAF50",
