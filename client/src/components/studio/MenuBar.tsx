@@ -228,18 +228,8 @@ export function MenuBar() {
               >
                 {uiVisibility.properties ? "✓" : " "} Properties
               </button>
-              <div className="border-t border-slate-600" />
-              <button
-                onClick={() => {
-                  toggleUIVisibility("output");
-                  setShowMenu(null);
-                }}
-                className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2"
-              >
-                {uiVisibility.output ? "✓" : " "} Output
-              </button>
               <button className="w-full text-left px-4 py-2 hover:bg-slate-700 flex items-center gap-2 opacity-50 cursor-not-allowed">
-                ⌨️ Command Bar
+                ⌨️ Command Bar (Coming Soon)
               </button>
               <div className="border-t border-slate-600" />
               <button 
