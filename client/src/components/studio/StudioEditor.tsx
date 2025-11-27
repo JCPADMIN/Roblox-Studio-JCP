@@ -7,6 +7,7 @@ import { StudioSidebar } from "./StudioSidebar";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { Explorer } from "./Explorer";
 import { AIAssistant } from "./AIAssistant";
+import { MenuBar } from "./MenuBar";
 import { useStudio } from "@/lib/stores/useStudio";
 
 const controls = [
@@ -21,15 +22,16 @@ const controls = [
 ];
 
 export function StudioEditor() {
-  const { selectedObjectId } = useStudio();
+  const { selectedObjectId, uiVisibility } = useStudio();
   
   return (
     <div className="w-full h-full flex flex-col bg-slate-900">
+      <MenuBar />
       <StudioToolbar />
       
       <div className="flex-1 flex overflow-hidden">
-        <Explorer />
-        <StudioSidebar />
+        {uiVisibility.explorer && <Explorer />}
+        {uiVisibility.toolbox && <StudioSidebar />}
         
         <div className="flex-1 relative">
           <KeyboardControls map={controls}>
@@ -58,7 +60,7 @@ export function StudioEditor() {
           </div>
         </div>
         
-        {selectedObjectId && <PropertiesPanel />}
+        {selectedObjectId && uiVisibility.properties && <PropertiesPanel />}
       </div>
       <AIAssistant />
     </div>

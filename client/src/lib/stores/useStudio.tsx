@@ -522,6 +522,19 @@ export const useStudio = create<StudioState>()(
 
     setSelectedServiceTab: (tab) => {
       set({ selectedServiceTab: tab });
-    }
+    },
+
+    selectGuiElement: (id) => set({ selectedGuiElementId: id }),
+    
+    toggleUIVisibility: (panel) => set((state) => ({
+      uiVisibility: {
+        ...state.uiVisibility,
+        [panel]: !state.uiVisibility[panel]
+      }
+    })),
+    
+    setUIVisibility: (visibility) => set((state) => ({
+      uiVisibility: { ...state.uiVisibility, ...visibility }
+    }))
   }))
 );
