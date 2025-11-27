@@ -43,7 +43,7 @@ export function OutputPanel() {
   const errorCount = messages.filter((m) => m.type === "error").length;
 
   return (
-    <div className="bg-gray-800 border-t border-gray-700 flex flex-col">
+    <div className="h-32 bg-gray-850 border-t border-gray-700 flex flex-col overflow-hidden">
       <div className="h-8 flex items-center px-3 bg-gray-900 border-b border-gray-700">
         <button
           onClick={() => setExpanded(!expanded)}

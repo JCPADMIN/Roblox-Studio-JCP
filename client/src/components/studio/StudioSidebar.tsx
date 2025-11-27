@@ -1,149 +1,74 @@
-import { useStudio, ObjectType } from "@/lib/stores/useStudio";
-import { Box, Circle, Cylinder, Square, Triangle, Layers, Cone, Loader, Navigation, Donut } from "lucide-react";
+import { useStudio } from "@/lib/stores/useStudio";
+import { Box, Circle, Cylinder, Triangle, Cone, Donut, Search } from "lucide-react";
 import { useState } from "react";
 
-const shapeCategories: { category: string; shapes: { type: ObjectType; icon: any; label: string }[] }[] = [
-  {
-    category: "Basic Parts",
-    shapes: [
-      { type: "cube", icon: Box, label: "Cube" },
-      { type: "platform", icon: Square, label: "Platform" },
-      { type: "wedge", icon: Triangle, label: "Wedge" },
-      { type: "ramp", icon: Navigation, label: "Ramp" },
-    ]
-  },
-  {
-    category: "Solid Objects",
-    shapes: [
-      { type: "sphere", icon: Circle, label: "Sphere" },
-      { type: "cylinder", icon: Cylinder, label: "Cylinder" },
-      { type: "cone", icon: Cone, label: "Cone" },
-      { type: "torus", icon: Donut, label: "Torus" },
-    ]
-  },
-  {
-    category: "Special",
-    shapes: [
-      { type: "stairs", icon: Loader, label: "Stairs" },
-      { type: "spawn", icon: Circle, label: "Spawn" },
-    ]
-  },
-  {
-    category: "Organization",
-    shapes: [
-      { type: "model", icon: Box, label: "Model" },
-      { type: "folder", icon: Layers, label: "Folder" },
-    ]
-  }
+const PARTS = [
+  { type: "cube", icon: Box, label: "Part" },
+  { type: "sphere", icon: Circle, label: "Sphere" },
+  { type: "cylinder", icon: Cylinder, label: "Cylinder" },
+  { type: "wedge", icon: Triangle, label: "Wedge" },
+  { type: "cone", icon: Cone, label: "Cone" },
+  { type: "torus", icon: Donut, label: "Torus" },
 ];
 
 export function StudioSidebar() {
-  const {
-    objects,
-    selectedObjectId,
-    selectObject,
-    objectToAdd,
-    setObjectToAdd,
-    currentTool,
-    setTool,
-    addObject
-  } = useStudio();
-  
+  const { addObject } = useStudio();
   const [searchQuery, setSearchQuery] = useState("");
-  
-  const filteredObjects = objects.filter(obj => 
-    obj.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-  
-  const handleAddObject = (type: ObjectType) => {
-    setObjectToAdd(type);
-    if (currentTool !== "add") {
-      addObject(type);
-    }
+
+  const handleAddPart = (type: string) => {
+    addObject(type as any);
   };
-  
+
   return (
-    <div className="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
-      <div className="p-3 border-b border-gray-700 space-y-3">
-        <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Toolbox</h2>
-        
-        {/* Shapes organized by category */}
-        <div className="space-y-2">
-          {shapeCategories.map((category) => (
-            <div key={category.category} className="space-y-1">
-              <h3 className="text-xs text-gray-500 font-semibold uppercase tracking-wide px-1">
-                {category.category}
-              </h3>
-              <div className="grid grid-cols-4 gap-1">
-                {category.shapes.map((obj) => (
-                  <button
-                    key={obj.type}
-                    onClick={() => handleAddObject(obj.type)}
-                    className={`p-2 rounded flex flex-col items-center gap-1 transition ${
-                      objectToAdd === obj.type && currentTool === "add"
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white"
-                    }`}
-                    title={`Add ${obj.label}`}
-                  >
-                    <obj.icon className="w-4 h-4" />
-                    <span className="text-xs text-center leading-tight">{obj.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      
-      {/* Objects list separator */}
-      <div className="border-t border-gray-700/50" />
-      
-      <div className="flex-1 overflow-auto p-3 flex flex-col">
-        <div className="mb-3 space-y-2">
-          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-            <Layers className="w-3.5 h-3.5" />
-            Objects ({filteredObjects.length})
-          </h3>
+    <div className="w-56 bg-gray-800 border-r border-gray-700 flex flex-col overflow-hidden">
+      {/* Header */}
+      <div className="p-3 border-b border-gray-700 bg-gray-900">
+        <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Toolbox</h2>
+
+        {/* Search */}
+        <div className="flex items-center gap-2 px-2 py-1.5 bg-gray-700 rounded">
+          <Search className="w-3.5 h-3.5 text-gray-500" />
           <input
             type="text"
-            placeholder="Search objects..."
+            placeholder="Search assets..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+            className="flex-1 bg-transparent text-xs text-gray-300 placeholder-gray-500 outline-none"
           />
         </div>
-        <div className="space-y-0.5 flex-1 overflow-auto">
-          {filteredObjects.length === 0 ? (
-            <div className="text-xs text-gray-500 text-center py-4">
-              No objects yet
+      </div>
+
+      {/* Parts section */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="p-3 space-y-3">
+          {/* Parts category */}
+          <div>
+            <h3 className="text-xs text-gray-500 font-semibold uppercase tracking-wide px-1 mb-2">Parts</h3>
+            <div className="grid grid-cols-3 gap-2">
+              {PARTS.map((part) => {
+                const Icon = part.icon;
+                return (
+                  <button
+                    key={part.type}
+                    onClick={() => handleAddPart(part.type)}
+                    className="flex flex-col items-center gap-1 p-2 rounded bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white transition"
+                    title={`Add ${part.label}`}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span className="text-xs text-center leading-tight">{part.label}</span>
+                  </button>
+                );
+              })}
             </div>
-          ) : (
-            filteredObjects.map((obj) => {
-              const allShapes = shapeCategories.flatMap(c => c.shapes);
-              const typeInfo = allShapes.find((t) => t.type === obj.type);
-              const Icon = typeInfo?.icon || Box;
-              
-              return (
-                <button
-                  key={obj.id}
-                  onClick={() => selectObject(obj.id)}
-                  className={`w-full px-2 py-1.5 rounded flex items-center gap-2 transition text-left text-xs ${
-                    selectedObjectId === obj.id
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-300 hover:bg-gray-700/50"
-                  }`}
-                >
-                  <div
-                    className="w-3 h-3 rounded flex-shrink-0 border border-gray-600"
-                    style={{ backgroundColor: obj.color }}
-                  />
-                  <Icon className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span className="truncate flex-1">{obj.name}</span>
-                </button>
-              );
-            })
-          )}
+          </div>
+
+          {/* Effects category */}
+          <div>
+            <h3 className="text-xs text-gray-500 font-semibold uppercase tracking-wide px-1 mb-2">Effects</h3>
+            <div className="text-xs text-gray-500 text-center py-4">
+              (Effects coming soon)
+            </div>
+          </div>
         </div>
       </div>
     </div>
