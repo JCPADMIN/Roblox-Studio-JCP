@@ -63,7 +63,7 @@ export function AssetImporter() {
         <input
           ref={meshInputRef}
           type="file"
-          accept=".glb,.gltf,.obj,.fbx"
+          accept=".glb,.gltf,.obj,.fbx,.dae,.ply,.stl,.usdz,.babylon,.3ds,.step,.stp,.igs,.iges,.blend"
           onChange={handleMeshUpload}
           className="hidden"
         />
@@ -78,7 +78,7 @@ export function AssetImporter() {
         <input
           ref={audioInputRef}
           type="file"
-          accept=".mp3,.wav,.ogg,.m4a"
+          accept=".mp3,.wav,.ogg,.m4a,.flac,.aac,.wma,.ape,.alac,.aiff"
           onChange={handleAudioUpload}
           className="hidden"
         />
