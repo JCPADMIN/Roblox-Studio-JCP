@@ -27,6 +27,8 @@ const MAX_SPEED = 0.5;
 const NITRO_SPEED_BOOST = 0.15;
 const POWER_UP_COUNT = 5;
 const OBSTACLE_COUNT = 8;
+const AI_CAR_COUNT = 2;
+const AI_BASE_SPEED = 0.25;
 
 interface PowerUp {
   id: number;
@@ -37,6 +39,15 @@ interface PowerUp {
 interface Obstacle {
   id: number;
   position: [number, number, number];
+}
+
+interface AICar {
+  id: number;
+  position: [number, number, number];
+  rotation: [number, number, number];
+  speed: number;
+  targetCheckpoint: number;
+  color: string;
 }
 
 function CarGameScene() {
@@ -60,6 +71,8 @@ function CarGameScene() {
   const [nitro, setLocalNitro] = useState(100);
   const [isBoostActive, setIsBoostActive] = useState(false);
   const [score, setScore] = useState(0);
+  const [aiCars, setAICars] = useState<AICar[]>([]);
+  const aiCarsRef = useRef<THREE.Group[]>([]);
   const startTimeRef = useRef(Date.now());
   const engineSoundRef = useRef<HTMLAudioElement | null>(null);
   
@@ -95,6 +108,22 @@ function CarGameScene() {
       });
     }
     setPowerUps(newPowerUps);
+
+    // Initialize AI cars
+    const colors = ["#0099FF", "#00FF99"];
+    const newAICars: AICar[] = [];
+    for (let i = 0; i < AI_CAR_COUNT; i++) {
+      const startAngle = (i / AI_CAR_COUNT) * Math.PI * 2 + (Math.PI * 0.5);
+      newAICars.push({
+        id: i,
+        position: [Math.cos(startAngle) * TRACK_RADIUS, 1, Math.sin(startAngle) * TRACK_RADIUS],
+        rotation: [0, startAngle + Math.PI / 2, 0],
+        speed: AI_BASE_SPEED,
+        targetCheckpoint: 0,
+        color: colors[i % colors.length],
+      });
+    }
+    setAICars(newAICars);
 
     // Initialize engine sound
     engineSoundRef.current = new Audio('/sounds/hit.mp3');
@@ -220,6 +249,55 @@ function CarGameScene() {
     setGlobalLapTime(newLapTime);
     setGlobalNitro(nitro);
     setGlobalScore(score);
+
+    // Update AI cars
+    setAICars((prevAI) =>
+      prevAI.map((ai) => {
+        const targetCP = checkpoints[ai.targetCheckpoint];
+        if (!targetCP) return ai;
+
+        const cpPos = new THREE.Vector3(...targetCP.position);
+        const aiPos = new THREE.Vector3(...ai.position);
+        const dist = aiPos.distanceTo(cpPos);
+
+        let newSpeed = ai.speed;
+        let newTargetCP = ai.targetCheckpoint;
+
+        // If close to checkpoint, go to next
+        if (dist < 3) {
+          newTargetCP = (ai.targetCheckpoint + 1) % CHECKPOINTS_COUNT;
+          newSpeed = AI_BASE_SPEED + Math.random() * 0.1;
+        }
+
+        // Move toward checkpoint
+        const direction = cpPos.sub(aiPos).normalize();
+        const newPos: [number, number, number] = [
+          ai.position[0] + direction.x * newSpeed,
+          ai.position[1],
+          ai.position[2] + direction.z * newSpeed,
+        ];
+
+        // Calculate rotation
+        const newRot = Math.atan2(direction.x, direction.z);
+
+        return {
+          ...ai,
+          position: newPos,
+          rotation: [0, newRot, 0],
+          speed: newSpeed,
+          targetCheckpoint: newTargetCP,
+        };
+      })
+    );
+
+    // Render AI cars
+    aiCars.forEach((ai, idx) => {
+      if (aiCarsRef.current[idx]) {
+        aiCarsRef.current[idx].position.set(...ai.position);
+        aiCarsRef.current[idx].rotation.order = "YXZ";
+        aiCarsRef.current[idx].rotation.y = ai.rotation[1];
+      }
+    });
 
     // Check power-up collisions
     if (carRef.current) {
@@ -380,7 +458,54 @@ function CarGameScene() {
         );
       })}
 
-      {/* Car */}
+      {/* AI Cars */}
+      {aiCars.map((aiCar) => (
+        <group 
+          key={`aicar_${aiCar.id}`} 
+          ref={(el) => {
+            if (el) aiCarsRef.current[aiCar.id] = el;
+          }} 
+          castShadow
+        >
+          {/* Body */}
+          <mesh position={[0, 0, 0]} castShadow receiveShadow>
+            <boxGeometry args={[1.6, 0.8, 3.5]} />
+            <meshStandardMaterial color={aiCar.color} />
+          </mesh>
+
+          {/* Cabin */}
+          <mesh position={[0, 0.5, -0.2]} castShadow receiveShadow>
+            <boxGeometry args={[1.3, 0.7, 1.2]} />
+            <meshStandardMaterial color={aiCar.color} />
+          </mesh>
+
+          {/* Windows */}
+          <mesh position={[0, 0.8, -0.2]} receiveShadow>
+            <boxGeometry args={[1.1, 0.4, 1]} />
+            <meshStandardMaterial color="#87CEEB" transparent opacity={0.5} />
+          </mesh>
+
+          {/* Wheels */}
+          <mesh position={[-0.7, -0.4, -0.9]} castShadow>
+            <cylinderGeometry args={[0.35, 0.35, 0.25, 16]} />
+            <meshStandardMaterial color="#222222" />
+          </mesh>
+          <mesh position={[0.7, -0.4, -0.9]} castShadow>
+            <cylinderGeometry args={[0.35, 0.35, 0.25, 16]} />
+            <meshStandardMaterial color="#222222" />
+          </mesh>
+          <mesh position={[-0.7, -0.4, 0.9]} castShadow>
+            <cylinderGeometry args={[0.4, 0.4, 0.3, 16]} />
+            <meshStandardMaterial color="#111111" />
+          </mesh>
+          <mesh position={[0.7, -0.4, 0.9]} castShadow>
+            <cylinderGeometry args={[0.4, 0.4, 0.3, 16]} />
+            <meshStandardMaterial color="#111111" />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Player Car */}
       <group ref={carRef} castShadow>
         {/* Body */}
         <mesh position={[0, 0, 0]} castShadow receiveShadow>
