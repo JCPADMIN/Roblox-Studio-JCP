@@ -1,6 +1,6 @@
-import { useRef, useEffect, useMemo } from "react";
+import { useRef, useEffect, useMemo, Suspense } from "react";
 import { useThree } from "@react-three/fiber";
-import { OrbitControls, Grid, TransformControls, Sky } from "@react-three/drei";
+import { OrbitControls, Grid, TransformControls, Sky, useTexture } from "@react-three/drei";
 import { useStudio, WorldObject, SkyboxType } from "@/lib/stores/useStudio";
 import * as THREE from "three";
 
