@@ -25,15 +25,14 @@ export function generateSurvivalGame(): WorldObject[] {
     {id: 'shelter_right', type: 'cube', position: [39, 2, 35], rotation: [0, 0, 0], scale: [1, 4, 8], color: '#9d7f6c', name: 'Shelter Right Wall', anchored: true},
     {id: 'shelter_back', type: 'cube', position: [35, 2, 31], rotation: [0, 0, 0], scale: [8, 4, 1], color: '#9d7f6c', name: 'Shelter Back Wall', anchored: true},
     {id: 'roof', type: 'wedge', position: [35, 4.5, 35], rotation: [0, 0, 0], scale: [8.5, 2, 8.5], color: '#7d5d52', name: 'Roof', anchored: true},
-    // Door entrance to shelter - large visible frames
-    {id: 'door_frame_left', type: 'cube', position: [30.5, 2, 39], rotation: [0, 0, 0], scale: [0.5, 3, 1], color: '#5d3e2f', name: 'Door Frame Left', anchored: true},
-    {id: 'door_frame_right', type: 'cube', position: [39.5, 2, 39], rotation: [0, 0, 0], scale: [0.5, 3, 1], color: '#5d3e2f', name: 'Door Frame Right', anchored: true},
-    {id: 'door_top', type: 'cube', position: [35, 3.9, 39], rotation: [0, 0, 0], scale: [9.5, 0.5, 1], color: '#5d3e2f', name: 'Door Top', anchored: true},
-    {id: 'door_bottom', type: 'cube', position: [35, 0.5, 39], rotation: [0, 0, 0], scale: [9.5, 0.5, 1], color: '#5d3e2f', name: 'Door Bottom', anchored: true},
-    {id: 'door', type: 'cube', position: [35, 2, 39.3], rotation: [0, 0, 0], scale: [8.5, 2.5, 0.3], color: '#6b4423', name: 'Door', anchored: true},
-    // Bed inside shelter - wooden bed
-    {id: 'bed', type: 'cube', position: [35, 1.5, 33], rotation: [0, 0, 0], scale: [3, 1.2, 5], color: '#6b4423', name: 'Bed', anchored: true},
-    {id: 'bed_pillow', type: 'cube', position: [35, 2.1, 30.5], rotation: [0, 0, 0], scale: [3, 0.8, 1.2], color: '#f5deb3', name: 'Pillow', anchored: true},
+    // Door entrance to shelter - large visible frames (open front, no blocking door)
+    {id: 'door_frame_left', type: 'cube', position: [30.5, 2, 37.5], rotation: [0, 0, 0], scale: [0.5, 3.5, 0.8], color: '#5d3e2f', name: 'Door Frame Left', anchored: true},
+    {id: 'door_frame_right', type: 'cube', position: [39.5, 2, 37.5], rotation: [0, 0, 0], scale: [0.5, 3.5, 0.8], color: '#5d3e2f', name: 'Door Frame Right', anchored: true},
+    {id: 'door_top', type: 'cube', position: [35, 3.9, 37.5], rotation: [0, 0, 0], scale: [9.5, 0.5, 0.8], color: '#5d3e2f', name: 'Door Top', anchored: true},
+    {id: 'door_bottom', type: 'cube', position: [35, 0.5, 37.5], rotation: [0, 0, 0], scale: [9.5, 0.5, 0.8], color: '#5d3e2f', name: 'Door Bottom', anchored: true},
+    // Bed inside shelter - wooden bed (moved back, smaller)
+    {id: 'bed', type: 'cube', position: [35, 1.5, 30], rotation: [0, 0, 0], scale: [2.5, 1, 3.5], color: '#6b4423', name: 'Bed', anchored: true},
+    {id: 'bed_pillow', type: 'cube', position: [35, 2, 28.5], rotation: [0, 0, 0], scale: [2.5, 0.6, 0.8], color: '#f5deb3', name: 'Pillow', anchored: true},
     // Rocks and boulders - slate gray
     {id: 'rock1', type: 'cube', position: [-30, 0.8, 0], rotation: [0, 0, 0], scale: [3, 1.5, 3], color: '#5a6c7d', name: 'Rock 1', anchored: true},
     {id: 'rock2', type: 'cube', position: [30, 0.8, 0], rotation: [0, 0, 0], scale: [3, 1.5, 3], color: '#5a6c7d', name: 'Rock 2', anchored: true},
