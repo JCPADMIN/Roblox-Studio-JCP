@@ -3,7 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 
 export type AppMode = "home" | "studio" | "play" | "gallery" | "games" | "profile";
 export type Tool = "select" | "move" | "rotate" | "scale" | "add";
-export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge" | "ramp" | "stairs" | "arch" | "spawn" | "torus" | "cone" | "model";
+export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge" | "ramp" | "stairs" | "arch" | "spawn" | "torus" | "cone" | "model" | "seat" | "driverSeat" | "wheel" | "engine" | "door";
 
 export interface ImportedAsset {
   id: string;
@@ -31,6 +31,9 @@ export interface WorldObject {
   roughness?: number;
   metalness?: number;
   canCollide?: boolean;
+  vehicleType?: string;
+  isOccupied?: boolean;
+  occupiedBy?: string;
 }
 
 export interface ServerScript {
@@ -222,7 +225,12 @@ export const useStudio = create<StudioState>()(
         spawn: [1, 0.1, 1],
         torus: [2, 2, 2],
         cone: [2, 3, 2],
-        model: [2, 2, 2]
+        model: [2, 2, 2],
+        seat: [1, 1, 1],
+        driverSeat: [1, 1, 1],
+        wheel: [1.2, 0.6, 1.2],
+        engine: [1.2, 1, 1.5],
+        door: [0.8, 1.5, 0.2]
       };
       
       const newObject: WorldObject = {

@@ -20,10 +20,15 @@ export function Explorer() {
       case "ramp":
       case "stairs":
       case "arch":
+      case "seat":
+      case "driverSeat":
+      case "door":
+      case "engine":
         return <Box className="w-3.5 h-3.5 flex-shrink-0" />;
       case "sphere":
       case "cone":
       case "spawn":
+      case "wheel":
         return <Circle className="w-3.5 h-3.5 flex-shrink-0" />;
       case "cylinder":
       case "torus":
@@ -45,7 +50,12 @@ export function Explorer() {
       ramp: "Ramp",
       stairs: "Stairs",
       arch: "Arch",
-      spawn: "SpawnLocation"
+      spawn: "SpawnLocation",
+      seat: "Seat",
+      driverSeat: "DriverSeat",
+      wheel: "Wheel",
+      engine: "Engine",
+      door: "Door"
     };
     return labels[type] || type;
   };
@@ -190,6 +200,22 @@ export function Explorer() {
                   </button>
                   <button onClick={() => { addObject("spawn"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
                     <Circle className="w-3 h-3" /> SpawnLocation
+                  </button>
+                  <div className="border-t border-slate-600" />
+                  <button onClick={() => { addObject("driverSeat"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Driver Seat
+                  </button>
+                  <button onClick={() => { addObject("seat"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Seat
+                  </button>
+                  <button onClick={() => { addObject("wheel"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Circle className="w-3 h-3" /> Wheel
+                  </button>
+                  <button onClick={() => { addObject("engine"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Engine
+                  </button>
+                  <button onClick={() => { addObject("door"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Door
                   </button>
                 </>
               )}

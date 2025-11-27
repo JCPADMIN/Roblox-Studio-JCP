@@ -75,6 +75,16 @@ function ObjectGeometry({ type }: { type: string }) {
       return <torusGeometry args={[0.35, 0.15, 16, 32]} />;
     case "cone":
       return <coneGeometry args={[0.5, 1, 32]} />;
+    case "seat":
+      return <boxGeometry args={[0.6, 0.8, 0.6]} />;
+    case "driverSeat":
+      return <boxGeometry args={[0.6, 0.8, 0.6]} />;
+    case "wheel":
+      return <cylinderGeometry args={[0.5, 0.5, 0.3, 32]} />;
+    case "engine":
+      return <boxGeometry args={[0.8, 0.6, 1.2]} />;
+    case "door":
+      return <boxGeometry args={[0.4, 1.2, 0.1]} />;
     default:
       return <boxGeometry args={[1, 1, 1]} />;
   }
@@ -109,10 +119,10 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
         <ObjectGeometry type={object.type} />
         <meshStandardMaterial 
           color={object.color} 
-          emissive={isSelected ? "#0066ff" : (object.type === "spawn" ? object.color : undefined)}
-          emissiveIntensity={isSelected ? 0.3 : (object.type === "spawn" ? 0.3 : 0)}
+          emissive={isSelected ? "#0066ff" : (object.type === "spawn" ? object.color : (object.type === "driverSeat" ? "#ff6600" : undefined))}
+          emissiveIntensity={isSelected ? 0.3 : (["spawn", "driverSeat"].includes(object.type) ? 0.3 : 0)}
           roughness={object.roughness ?? 0.7}
-          metalness={object.metalness ?? (object.type === "spawn" ? 0.3 : 0)}
+          metalness={object.metalness ?? (object.type === "spawn" ? 0.3 : (object.type === "wheel" ? 0.8 : 0))}
           transparent={object.transparency ? object.transparency > 0 : false}
           opacity={1 - (object.transparency ?? 0)}
         />
