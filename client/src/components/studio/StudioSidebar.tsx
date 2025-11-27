@@ -1,5 +1,5 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { Box, Circle, Cylinder, Triangle, Cone, Donut, Library } from "lucide-react";
+import { Box, Circle, Cylinder, Triangle, Cone, Donut, Library, Package, Folder } from "lucide-react";
 import { useState } from "react";
 import { PropLibrary } from "./PropLibrary";
 
@@ -10,6 +10,8 @@ const PARTS = [
   { type: "wedge", icon: Triangle, label: "Wedge" },
   { type: "cone", icon: Cone, label: "Cone" },
   { type: "torus", icon: Donut, label: "Torus" },
+  { type: "model", icon: Package, label: "Model" },
+  { type: "folder", icon: Folder, label: "Folder" },
 ];
 
 export function StudioSidebar() {
@@ -49,9 +51,9 @@ export function StudioSidebar() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-800">
         {activeTab === "basic" ? (
-          <div className="overflow-y-auto h-full">
+          <div className="h-full">
             <div className="p-3 space-y-3">
               {/* Parts category */}
               <div>
@@ -60,15 +62,24 @@ export function StudioSidebar() {
                   {PARTS.map((part) => {
                     const Icon = part.icon;
                     return (
-                      <button
-                        key={part.type}
-                        onClick={() => handleAddPart(part.type)}
-                        className="flex flex-col items-center gap-1 p-2 rounded bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white transition"
-                        title={`Add ${part.label}`}
-                      >
-                        <Icon className="w-5 h-5" />
-                        <span className="text-xs text-center leading-tight">{part.label}</span>
-                      </button>
+                      <div key={part.type} className="relative group">
+                        <button
+                          onClick={() => handleAddPart(part.type)}
+                          className="w-full flex flex-col items-center gap-1 p-2 rounded bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white transition"
+                          title={`Add ${part.label}`}
+                        >
+                          <Icon className="w-5 h-5" />
+                          <span className="text-xs text-center leading-tight">{part.label}</span>
+                        </button>
+                        {/* Plus button */}
+                        <button
+                          onClick={() => handleAddPart(part.type)}
+                          className="absolute -top-2 -right-2 bg-blue-600 hover:bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold opacity-0 group-hover:opacity-100 transition"
+                          title={`Quick add ${part.label}`}
+                        >
+                          +
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
