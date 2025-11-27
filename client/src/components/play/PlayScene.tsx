@@ -405,6 +405,9 @@ export function PlayScene() {
 
   const [, getKeys] = useKeyboardControls();
   const { setLookDelta } = useMobileCamera();
+  
+  const enemyRefs = useRef<{[key: string]: {pos: THREE.Vector3, vel: THREE.Vector3, lastDamageTime: number}}>({});
+  const lastEnemyDamageTime = useRef(0);
 
   const getObjectAABB = (obj: WorldObject) => {
     const sx = obj.scale[0] / 2;
@@ -646,6 +649,62 @@ export function PlayScene() {
           addNotification(100, window.innerWidth / 2, window.innerHeight / 2 - 40);
           console.log('Slept! Health, food, and stamina restored.');
         }
+      }
+
+      // Enemy AI and damage logic
+      if (obj.name?.startsWith('Enemy')) {
+        if (!enemyRefs.current[obj.id]) {
+          enemyRefs.current[obj.id] = {
+            pos: new THREE.Vector3(obj.position[0], obj.position[1], obj.position[2]),
+            vel: new THREE.Vector3(0, 0, 0),
+            lastDamageTime: 0
+          };
+        }
+
+        const enemy = enemyRefs.current[obj.id];
+        const distToPlayer = Math.sqrt(
+          (newX - enemy.pos.x) ** 2 +
+          (newY - enemy.pos.y) ** 2 +
+          (newZ - enemy.pos.z) ** 2
+        );
+
+        // Damage player if too close
+        if (distToPlayer < 1.5) {
+          const now = Date.now();
+          if (now - enemy.lastDamageTime > 1000) {
+            updateHealth(-10);
+            enemy.lastDamageTime = now;
+            addNotification(-10, window.innerWidth / 2, window.innerHeight / 2);
+            console.log('Enemy hit! Health reduced.');
+          }
+        }
+
+        // Simple AI: move toward player
+        const dirX = newX - enemy.pos.x;
+        const dirZ = newZ - enemy.pos.z;
+        const dist = Math.sqrt(dirX * dirX + dirZ * dirZ);
+        if (dist > 0.5) {
+          const norm = 3 / dist;
+          enemy.vel.x = dirX * norm;
+          enemy.vel.z = dirZ * norm;
+        }
+
+        // Apply gravity
+        enemy.vel.y += gravity * dt;
+
+        // Simple ground collision for enemy
+        let enemyY = enemy.pos.y + enemy.vel.y * dt;
+        if (enemyY <= 1) {
+          enemyY = 1;
+          enemy.vel.y = 0;
+        }
+
+        enemy.pos.x += enemy.vel.x * dt;
+        enemy.pos.z += enemy.vel.z * dt;
+        enemy.pos.y = enemyY;
+
+        // Update object position for rendering
+        updateObject(obj.id, { position: [enemy.pos.x, enemy.pos.y, enemy.pos.z] as [number, number, number] });
       }
 
       // Coin collection logic

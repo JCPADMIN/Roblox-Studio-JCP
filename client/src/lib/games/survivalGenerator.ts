@@ -37,8 +37,10 @@ export function generateSurvivalGame(): WorldObject[] {
     {id: 'rock1', type: 'cube', position: [-30, 0.8, 0], rotation: [0, 0, 0], scale: [3, 1.5, 3], color: '#5a6c7d', name: 'Rock 1', anchored: true},
     {id: 'rock2', type: 'cube', position: [30, 0.8, 0], rotation: [0, 0, 0], scale: [3, 1.5, 3], color: '#5a6c7d', name: 'Rock 2', anchored: true},
     {id: 'rock3', type: 'cube', position: [0, 0.6, -50], rotation: [0, 0, 0], scale: [5, 2, 3], color: '#4a5c6d', name: 'Large Boulder', anchored: true},
-    // Enemy placeholder - deep red
-    {id: 'enemy1', type: 'sphere', position: [50, 1.5, -50], rotation: [0, 0, 0], scale: [1, 2, 1], color: '#9d1f2c', name: 'Enemy (Placeholder)', anchored: true}
+    // Enemies - look like players but hostile
+    {id: 'enemy1', type: 'spawn', position: [20, 1, 15], rotation: [0, 0, 0], scale: [0.3, 0.3, 0.3], color: '#ff0000', name: 'Enemy1', anchored: true},
+    {id: 'enemy2', type: 'spawn', position: [-25, 1, -20], rotation: [0, 0, 0], scale: [0.3, 0.3, 0.3], color: '#ff0000', name: 'Enemy2', anchored: true},
+    {id: 'enemy3', type: 'spawn', position: [10, 1, -50], rotation: [0, 0, 0], scale: [0.3, 0.3, 0.3], color: '#ff0000', name: 'Enemy3', anchored: true}
   ];
   return objects;
 }
