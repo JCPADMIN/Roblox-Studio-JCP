@@ -192,11 +192,11 @@ const defaultObjects: WorldObject[] = [
   {
     id: generateId(),
     type: "platform",
-    position: [0, -5, 0],
+    position: [0, 0, 0],
     rotation: [0, 0, 0],
-    scale: [200, 1, 200],
-    color: "#8B7355",
-    name: "Ground",
+    scale: [256, 10, 256],
+    color: "#BFBFBF",
+    name: "Baseplate",
     anchored: true
   }
 ];
