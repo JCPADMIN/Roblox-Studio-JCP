@@ -119,8 +119,8 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
         <ObjectGeometry type={object.type} />
         <meshStandardMaterial 
           color={object.color} 
-          emissive={isSelected ? "#0066ff" : (object.type === "spawn" ? object.color : (object.type === "driverSeat" ? "#ff6600" : undefined))}
-          emissiveIntensity={isSelected ? 0.3 : (["spawn", "driverSeat"].includes(object.type) ? 0.3 : 0)}
+          emissive={isSelected ? "#0088ff" : (object.type === "spawn" ? object.color : (object.type === "driverSeat" ? "#ff6600" : undefined))}
+          emissiveIntensity={isSelected ? 0.5 : (["spawn", "driverSeat"].includes(object.type) ? 0.3 : 0)}
           roughness={object.roughness ?? 0.7}
           metalness={object.metalness ?? (object.type === "spawn" ? 0.3 : (object.type === "wheel" ? 0.8 : 0))}
           transparent={object.transparency ? object.transparency > 0 : false}
@@ -154,24 +154,34 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
       
       {isSelected && (
         <>
-          {/* Wireframe outline */}
+          {/* Thick cyan wireframe outline - outer glow */}
           <mesh
             position={object.position}
             rotation={object.type === "ramp" ? rampRotation : rotation}
-            scale={object.scale.map(s => s * 1.05) as [number, number, number]}
+            scale={object.scale.map(s => s * 1.15) as [number, number, number]}
           >
             <ObjectGeometry type={object.type} />
-            <meshBasicMaterial color="#00ddff" wireframe transparent opacity={0.8} />
+            <meshBasicMaterial color="#00ffff" wireframe transparent opacity={0.9} />
           </mesh>
           
-          {/* Selection box edges */}
+          {/* Medium cyan outline */}
+          <mesh
+            position={object.position}
+            rotation={object.type === "ramp" ? rampRotation : rotation}
+            scale={object.scale.map(s => s * 1.08) as [number, number, number]}
+          >
+            <ObjectGeometry type={object.type} />
+            <meshBasicMaterial color="#0099ff" wireframe transparent opacity={0.6} />
+          </mesh>
+          
+          {/* Bright selection edges box */}
           <mesh
             position={object.position}
             rotation={object.type === "ramp" ? rampRotation : rotation}
             scale={object.scale}
           >
-            <boxGeometry args={[1.02, 1.02, 1.02]} />
-            <meshBasicMaterial color="#00ff00" wireframe transparent opacity={0.3} />
+            <boxGeometry args={[1.01, 1.01, 1.01]} />
+            <meshBasicMaterial color="#00ffff" wireframe transparent opacity={0.5} />
           </mesh>
         </>
       )}
