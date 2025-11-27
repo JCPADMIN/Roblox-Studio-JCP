@@ -24,36 +24,7 @@ export function AIAssistant() {
 
   const executeAICommand = (response: any) => {
     try {
-      // Execute any commands returned by AI
-      if (response.commands && Array.isArray(response.commands)) {
-        response.commands.forEach((cmd: any) => {
-          try {
-            switch(cmd.type) {
-              case 'addObject':
-                if (cmd.objectType && cmd.position) {
-                  addObject(cmd.objectType, cmd.position);
-                }
-                break;
-              case 'updateObject':
-                if (selectedObject && cmd.updates) {
-                  updateObject(selectedObject.id, cmd.updates);
-                }
-                break;
-              case 'addProp':
-                console.log('Adding prop:', cmd.propName);
-                break;
-              case 'updateLighting':
-                if (cmd.settings) {
-                  updateWorldSettings(cmd.settings);
-                }
-                break;
-            }
-          } catch (error) {
-            console.error('Error executing AI command:', error);
-          }
-        });
-      }
-      
+      // DISABLED: AI command execution removed due to instability
       // Apply script if generated and object is selected
       if (response.code && selectedObject) {
         const applyCode = confirm(`\nGenerated Lua code. Apply to ${selectedObject.name}?`);

@@ -103,7 +103,9 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
     selectObject(object.id);
   };
   
-  const rotation = object.rotation.map(r => r * Math.PI / 180) as [number, number, number];
+  const rotation = (object.rotation && object.rotation.length === 3)
+    ? object.rotation.map(r => r * Math.PI / 180) as [number, number, number]
+    : [0, 0, 0] as [number, number, number];
   
   const rampRotation: [number, number, number] = object.type === "ramp" 
     ? [rotation[0] - Math.PI / 6, rotation[1], rotation[2]]

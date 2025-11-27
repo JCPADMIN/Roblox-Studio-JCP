@@ -39,25 +39,31 @@ export function StatusBar() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-slate-500">Pos:</span>
-            <span className="text-slate-300 font-mono text-xs">
-              ({selectedObject.position[0].toFixed(1)},
-              {selectedObject.position[1].toFixed(1)},
-              {selectedObject.position[2].toFixed(1)})
-            </span>
-          </div>
+          {selectedObject.position && selectedObject.position.length === 3 && (
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500">Pos:</span>
+              <span className="text-slate-300 font-mono text-xs">
+                ({selectedObject.position[0]?.toFixed(1) ?? '0'},
+                {selectedObject.position[1]?.toFixed(1) ?? '0'},
+                {selectedObject.position[2]?.toFixed(1) ?? '0'})
+              </span>
+            </div>
+          )}
 
-          <div className="w-px h-3.5 bg-slate-700" />
+          {selectedObject.scale && selectedObject.scale.length === 3 && (
+            <>
+              <div className="w-px h-3.5 bg-slate-700" />
 
-          <div className="flex items-center gap-2">
-            <span className="text-slate-500">Size:</span>
-            <span className="text-slate-300 font-mono text-xs">
-              {(selectedObject.scale[0] * 2).toFixed(1)} ×
-              {(selectedObject.scale[1] * 2).toFixed(1)} ×
-              {(selectedObject.scale[2] * 2).toFixed(1)}
-            </span>
-          </div>
+              <div className="flex items-center gap-2">
+                <span className="text-slate-500">Size:</span>
+                <span className="text-slate-300 font-mono text-xs">
+                  {((selectedObject.scale[0] ?? 1) * 2).toFixed(1)} ×
+                  {((selectedObject.scale[1] ?? 1) * 2).toFixed(1)} ×
+                  {((selectedObject.scale[2] ?? 1) * 2).toFixed(1)}
+                </span>
+              </div>
+            </>
+          )}
         </>
       )}
 
