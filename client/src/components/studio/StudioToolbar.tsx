@@ -135,16 +135,6 @@ export function StudioToolbar() {
     alert("Share code copied to clipboard!");
   };
   
-  const handleShare = () => {
-    const code = exportWorldAsJson();
-    setShareCode(code);
-    setShowShareDialog(true);
-  };
-  
-  const copyShareCode = () => {
-    navigator.clipboard.writeText(shareCode);
-  };
-  
   const tools = [
     { id: "select", icon: MousePointer, label: "Select (V)" },
     { id: "move", icon: Move, label: "Move (G)" },
