@@ -34,6 +34,10 @@ export interface WorldObject {
   vehicleType?: string;
   isOccupied?: boolean;
   occupiedBy?: string;
+  velocity?: [number, number, number];
+  mass?: number;
+  elasticity?: number;
+  friction?: number;
 }
 
 export interface ServerScript {
