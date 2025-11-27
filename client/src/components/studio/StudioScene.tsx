@@ -73,6 +73,10 @@ function ObjectGeometry({ type }: { type: string }) {
       return <cylinderGeometry args={[0.5, 0.5, 0.1, 32]} />;
     case "torus":
       return <torusGeometry args={[0.35, 0.15, 16, 32]} />;
+    case "model":
+      return <boxGeometry args={[1, 1, 1]} />;
+    case "folder":
+      return <boxGeometry args={[0.5, 0.5, 0.5]} />;
     case "cone":
       return <coneGeometry args={[0.5, 1, 32]} />;
     case "seat":

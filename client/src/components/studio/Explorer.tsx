@@ -24,15 +24,19 @@ export function Explorer() {
       case "driverSeat":
       case "door":
       case "engine":
-        return <Box className="w-3.5 h-3.5 flex-shrink-0" />;
+        return <Box className="w-3.5 h-3.5 flex-shrink-0 text-amber-400" />;
       case "sphere":
       case "cone":
       case "spawn":
       case "wheel":
-        return <Circle className="w-3.5 h-3.5 flex-shrink-0" />;
+        return <Circle className="w-3.5 h-3.5 flex-shrink-0 text-cyan-400" />;
       case "cylinder":
       case "torus":
-        return <Package className="w-3.5 h-3.5 flex-shrink-0" />;
+        return <Package className="w-3.5 h-3.5 flex-shrink-0 text-orange-400" />;
+      case "model":
+        return <Package className="w-3.5 h-3.5 flex-shrink-0 text-purple-400" />;
+      case "folder":
+        return <LayoutGrid className="w-3.5 h-3.5 flex-shrink-0 text-blue-400" />;
       default:
         return <Box className="w-3.5 h-3.5 flex-shrink-0" />;
     }
@@ -55,7 +59,9 @@ export function Explorer() {
       driverSeat: "DriverSeat",
       wheel: "Wheel",
       engine: "Engine",
-      door: "Door"
+      door: "Door",
+      model: "Model",
+      folder: "Folder"
     };
     return labels[type] || type;
   };

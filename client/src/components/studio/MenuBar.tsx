@@ -342,11 +342,23 @@ export function MenuBar() {
               <div className="sticky top-24 bg-slate-900 px-4 py-1 text-xs font-bold text-slate-400 uppercase">
                 Organization
               </div>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm">
-                🖼️ Model
+              <button
+                onClick={() => {
+                  addObject("model");
+                  setShowMenu(null);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm"
+              >
+                📦 Model
               </button>
-              <button className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm">
-                🎯 Folder
+              <button
+                onClick={() => {
+                  addObject("folder");
+                  setShowMenu(null);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-slate-700 text-sm"
+              >
+                📁 Folder
               </button>
             </div>
           )}

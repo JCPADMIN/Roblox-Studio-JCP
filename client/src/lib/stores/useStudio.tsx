@@ -3,7 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 
 export type AppMode = "home" | "studio" | "play" | "gallery" | "games" | "profile";
 export type Tool = "select" | "move" | "rotate" | "scale" | "add";
-export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge" | "ramp" | "stairs" | "arch" | "spawn" | "torus" | "cone" | "model" | "seat" | "driverSeat" | "wheel" | "engine" | "door";
+export type ObjectType = "cube" | "sphere" | "cylinder" | "platform" | "wedge" | "ramp" | "stairs" | "arch" | "spawn" | "torus" | "cone" | "model" | "folder" | "seat" | "driverSeat" | "wheel" | "engine" | "door";
 
 export interface ImportedAsset {
   id: string;
@@ -230,6 +230,7 @@ export const useStudio = create<StudioState>()(
         torus: [2, 2, 2],
         cone: [2, 3, 2],
         model: [2, 2, 2],
+        folder: [1, 1, 1],
         seat: [1, 1, 1],
         driverSeat: [1, 1, 1],
         wheel: [1.2, 0.6, 1.2],

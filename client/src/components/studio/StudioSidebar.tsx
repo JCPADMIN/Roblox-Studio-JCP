@@ -27,6 +27,13 @@ const shapeCategories: { category: string; shapes: { type: ObjectType; icon: any
       { type: "stairs", icon: Loader, label: "Stairs" },
       { type: "spawn", icon: Circle, label: "Spawn" },
     ]
+  },
+  {
+    category: "Organization",
+    shapes: [
+      { type: "model", icon: Box, label: "Model" },
+      { type: "folder", icon: Layers, label: "Folder" },
+    ]
   }
 ];
 
