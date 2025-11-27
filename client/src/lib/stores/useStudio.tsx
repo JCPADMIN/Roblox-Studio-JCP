@@ -199,7 +199,8 @@ export const useStudio = create<StudioState>()(
         arch: [4, 4, 1],
         spawn: [1, 0.1, 1],
         torus: [2, 2, 2],
-        cone: [2, 3, 2]
+        cone: [2, 3, 2],
+        model: [2, 2, 2]
       };
       
       const newObject: WorldObject = {

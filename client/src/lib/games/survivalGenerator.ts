@@ -12,17 +12,21 @@ export function generateSurvivalGame(): WorldObject[] {
     {id: 'tree5', type: 'cylinder', position: [-35, 3, -20], rotation: [0, 0, 0], scale: [1.2, 5, 1.2], color: '#6f5437', name: 'Tree 5', anchored: true},
     {id: 'tree6', type: 'cylinder', position: [40, 3, 20], rotation: [0, 0, 0], scale: [1.2, 5, 1.2], color: '#6f5437', name: 'Tree 6', anchored: true},
     // Food sources - realistic berry bushes
-    {id: 'food1', type: 'model', position: [-18, 1, -28], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], model: '/geometries/berry-bush.glb', name: 'Berry Bush 1', anchored: true},
-    {id: 'food2', type: 'model', position: [8, 1, -42], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], model: '/geometries/berry-bush.glb', name: 'Berry Bush 2', anchored: true},
-    {id: 'food3', type: 'model', position: [22, 1, -32], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], model: '/geometries/berry-bush.glb', name: 'Berry Bush 3', anchored: true},
-    {id: 'food4', type: 'model', position: [-25, 1, 5], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], model: '/geometries/berry-bush.glb', name: 'Berry Bush 4', anchored: true},
-    {id: 'food5', type: 'model', position: [15, 1, 25], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], model: '/geometries/berry-bush.glb', name: 'Berry Bush 5', anchored: true},
+    {id: 'food1', type: 'model', position: [-18, 1, -28], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], color: '', model: '/geometries/berry-bush.glb', name: 'Berry Bush 1', anchored: true},
+    {id: 'food2', type: 'model', position: [8, 1, -42], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], color: '', model: '/geometries/berry-bush.glb', name: 'Berry Bush 2', anchored: true},
+    {id: 'food3', type: 'model', position: [22, 1, -32], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], color: '', model: '/geometries/berry-bush.glb', name: 'Berry Bush 3', anchored: true},
+    {id: 'food4', type: 'model', position: [-25, 1, 5], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], color: '', model: '/geometries/berry-bush.glb', name: 'Berry Bush 4', anchored: true},
+    {id: 'food5', type: 'model', position: [15, 1, 25], rotation: [0, 0, 0], scale: [1.2, 1.2, 1.2], color: '', model: '/geometries/berry-bush.glb', name: 'Berry Bush 5', anchored: true},
     // Water sources - deep blue
     {id: 'water', type: 'cube', position: [-35, 0.5, 20], rotation: [0, 0, 0], scale: [15, 0.5, 15], color: '#2a5f7f', name: 'Water Source', anchored: true},
     {id: 'water2', type: 'cube', position: [35, 0.5, -25], rotation: [0, 0, 0], scale: [12, 0.5, 12], color: '#2d5a7b', name: 'Pond', anchored: true},
     // Shelter - warm wood
     {id: 'shelter', type: 'cube', position: [35, 2, 35], rotation: [0, 0, 0], scale: [8, 4, 8], color: '#9d7f6c', name: 'Shelter', anchored: true},
     {id: 'roof', type: 'wedge', position: [35, 4.5, 35], rotation: [0, 0, 0], scale: [8.5, 2, 8.5], color: '#7d5d52', name: 'Roof', anchored: true},
+    // Door entrance to shelter
+    {id: 'door_frame_left', type: 'cube', position: [31, 2, 39.2], rotation: [0, 0, 0], scale: [0.4, 2.5, 0.5], color: '#5d3e2f', name: 'Door Frame', anchored: true},
+    {id: 'door_frame_right', type: 'cube', position: [39, 2, 39.2], rotation: [0, 0, 0], scale: [0.4, 2.5, 0.5], color: '#5d3e2f', name: 'Door Frame', anchored: true},
+    {id: 'door_top', type: 'cube', position: [35, 3.7, 39.2], rotation: [0, 0, 0], scale: [8, 0.4, 0.5], color: '#5d3e2f', name: 'Door Top', anchored: true},
     // Bed inside shelter - wooden bed
     {id: 'bed', type: 'cube', position: [35, 1.5, 33], rotation: [0, 0, 0], scale: [3, 1.2, 5], color: '#6b4423', name: 'Bed', anchored: true},
     {id: 'bed_pillow', type: 'cube', position: [35, 2.1, 30.5], rotation: [0, 0, 0], scale: [3, 0.8, 1.2], color: '#f5deb3', name: 'Pillow', anchored: true},
