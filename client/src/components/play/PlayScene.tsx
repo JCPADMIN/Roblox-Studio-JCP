@@ -767,12 +767,6 @@ export function PlayScene() {
       isGrounded.current = true;
     }
     
-    if (newY < playerHeight / 2) {
-      newY = playerHeight / 2;
-      velocity.current.y = 0;
-      isGrounded.current = true;
-    }
-    
     playerRef.current.position.set(newX, newY, newZ);
     
     const camOffsetX = Math.sin(yaw) * settings.cameraDistance;
