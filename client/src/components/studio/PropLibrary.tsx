@@ -1,5 +1,5 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { Building2, Home, Zap, Trees, ChevronDown, ChevronRight } from "lucide-react";
+import { Building2, Home, Zap, Trees, ChevronDown, ChevronRight, Truck } from "lucide-react";
 import { useState, useRef } from "react";
 
 interface PropPart {
@@ -329,6 +329,67 @@ const PROP_LIBRARY: Record<string, Prop[]> = {
         { type: "cube", position: [0, 2.6, 0.2], scale: [0.75, 0.3, 0.25], color: "#FFD700", name: "Marquee" }
       ]
     }
+  ],
+  vehicles: [
+    {
+      id: "sports-car",
+      name: "Sports Car",
+      description: "Fast red sports car with sleek design",
+      parts: [
+        // Main body
+        { type: "cube", position: [0, 0.8, 0], scale: [2, 1.2, 4], color: "#FF0000", name: "Body" },
+        // Hood/bonnet
+        { type: "cube", position: [0, 1.1, -1.5], scale: [1.8, 0.4, 1.2], color: "#DD0000", name: "Hood" },
+        // Windshield
+        { type: "cube", position: [0, 1.3, -0.8], scale: [1.6, 0.6, 0.3], color: "#87CEEB", name: "Windshield" },
+        // Rear window
+        { type: "cube", position: [0, 1.2, 1.2], scale: [1.5, 0.5, 0.3], color: "#87CEEB", name: "RearWindow" },
+        // Door left
+        { type: "cube", position: [-1, 0.9, 0.2], scale: [0.3, 0.8, 1.2], color: "#CC0000", name: "DoorL" },
+        // Door right
+        { type: "cube", position: [1, 0.9, 0.2], scale: [0.3, 0.8, 1.2], color: "#CC0000", name: "DoorR" },
+        // Front left wheel
+        { type: "cylinder", position: [-0.8, 0.4, -0.8], scale: [0.4, 0.3, 0.4], color: "#333333", name: "WheelFL" },
+        // Front right wheel
+        { type: "cylinder", position: [0.8, 0.4, -0.8], scale: [0.4, 0.3, 0.4], color: "#333333", name: "WheelFR" },
+        // Rear left wheel
+        { type: "cylinder", position: [-0.8, 0.4, 1.2], scale: [0.5, 0.35, 0.5], color: "#222222", name: "WheelRL" },
+        // Rear right wheel
+        { type: "cylinder", position: [0.8, 0.4, 1.2], scale: [0.5, 0.35, 0.5], color: "#222222", name: "WheelRR" },
+        // Headlights
+        { type: "sphere", position: [-0.6, 1.0, -1.9], scale: [0.2, 0.2, 0.15], color: "#FFFF00", name: "HeadlightL" },
+        { type: "sphere", position: [0.6, 1.0, -1.9], scale: [0.2, 0.2, 0.15], color: "#FFFF00", name: "HeadlightR" },
+        // Rear bumper
+        { type: "cube", position: [0, 0.6, 1.8], scale: [2.1, 0.3, 0.2], color: "#333333", name: "BumperRear" }
+      ]
+    },
+    {
+      id: "truck",
+      name: "Pickup Truck",
+      description: "Heavy-duty cargo truck",
+      parts: [
+        // Cab (front part)
+        { type: "cube", position: [-0.3, 1, -1.5], scale: [1.6, 1.4, 1.8], color: "#1a4d8f", name: "Cab" },
+        // Truck bed (cargo area)
+        { type: "cube", position: [0.2, 0.8, 1.2], scale: [2, 1, 3], color: "#8B4513", name: "Bed" },
+        // Windshield
+        { type: "cube", position: [-0.3, 1.4, -0.9], scale: [1.4, 0.6, 0.2], color: "#87CEEB", name: "Windshield" },
+        // Bumper
+        { type: "cube", position: [-0.3, 0.5, -2], scale: [1.8, 0.4, 0.2], color: "#444444", name: "BumperFront" },
+        // Front left wheel
+        { type: "cylinder", position: [-0.8, 0.5, -1], scale: [0.5, 0.4, 0.5], color: "#222222", name: "WheelFL" },
+        // Front right wheel
+        { type: "cylinder", position: [0.2, 0.5, -1], scale: [0.5, 0.4, 0.5], color: "#222222", name: "WheelFR" },
+        // Rear left wheel (dual)
+        { type: "cylinder", position: [-0.8, 0.5, 1.5], scale: [0.6, 0.4, 0.6], color: "#111111", name: "WheelRL" },
+        // Rear right wheel (dual)
+        { type: "cylinder", position: [0.2, 0.5, 1.5], scale: [0.6, 0.4, 0.6], color: "#111111", name: "WheelRR" },
+        // Side mirror left
+        { type: "cube", position: [-0.85, 1.3, -1.5], scale: [0.2, 0.3, 0.2], color: "#555555", name: "MirrorL" },
+        // Side mirror right
+        { type: "cube", position: [0.25, 1.3, -1.5], scale: [0.2, 0.3, 0.2], color: "#555555", name: "MirrorR" }
+      ]
+    }
   ]
 };
 
@@ -336,7 +397,8 @@ const CATEGORIES = [
   { id: "architecture", label: "Architecture", icon: Building2 },
   { id: "furniture", label: "Furniture", icon: Home },
   { id: "decoration", label: "Decoration", icon: Trees },
-  { id: "interactive", label: "Interactive", icon: Zap }
+  { id: "interactive", label: "Interactive", icon: Zap },
+  { id: "vehicles", label: "Vehicles", icon: Truck }
 ];
 
 export function PropLibrary() {
