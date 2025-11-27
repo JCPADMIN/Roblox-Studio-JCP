@@ -1,15 +1,16 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { ChevronRight, ChevronDown, Box, Circle, Package, Eye, EyeOff, Code, LayoutGrid, Database, Trash2, Copy, Clipboard, Edit2 } from "lucide-react";
+import { ChevronRight, ChevronDown, Box, Circle, Package, Eye, EyeOff, Code, LayoutGrid, Database, Trash2, Copy, Clipboard, Edit2, Plus } from "lucide-react";
 import { useState } from "react";
 import { ServerScriptPanel, PlayerGuiPanel, ReplicatedStoragePanel } from "./ServicePanels";
 
 export function Explorer() {
-  const { objects, selectedObjectId, selectObject, selectedServiceTab, setSelectedServiceTab, deleteObject, copyObject, duplicateObject } = useStudio();
+  const { objects, selectedObjectId, selectObject, selectedServiceTab, setSelectedServiceTab, deleteObject, copyObject, duplicateObject, addObject, addServerScript, addGuiElement, addReplicatedData } = useStudio();
   const [expanded, setExpanded] = useState<Set<string>>(new Set(["workspace", "services"]));
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; objId: string } | null>(null);
   const [renameMode, setRenameMode] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [hoveredObjId, setHoveredObjId] = useState<string | null>(null);
+  const [addMenu, setAddMenu] = useState<{ service: string; x: number; y: number } | null>(null);
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -70,7 +71,7 @@ export function Explorer() {
           {/* Workspace */}
           <div
             onClick={() => toggleExpanded("workspace")}
-            className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-slate-700/50 transition"
+            className="flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer hover:bg-slate-700/50 transition group"
           >
             {expanded.has("workspace") ? (
               <ChevronDown className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
@@ -80,6 +81,15 @@ export function Explorer() {
             <Box className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
             <span className="text-sm text-slate-200 font-semibold">Workspace</span>
             <span className="text-xs text-slate-500 ml-auto">{objects.length}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setAddMenu({ service: "workspace", x: e.clientX, y: e.clientY });
+              }}
+              className="ml-1 opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-slate-200"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
           </div>
 
           {expanded.has("workspace") && (
@@ -136,6 +146,104 @@ export function Explorer() {
                   )}
                 </div>
               ))}
+            </div>
+          )}
+
+          {addMenu && (
+            <div
+              className="fixed bg-slate-800 border border-slate-600 rounded-lg shadow-lg z-50"
+              style={{ top: `${addMenu.y}px`, left: `${addMenu.x}px` }}
+              onMouseLeave={() => setAddMenu(null)}
+            >
+              {addMenu.service === "workspace" && (
+                <>
+                  <button onClick={() => { addObject("cube"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Cube
+                  </button>
+                  <button onClick={() => { addObject("sphere"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Circle className="w-3 h-3" /> Sphere
+                  </button>
+                  <button onClick={() => { addObject("cylinder"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Package className="w-3 h-3" /> Cylinder
+                  </button>
+                  <button onClick={() => { addObject("platform"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Platform
+                  </button>
+                </>
+              )}
+              {addMenu.service === "serverScripts" && (
+                <button
+                  onClick={() => {
+                    addServerScript(`Script ${Date.now()}`, "-- Server Script\nprint('Hello from server!')");
+                    setAddMenu(null);
+                  }}
+                  className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                >
+                  <Code className="w-3 h-3" /> New Script
+                </button>
+              )}
+              {addMenu.service === "playerGui" && (
+                <>
+                  <button
+                    onClick={() => {
+                      addGuiElement({ name: "TextLabel", type: "TextLabel", position: [0, 0], size: [200, 50], properties: { text: "Label", font: "Arial", fontSize: 14, textColor: "#ffffff" } });
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <LayoutGrid className="w-3 h-3" /> TextLabel
+                  </button>
+                  <button
+                    onClick={() => {
+                      addGuiElement({ name: "TextButton", type: "TextButton", position: [0, 0], size: [100, 40], properties: { text: "Button", font: "Arial", fontSize: 14, textColor: "#ffffff" } });
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <LayoutGrid className="w-3 h-3" /> TextButton
+                  </button>
+                  <button
+                    onClick={() => {
+                      addGuiElement({ name: "Frame", type: "Frame", position: [0, 0], size: [300, 300], properties: { backgroundColor: "#1e1e1e" } });
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <LayoutGrid className="w-3 h-3" /> Frame
+                  </button>
+                </>
+              )}
+              {addMenu.service === "replicatedStorage" && (
+                <>
+                  <button
+                    onClick={() => {
+                      addReplicatedData("RemoteEvent", { type: "event" });
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <Code className="w-3 h-3" /> RemoteEvent
+                  </button>
+                  <button
+                    onClick={() => {
+                      addReplicatedData("RemoteFunction", { type: "function" });
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <Code className="w-3 h-3" /> RemoteFunction
+                  </button>
+                  <button
+                    onClick={() => {
+                      addReplicatedData("Asset", { type: "asset" });
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <Package className="w-3 h-3" /> Asset
+                  </button>
+                </>
+              )}
             </div>
           )}
 
@@ -211,43 +319,76 @@ export function Explorer() {
           {expanded.has("services") && (
             <div className="ml-3 space-y-1">
               {/* ServerScriptService */}
-              <button
-                onClick={() => setSelectedServiceTab(selectedServiceTab === "serverScripts" ? null : "serverScripts")}
-                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left text-xs ${
-                  selectedServiceTab === "serverScripts"
-                    ? "bg-blue-600/80 text-white"
-                    : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
-                }`}
-              >
-                <Code className="w-3.5 h-3.5 flex-shrink-0" />
-                <span className="truncate">ServerScriptService</span>
-              </button>
+              <div className="flex items-center group">
+                <button
+                  onClick={() => setSelectedServiceTab(selectedServiceTab === "serverScripts" ? null : "serverScripts")}
+                  className={`flex-1 flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left text-xs ${
+                    selectedServiceTab === "serverScripts"
+                      ? "bg-blue-600/80 text-white"
+                      : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
+                  }`}
+                >
+                  <Code className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="truncate">ServerScriptService</span>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAddMenu({ service: "serverScripts", x: e.clientX, y: e.clientY });
+                  }}
+                  className="opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-slate-200 p-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
 
               {/* PlayerGui */}
-              <button
-                onClick={() => setSelectedServiceTab(selectedServiceTab === "playerGui" ? null : "playerGui")}
-                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left text-xs ${
-                  selectedServiceTab === "playerGui"
-                    ? "bg-green-600/80 text-white"
-                    : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5 flex-shrink-0" />
-                <span className="truncate">PlayerGui</span>
-              </button>
+              <div className="flex items-center group">
+                <button
+                  onClick={() => setSelectedServiceTab(selectedServiceTab === "playerGui" ? null : "playerGui")}
+                  className={`flex-1 flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left text-xs ${
+                    selectedServiceTab === "playerGui"
+                      ? "bg-green-600/80 text-white"
+                      : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="truncate">PlayerGui</span>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAddMenu({ service: "playerGui", x: e.clientX, y: e.clientY });
+                  }}
+                  className="opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-slate-200 p-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
 
               {/* ReplicatedStorage */}
-              <button
-                onClick={() => setSelectedServiceTab(selectedServiceTab === "replicatedStorage" ? null : "replicatedStorage")}
-                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left text-xs ${
-                  selectedServiceTab === "replicatedStorage"
-                    ? "bg-indigo-600/80 text-white"
-                    : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
-                }`}
-              >
-                <Database className="w-3.5 h-3.5 flex-shrink-0" />
-                <span className="truncate">ReplicatedStorage</span>
-              </button>
+              <div className="flex items-center group">
+                <button
+                  onClick={() => setSelectedServiceTab(selectedServiceTab === "replicatedStorage" ? null : "replicatedStorage")}
+                  className={`flex-1 flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition text-left text-xs ${
+                    selectedServiceTab === "replicatedStorage"
+                      ? "bg-indigo-600/80 text-white"
+                      : "text-slate-400 hover:bg-slate-700/40 hover:text-slate-200"
+                  }`}
+                >
+                  <Database className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="truncate">ReplicatedStorage</span>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAddMenu({ service: "replicatedStorage", x: e.clientX, y: e.clientY });
+                  }}
+                  className="opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-slate-200 p-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           )}
 
