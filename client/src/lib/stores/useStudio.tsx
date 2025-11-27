@@ -86,10 +86,17 @@ const defaultSettings: WorldSettings = {
   backgroundColor: "#87CEEB"
 };
 
+interface UIVisibility {
+  explorer: boolean;
+  toolbox: boolean;
+  properties: boolean;
+}
+
 interface StudioState {
   mode: AppMode;
   currentTool: Tool;
   selectedObjectId: string | null;
+  selectedGuiElementId: string | null;
   objects: WorldObject[];
   currentWorld: World | null;
   objectToAdd: ObjectType;
@@ -102,6 +109,7 @@ interface StudioState {
   playerGui: GuiElement[];
   replicatedStorage: ReplicatedData[];
   selectedServiceTab: "serverScripts" | "playerGui" | "replicatedStorage" | null;
+  uiVisibility: UIVisibility;
   
   setMode: (mode: AppMode) => void;
   setTool: (tool: Tool) => void;
@@ -136,6 +144,9 @@ interface StudioState {
   updateReplicatedData: (id: string, value: any) => void;
   deleteReplicatedData: (id: string) => void;
   setSelectedServiceTab: (tab: "serverScripts" | "playerGui" | "replicatedStorage" | null) => void;
+  selectGuiElement: (id: string | null) => void;
+  toggleUIVisibility: (panel: "explorer" | "toolbox" | "properties") => void;
+  setUIVisibility: (visibility: Partial<UIVisibility>) => void;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -169,6 +180,12 @@ export const useStudio = create<StudioState>()(
     playerGui: [],
     replicatedStorage: [],
     selectedServiceTab: null,
+    selectedGuiElementId: null,
+    uiVisibility: {
+      explorer: true,
+      toolbox: true,
+      properties: true
+    },
     
     setMode: (mode) => set({ mode, selectedObjectId: null }),
     
