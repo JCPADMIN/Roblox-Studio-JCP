@@ -71,8 +71,8 @@ export function PropertiesPanel() {
   return (
     <div className="w-80 bg-slate-800 border-l border-slate-700 p-3 overflow-auto flex flex-col">
       <div className="mb-4">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Properties</h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Properties</h2>
           <button
             onClick={() => selectObject(null)}
             className="p-1 text-slate-400 hover:text-white transition"
@@ -85,53 +85,26 @@ export function PropertiesPanel() {
             type="text"
             value={selectedObject.name}
             onChange={(e) => handleNameChange(e.target.value)}
-            className="w-full bg-slate-800 text-sm text-white font-semibold border-0 outline-none"
+            className="w-full bg-slate-800 text-sm text-white font-semibold border-0 outline-none placeholder-slate-500"
           />
-          <p className="text-xs text-slate-400 mt-1">{selectedObject.type.toUpperCase()}</p>
+          <p className="text-xs text-slate-500 mt-1">{selectedObject.type.toUpperCase()}</p>
         </div>
       </div>
       
-      <div className="flex gap-0.5 mb-3 border-b border-slate-700 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab("properties")}
-          className={`px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
-            activeTab === "properties"
-              ? "bg-blue-600 text-white rounded-t"
-              : "text-slate-400 hover:text-slate-300"
-          }`}
-        >
-          Properties
-        </button>
-        <button
-          onClick={() => setActiveTab("script")}
-          className={`px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
-            activeTab === "script"
-              ? "bg-blue-600 text-white rounded-t"
-              : "text-slate-400 hover:text-slate-300"
-          }`}
-        >
-          Script
-        </button>
-        <button
-          onClick={() => setActiveTab("assets")}
-          className={`px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
-            activeTab === "assets"
-              ? "bg-blue-600 text-white rounded-t"
-              : "text-slate-400 hover:text-slate-300"
-          }`}
-        >
-          Assets
-        </button>
-        <button
-          onClick={() => setActiveTab("gui")}
-          className={`px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
-            activeTab === "gui"
-              ? "bg-blue-600 text-white rounded-t"
-              : "text-slate-400 hover:text-slate-300"
-          }`}
-        >
-          GUI
-        </button>
+      <div className="flex gap-1 mb-3 border-b border-slate-700 overflow-x-auto">
+        {["properties", "script", "assets", "gui"].map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab as any)}
+            className={`px-3 py-1.5 text-xs font-medium transition whitespace-nowrap rounded-t ${
+              activeTab === tab
+                ? "bg-blue-600 text-white"
+                : "text-slate-400 hover:text-slate-300 hover:bg-slate-700/30"
+            }`}
+          >
+            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+          </button>
+        ))}
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-3">
@@ -149,51 +122,61 @@ export function PropertiesPanel() {
               </button>
               
               {expandedSections.transform && (
-                <div className="px-3 py-2 space-y-2 border-t border-slate-600">
-                  <div className="grid grid-cols-3 gap-2">
-                    {["X", "Y", "Z"].map((axis, i) => (
-                      <div key={axis}>
-                        <label className="text-xs text-slate-500">{axis}</label>
-                        <input
-                          type="number"
-                          value={selectedObject.position[i].toFixed(2)}
-                          onChange={(e) => handlePositionChange(i, e.target.value)}
-                          step="0.1"
-                          className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
-                        />
-                      </div>
-                    ))}
-                  </div>
-
+                <div className="px-3 py-3 space-y-3 border-t border-slate-600">
+                  {/* Position */}
                   <div>
-                    <label className="text-xs text-slate-500">Rotation</label>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1.5">Position</label>
                     <div className="grid grid-cols-3 gap-2">
                       {["X", "Y", "Z"].map((axis, i) => (
-                        <input
-                          key={`rot-${axis}`}
-                          type="number"
-                          value={selectedObject.rotation[i].toFixed(1)}
-                          onChange={(e) => handleRotationChange(i, e.target.value)}
-                          step="1"
-                          className="px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
-                        />
+                        <div key={axis} className="space-y-1">
+                          <label className="text-xs text-slate-500 block">{axis}</label>
+                          <input
+                            type="number"
+                            value={selectedObject.position[i].toFixed(2)}
+                            onChange={(e) => handlePositionChange(i, e.target.value)}
+                            step="0.1"
+                            className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
+                          />
+                        </div>
                       ))}
                     </div>
                   </div>
 
+                  {/* Rotation */}
                   <div>
-                    <label className="text-xs text-slate-500">Size</label>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1.5">Rotation</label>
                     <div className="grid grid-cols-3 gap-2">
                       {["X", "Y", "Z"].map((axis, i) => (
-                        <input
-                          key={`scale-${axis}`}
-                          type="number"
-                          value={Math.max(0.1, selectedObject.scale[i]).toFixed(2)}
-                          onChange={(e) => handleScaleChange(i, e.target.value)}
-                          step="0.1"
-                          min="0.1"
-                          className="px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
-                        />
+                        <div key={`rot-${axis}`} className="space-y-1">
+                          <label className="text-xs text-slate-500 block">{axis}</label>
+                          <input
+                            type="number"
+                            value={selectedObject.rotation[i].toFixed(1)}
+                            onChange={(e) => handleRotationChange(i, e.target.value)}
+                            step="1"
+                            className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Size */}
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300 block mb-1.5">Size</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {["X", "Y", "Z"].map((axis, i) => (
+                        <div key={`scale-${axis}`} className="space-y-1">
+                          <label className="text-xs text-slate-500 block">{axis}</label>
+                          <input
+                            type="number"
+                            value={Math.max(0.1, selectedObject.scale[i]).toFixed(2)}
+                            onChange={(e) => handleScaleChange(i, e.target.value)}
+                            step="0.1"
+                            min="0.1"
+                            className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
+                          />
+                        </div>
                       ))}
                     </div>
                   </div>
