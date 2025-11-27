@@ -26,6 +26,11 @@ export interface WorldObject {
   audioAssets?: string[];
   anchored?: boolean;
   model?: string;
+  transparency?: number;
+  reflectance?: number;
+  roughness?: number;
+  metalness?: number;
+  canCollide?: boolean;
 }
 
 export interface ServerScript {

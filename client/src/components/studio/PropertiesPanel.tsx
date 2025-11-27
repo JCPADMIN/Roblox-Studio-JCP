@@ -11,6 +11,7 @@ export function PropertiesPanel() {
   const [expandedSections, setExpandedSections] = useState({
     transform: true,
     appearance: true,
+    material: true,
     behavior: true,
   });
   
@@ -59,6 +60,32 @@ export function PropertiesPanel() {
         anchored: selectedObject.anchored !== undefined ? !selectedObject.anchored : false 
       });
     }
+  };
+
+  const handleTransparencyChange = (value: string) => {
+    const numValue = Math.max(0, Math.min(1, parseFloat(value) || 0));
+    updateObject(selectedObject.id, { transparency: numValue });
+  };
+
+  const handleReflectanceChange = (value: string) => {
+    const numValue = Math.max(0, Math.min(1, parseFloat(value) || 0));
+    updateObject(selectedObject.id, { reflectance: numValue });
+  };
+
+  const handleRoughnessChange = (value: string) => {
+    const numValue = Math.max(0, Math.min(1, parseFloat(value) || 0.7));
+    updateObject(selectedObject.id, { roughness: numValue });
+  };
+
+  const handleMetalnessChange = (value: string) => {
+    const numValue = Math.max(0, Math.min(1, parseFloat(value) || 0));
+    updateObject(selectedObject.id, { metalness: numValue });
+  };
+
+  const handleToggleCanCollide = () => {
+    updateObject(selectedObject.id, { 
+      canCollide: selectedObject.canCollide !== undefined ? !selectedObject.canCollide : true 
+    });
   };
 
   const toggleSection = (section: keyof typeof expandedSections) => {
@@ -222,6 +249,86 @@ export function PropertiesPanel() {
               )}
             </div>
 
+            {/* Material Section */}
+            <div className="bg-slate-700/30 rounded border border-slate-600">
+              <button
+                onClick={() => toggleSection("material")}
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+              >
+                <ChevronDown className={`w-4 h-4 transition ${expandedSections.material ? "" : "-rotate-90"}`} />
+                <Palette className="w-4 h-4 text-purple-400" />
+                <span className="text-sm font-semibold text-slate-300">Material</span>
+              </button>
+              
+              {expandedSections.material && (
+                <div className="px-3 py-3 space-y-3 border-t border-slate-600">
+                  <div>
+                    <label className="text-xs text-slate-500 block mb-1">Transparency</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.1"
+                        value={selectedObject.transparency ?? 0}
+                        onChange={(e) => handleTransparencyChange(e.target.value)}
+                        className="flex-1 h-2 bg-slate-700 rounded cursor-pointer"
+                      />
+                      <span className="text-xs text-slate-400 w-10 text-right">{((selectedObject.transparency ?? 0) * 100).toFixed(0)}%</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-slate-500 block mb-1">Reflectance</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.1"
+                        value={selectedObject.reflectance ?? 0}
+                        onChange={(e) => handleReflectanceChange(e.target.value)}
+                        className="flex-1 h-2 bg-slate-700 rounded cursor-pointer"
+                      />
+                      <span className="text-xs text-slate-400 w-10 text-right">{((selectedObject.reflectance ?? 0) * 100).toFixed(0)}%</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-slate-500 block mb-1">Roughness</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.1"
+                        value={selectedObject.roughness ?? 0.7}
+                        onChange={(e) => handleRoughnessChange(e.target.value)}
+                        className="flex-1 h-2 bg-slate-700 rounded cursor-pointer"
+                      />
+                      <span className="text-xs text-slate-400 w-10 text-right">{((selectedObject.roughness ?? 0.7) * 100).toFixed(0)}%</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-slate-500 block mb-1">Metalness</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.1"
+                        value={selectedObject.metalness ?? 0}
+                        onChange={(e) => handleMetalnessChange(e.target.value)}
+                        className="flex-1 h-2 bg-slate-700 rounded cursor-pointer"
+                      />
+                      <span className="text-xs text-slate-400 w-10 text-right">{((selectedObject.metalness ?? 0) * 100).toFixed(0)}%</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Behavior Section */}
             <div className="bg-slate-700/30 rounded border border-slate-600">
               <button
@@ -249,6 +356,21 @@ export function PropertiesPanel() {
                   </button>
                   <p className="text-xs text-slate-500">
                     {selectedObject.anchored ? "Object stays in place" : "Object falls with gravity"}
+                  </p>
+
+                  <button
+                    onClick={handleToggleCanCollide}
+                    className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm font-semibold transition ${
+                      selectedObject.canCollide !== false
+                        ? "bg-green-600/30 text-green-300 hover:bg-green-600/40"
+                        : "bg-red-600/30 text-red-300 hover:bg-red-600/40"
+                    }`}
+                  >
+                    {selectedObject.canCollide !== false ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+                    {selectedObject.canCollide !== false ? "Can Collide" : "No Collision"}
+                  </button>
+                  <p className="text-xs text-slate-500">
+                    {selectedObject.canCollide !== false ? "Object blocks other objects" : "Passes through objects"}
                   </p>
                 </div>
               )}

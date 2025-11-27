@@ -111,8 +111,10 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
           color={object.color} 
           emissive={isSelected ? "#0066ff" : (object.type === "spawn" ? object.color : undefined)}
           emissiveIntensity={isSelected ? 0.3 : (object.type === "spawn" ? 0.3 : 0)}
-          roughness={0.7}
-          metalness={object.type === "spawn" ? 0.3 : 0}
+          roughness={object.roughness ?? 0.7}
+          metalness={object.metalness ?? (object.type === "spawn" ? 0.3 : 0)}
+          transparent={object.transparency ? object.transparency > 0 : false}
+          opacity={1 - (object.transparency ?? 0)}
         />
       </mesh>
       
