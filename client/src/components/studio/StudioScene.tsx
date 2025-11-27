@@ -110,7 +110,9 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
         <meshStandardMaterial 
           color={object.color} 
           emissive={isSelected ? "#0066ff" : (object.type === "spawn" ? object.color : undefined)}
-          emissiveIntensity={isSelected ? 0.2 : (object.type === "spawn" ? 0.3 : 0)}
+          emissiveIntensity={isSelected ? 0.3 : (object.type === "spawn" ? 0.3 : 0)}
+          roughness={0.7}
+          metalness={object.type === "spawn" ? 0.3 : 0}
         />
       </mesh>
       
@@ -139,14 +141,27 @@ function SceneObject({ object, isSelected }: { object: WorldObject; isSelected: 
       )}
       
       {isSelected && (
-        <mesh
-          position={object.position}
-          rotation={object.type === "ramp" ? rampRotation : rotation}
-          scale={object.scale.map(s => s * 1.05) as [number, number, number]}
-        >
-          <ObjectGeometry type={object.type} />
-          <meshBasicMaterial color="#00ddff" wireframe transparent opacity={0.7} />
-        </mesh>
+        <>
+          {/* Wireframe outline */}
+          <mesh
+            position={object.position}
+            rotation={object.type === "ramp" ? rampRotation : rotation}
+            scale={object.scale.map(s => s * 1.05) as [number, number, number]}
+          >
+            <ObjectGeometry type={object.type} />
+            <meshBasicMaterial color="#00ddff" wireframe transparent opacity={0.8} />
+          </mesh>
+          
+          {/* Selection box edges */}
+          <mesh
+            position={object.position}
+            rotation={object.type === "ramp" ? rampRotation : rotation}
+            scale={object.scale}
+          >
+            <boxGeometry args={[1.02, 1.02, 1.02]} />
+            <meshBasicMaterial color="#00ff00" wireframe transparent opacity={0.3} />
+          </mesh>
+        </>
       )}
     </group>
   );
@@ -175,10 +190,15 @@ function ClickHandler() {
         raycaster.ray.intersectPlane(plane, intersectPoint);
         
         if (intersectPoint) {
+          // Grid snap to 1 unit
+          const snapSize = 1;
+          const snappedX = Math.round(intersectPoint.x / snapSize) * snapSize;
+          const snappedZ = Math.round(intersectPoint.z / snapSize) * snapSize;
+          
           addObject(objectToAdd, [
-            Math.round(intersectPoint.x),
+            snappedX,
             1,
-            Math.round(intersectPoint.z)
+            snappedZ
           ]);
         }
       }
