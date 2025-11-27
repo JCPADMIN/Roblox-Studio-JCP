@@ -456,7 +456,17 @@ export function PropertiesPanel() {
 
         {activeTab === "script" && <LuaScriptEditor />}
         {activeTab === "assets" && <AssetImporter />}
-        {activeTab === "gui" && <GuiBuilder />}
+        {activeTab === "gui" && (
+          <div className="space-y-2 p-3">
+            <button
+              onClick={() => window.dispatchEvent(new CustomEvent("openGuiEditor"))}
+              className="w-full px-3 py-2 bg-blue-900/50 text-blue-300 rounded hover:bg-blue-900"
+            >
+              Open Fullscreen GUI Editor
+            </button>
+            <GuiBuilder />
+          </div>
+        )}
       </div>
     </div>
   );
