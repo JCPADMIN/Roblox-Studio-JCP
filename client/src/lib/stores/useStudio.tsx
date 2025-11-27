@@ -122,6 +122,7 @@ interface StudioState {
   replicatedStorage: ReplicatedData[];
   selectedServiceTab: "serverScripts" | "playerGui" | "replicatedStorage" | null;
   uiVisibility: UIVisibility;
+  seatedOnChairId: string | null;
   
   setMode: (mode: AppMode) => void;
   setTool: (tool: Tool) => void;
@@ -160,6 +161,7 @@ interface StudioState {
   toggleUIVisibility: (panel: "explorer" | "toolbox" | "properties") => void;
   setUIVisibility: (visibility: Partial<UIVisibility>) => void;
   addPropGroup: (parts: Array<{ type: ObjectType; position: [number, number, number]; scale: [number, number, number]; color: string; name: string }>) => void;
+  setSeat: (chairId: string | null) => void;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -194,6 +196,7 @@ export const useStudio = create<StudioState>()(
     replicatedStorage: [],
     selectedServiceTab: null,
     selectedGuiElementId: null,
+    seatedOnChairId: null,
     uiVisibility: {
       explorer: true,
       toolbox: true,
@@ -573,6 +576,8 @@ export const useStudio = create<StudioState>()(
         selectedObjectId: newObjects[0]?.id || null,
         currentTool: "select"
       }));
-    }
+    },
+
+    setSeat: (chairId) => set({ seatedOnChairId: chairId })
   }))
 );

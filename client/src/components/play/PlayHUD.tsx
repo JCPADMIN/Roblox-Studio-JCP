@@ -3,8 +3,12 @@ import { Pencil, Home, MousePointer, Heart, Zap } from "lucide-react";
 import { useState, useEffect } from "react";
 import { gameMechanics } from "@/lib/gameMechanics";
 
-export function PlayHUD() {
-  const { setMode, currentWorld } = useStudio();
+interface PlayHUDProps {
+  nearChairId?: string | null;
+}
+
+export function PlayHUD({ nearChairId }: PlayHUDProps = {}) {
+  const { setMode, currentWorld, seatedOnChairId, setSeat } = useStudio();
   const [isLocked, setIsLocked] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
   const [playerHealth, setPlayerHealth] = useState(100);
@@ -21,6 +25,9 @@ export function PlayHUD() {
     const handleEscapeKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && document.pointerLockElement) {
         document.exitPointerLock();
+      }
+      if ((e.key === 'e' || e.key === 'E') && seatedOnChairId) {
+        setSeat(null);
       }
     };
     
@@ -65,6 +72,21 @@ export function PlayHUD() {
           <div className="w-6 h-6 relative">
             <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-white/80 -translate-y-1/2" />
             <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white/80 -translate-x-1/2" />
+          </div>
+        </div>
+      )}
+
+      {seatedOnChairId && (
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-pulse pointer-events-none">
+          <div className="px-4 py-2 bg-blue-600/90 text-white rounded text-sm font-semibold">
+            Sitting comfortably... Press E to Stand
+          </div>
+        </div>
+      )}
+      {!seatedOnChairId && nearChairId && (
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce pointer-events-none">
+          <div className="px-4 py-2 bg-green-600/90 text-white rounded text-sm font-semibold">
+            Press E to Sit
           </div>
         </div>
       )}

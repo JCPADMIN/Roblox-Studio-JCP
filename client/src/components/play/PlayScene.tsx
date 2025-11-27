@@ -377,7 +377,7 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
 }
 
 export function PlayScene() {
-  const { objects, updateObject } = useStudio();
+  const { objects, updateObject, seatedOnChairId, setSeat } = useStudio();
   const { camera } = useThree();
   const settings = useGameSettings((s) => s.settings);
   const { updateFood, updateHealth, sleep } = useSurvivalStats();
@@ -394,6 +394,8 @@ export function PlayScene() {
   const legSwing = useRef(0);
   const animationTime = useRef(0);
   const [animState, setAnimState] = useState({ armSwing: 0, legSwing: 0, jumpBob: 0 });
+  const [nearChairId, setNearChairId] = useState<string | null>(null);
+  const [sittingAnimation, setSittingAnimation] = useState(0);
   const collectedBerries = useRef<Set<string>>(new Set());
   const initialized = useRef(false);
 
@@ -458,15 +460,28 @@ export function PlayScene() {
       document.removeEventListener("mousemove", handleMouseMove);
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'e' || e.key === 'E') {
+        if (seatedOnChairId) {
+          setSeat(null);
+          setNearChairId(null);
+        } else if (nearChairId) {
+          setSeat(nearChairId);
+        }
+      }
+    };
+
     document.addEventListener("mousedown", handleMouseDown);
     document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [settings.mouseSensitivity, setLookDelta]);
+  }, [settings.mouseSensitivity, setLookDelta, seatedOnChairId, nearChairId, setSeat]);
 
 
   useFrame(({ camera }, dt) => {
@@ -545,21 +560,38 @@ export function PlayScene() {
       moveZ -= Math.sin(yaw) * currentMoveSpeed;
     }
     
+    // Handle seating - lock position if seated
+    if (seatedOnChairId) {
+      const chair = objects.find(obj => obj.id === seatedOnChairId);
+      if (chair) {
+        newY = chair.position[1] + 0.8;
+        newX = chair.position[0];
+        newZ = chair.position[2];
+        velocity.current.x = 0;
+        velocity.current.z = 0;
+        velocity.current.y = 0;
+        isGrounded.current = true;
+        setSittingAnimation(1);
+      }
+    } else {
+      setSittingAnimation(sittingAnimation * 0.95);
+    }
+
     const length = Math.sqrt(moveX * moveX + moveZ * moveZ);
     if (length > 0) {
       moveX = (moveX / length) * currentMoveSpeed;
       moveZ = (moveZ / length) * currentMoveSpeed;
     }
     
-    const isMoving = length > 0;
+    const isMoving = length > 0 && !seatedOnChairId;
     if (isMoving) {
       animationTime.current += dt * (sprint ? 2 : 1);
       armSwing.current = Math.sin(animationTime.current * 4) * (sprint ? 1.5 : 1);
       legSwing.current = Math.sin(animationTime.current * 4) * (sprint ? 1.2 : 1);
     } else {
       animationTime.current = 0;
-      armSwing.current *= 0.9;
-      legSwing.current *= 0.9;
+      armSwing.current = seatedOnChairId ? 0 : armSwing.current * 0.9;
+      legSwing.current = seatedOnChairId ? -0.5 : legSwing.current * 0.9;
     }
     
     // Calculate jump bob animation
@@ -669,6 +701,19 @@ export function PlayScene() {
           sleep();
           addNotification(100, window.innerWidth / 2, window.innerHeight / 2 - 40);
           console.log('Slept! Health, food, and stamina restored.');
+        }
+      }
+
+      // Chair seating logic - detect if this is a chair (contains "Seat" part)
+      if (obj.name?.includes('Seat') || obj.name?.includes('Chair') || obj.name?.includes('Bed')) {
+        const dist = Math.sqrt(
+          (newX - obj.position[0]) ** 2 +
+          (newY - obj.position[1]) ** 2 +
+          (newZ - obj.position[2]) ** 2
+        );
+
+        if (dist < 1.5) {
+          setNearChairId(obj.id);
         }
       }
 
