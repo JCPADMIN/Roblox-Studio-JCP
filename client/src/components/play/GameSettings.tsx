@@ -124,6 +124,30 @@ export function GameSettings() {
                 </div>
               </div>
 
+              {/* Car Steering Sensitivity */}
+              <div>
+                <label className="block text-white font-semibold mb-2">
+                  🏎️ Car Steering Sensitivity
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min="0.05"
+                    max="0.3"
+                    step="0.01"
+                    value={settings.carSteeringSensitivity}
+                    onChange={(e) =>
+                      updateSetting("carSteeringSensitivity", parseFloat(e.target.value))
+                    }
+                    className="flex-1 h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <span className="text-slate-300 font-mono w-8">
+                    {settings.carSteeringSensitivity.toFixed(2)}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 mt-1">Lower = less turning, Higher = more turning</p>
+              </div>
+
               {/* FOV */}
               <div>
                 <label className="block text-white font-semibold mb-2">

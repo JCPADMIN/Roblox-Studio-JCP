@@ -7,6 +7,7 @@ export interface GameSettings {
   mouseSensitivity: number;
   touchSensitivity: number;
   fov: number;
+  carSteeringSensitivity: number;
 }
 
 interface GameSettingsState {
@@ -22,6 +23,7 @@ const defaultSettings: GameSettings = {
   mouseSensitivity: 0.005,
   touchSensitivity: 0.01,
   fov: 75,
+  carSteeringSensitivity: 0.15,
 };
 
 export const useGameSettings = create<GameSettingsState>((set) => ({

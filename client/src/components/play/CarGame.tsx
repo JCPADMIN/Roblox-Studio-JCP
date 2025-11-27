@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useMemo } from "react";
 import { useKeyboardControls } from "@react-three/drei";
 import * as THREE from "three";
 import { useCarGame } from "@/lib/stores/useCarGame";
+import { useGameSettings } from "@/lib/stores/useGameSettings";
 
 interface Checkpoint {
   position: [number, number, number];
@@ -26,6 +27,7 @@ const MAX_SPEED = 0.5;
 
 function CarGameScene() {
   const { camera } = useThree();
+  const { settings } = useGameSettings();
   const carRef = useRef<THREE.Group>(null);
   const [carState, setCarState] = useState<CarState>({
     position: [0, 1, 0],
@@ -97,9 +99,9 @@ function CarGameScene() {
 
       newVelocity = [dirX * newSpeed, 0, dirZ * newSpeed];
 
-      // Update rotation
+      // Update rotation with sensitivity setting
       let newRotation = [...prev.rotation] as [number, number, number];
-      newRotation[1] += steering * 0.15;
+      newRotation[1] += steering * settings.carSteeringSensitivity;
 
       // Update position
       let newPos: [number, number, number] = [
