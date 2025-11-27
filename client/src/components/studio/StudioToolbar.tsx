@@ -7,11 +7,13 @@ export function StudioToolbar() {
   const [showInsertMenu, setShowInsertMenu] = useState(false);
 
   const handleInsertShape = (type: string) => {
+    console.log("Adding object:", type);
     addObject(type as any);
     setShowInsertMenu(false);
   };
 
   const handlePlay = () => {
+    console.log("Switching to play mode");
     setMode("play");
   };
 

@@ -16,6 +16,7 @@ export function StudioSidebar() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleAddPart = (type: string) => {
+    console.log("Toolbox: Adding part:", type);
     addObject(type as any);
   };
 

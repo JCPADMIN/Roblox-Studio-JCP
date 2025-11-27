@@ -128,7 +128,7 @@ export function PropertiesPanel() {
             type="text"
             value={selectedObject.name}
             onChange={(e) => handleNameChange(e.target.value)}
-            className="w-full bg-gray-800 text-sm text-white font-semibold border-0 outline-none placeholder-slate-500"
+            className="w-full bg-gray-800 text-sm text-white font-semibold border-0 outline-none placeholder-gray-500"
           />
           <p className="text-xs text-gray-500 mt-1">{selectedObject.type.toUpperCase()}</p>
         </div>
@@ -178,7 +178,7 @@ export function PropertiesPanel() {
                             value={selectedObject.position[i].toFixed(2)}
                             onChange={(e) => handlePositionChange(i, e.target.value)}
                             step="0.1"
-                            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
+                            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs hover:border-gray-500 focus:border-blue-500 focus:outline-none transition"
                           />
                         </div>
                       ))}
@@ -197,7 +197,7 @@ export function PropertiesPanel() {
                             value={selectedObject.rotation[i].toFixed(1)}
                             onChange={(e) => handleRotationChange(i, e.target.value)}
                             step="1"
-                            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
+                            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs hover:border-gray-500 focus:border-blue-500 focus:outline-none transition"
                           />
                         </div>
                       ))}
@@ -217,7 +217,7 @@ export function PropertiesPanel() {
                             onChange={(e) => handleScaleChange(i, e.target.value)}
                             step="0.1"
                             min="0.1"
-                            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
+                            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs hover:border-gray-500 focus:border-blue-500 focus:outline-none transition"
                           />
                         </div>
                       ))}

@@ -79,7 +79,10 @@ export function Explorer() {
                     {objects.map((obj) => (
                       <div
                         key={obj.id}
-                        onClick={() => selectObject(obj.id)}
+                        onClick={() => {
+                          console.log("Explorer: Selected object:", obj.name);
+                          selectObject(obj.id);
+                        }}
                         className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition ${
                           selectedObjectId === obj.id
                             ? "bg-blue-600 text-white"
