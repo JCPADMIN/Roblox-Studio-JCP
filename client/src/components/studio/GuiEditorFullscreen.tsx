@@ -327,8 +327,8 @@ export function GuiEditorFullscreen({ onClose }: { onClose: () => void }) {
                     <label className="text-xs text-slate-400">X</label>
                     <input
                       type="number"
-                      value={Math.round(selectedElement.x)}
-                      onChange={(e) => updateElement(selectedElement.id, { x: parseInt(e.target.value) || 0 })}
+                      value={Math.round(selectedElement.x || 0)}
+                      onChange={(e) => updateElement(selectedElement.id, { x: isNaN(parseInt(e.target.value)) ? 0 : parseInt(e.target.value) })}
                       className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
                     />
                   </div>
@@ -336,8 +336,8 @@ export function GuiEditorFullscreen({ onClose }: { onClose: () => void }) {
                     <label className="text-xs text-slate-400">Y</label>
                     <input
                       type="number"
-                      value={Math.round(selectedElement.y)}
-                      onChange={(e) => updateElement(selectedElement.id, { y: parseInt(e.target.value) || 0 })}
+                      value={Math.round(selectedElement.y || 0)}
+                      onChange={(e) => updateElement(selectedElement.id, { y: isNaN(parseInt(e.target.value)) ? 0 : parseInt(e.target.value) })}
                       className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
                     />
                   </div>
@@ -349,8 +349,8 @@ export function GuiEditorFullscreen({ onClose }: { onClose: () => void }) {
                     <label className="text-xs text-slate-400">W</label>
                     <input
                       type="number"
-                      value={Math.round(selectedElement.width)}
-                      onChange={(e) => updateElement(selectedElement.id, { width: Math.max(30, parseInt(e.target.value)) })}
+                      value={Math.round(selectedElement.width || 120)}
+                      onChange={(e) => updateElement(selectedElement.id, { width: Math.max(30, isNaN(parseInt(e.target.value)) ? 120 : parseInt(e.target.value)) })}
                       className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
                     />
                   </div>
@@ -358,8 +358,8 @@ export function GuiEditorFullscreen({ onClose }: { onClose: () => void }) {
                     <label className="text-xs text-slate-400">H</label>
                     <input
                       type="number"
-                      value={Math.round(selectedElement.height)}
-                      onChange={(e) => updateElement(selectedElement.id, { height: Math.max(20, parseInt(e.target.value)) })}
+                      value={Math.round(selectedElement.height || 40)}
+                      onChange={(e) => updateElement(selectedElement.id, { height: Math.max(20, isNaN(parseInt(e.target.value)) ? 40 : parseInt(e.target.value)) })}
                       className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
                     />
                   </div>
@@ -407,8 +407,8 @@ export function GuiEditorFullscreen({ onClose }: { onClose: () => void }) {
                   <label className="text-xs text-slate-400">Font Size</label>
                   <input
                     type="number"
-                    value={selectedElement.fontSize}
-                    onChange={(e) => updateElement(selectedElement.id, { fontSize: Math.max(8, parseInt(e.target.value)) })}
+                    value={selectedElement.fontSize || 14}
+                    onChange={(e) => updateElement(selectedElement.id, { fontSize: Math.max(8, isNaN(parseInt(e.target.value)) ? 14 : parseInt(e.target.value)) })}
                     className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
                   />
                 </div>
@@ -419,7 +419,7 @@ export function GuiEditorFullscreen({ onClose }: { onClose: () => void }) {
                   <input
                     type="number"
                     value={selectedElement.borderRadius ?? 4}
-                    onChange={(e) => updateElement(selectedElement.id, { borderRadius: Math.max(0, parseInt(e.target.value)) })}
+                    onChange={(e) => updateElement(selectedElement.id, { borderRadius: Math.max(0, isNaN(parseInt(e.target.value)) ? 4 : parseInt(e.target.value)) })}
                     className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs"
                   />
                 </div>
