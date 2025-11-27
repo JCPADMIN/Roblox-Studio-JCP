@@ -18,7 +18,7 @@ export function StatusBar() {
   };
 
   return (
-    <div className="h-6 bg-slate-900 border-t border-slate-700 flex items-center px-4 text-xs gap-6">
+    <div className="h-6 bg-gray-900 border-t border-gray-700 flex items-center px-4 text-xs gap-6">
       {/* Tool */}
       <div className="flex items-center gap-2">
         <span className="text-slate-500">Tool:</span>

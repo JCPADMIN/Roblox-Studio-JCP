@@ -92,7 +92,7 @@ export function StudioEditor() {
   }, [selectedObjectId, clipboard, selectObject, deleteObject, duplicateObject, copyObject, pasteObject, setTool, isGuiEditorOpen]);
   
   return (
-    <div className="w-full h-full flex flex-col bg-slate-900">
+    <div className="w-full h-full flex flex-col bg-gray-950">
       {isGuiEditorOpen && <GuiEditorFullscreen onClose={() => setIsGuiEditorOpen(false)} />}
       
       {!isGuiEditorOpen && (
@@ -101,11 +101,10 @@ export function StudioEditor() {
           <StudioToolbar />
           
           <div className="flex-1 flex overflow-hidden flex-col">
-            <div className="flex-1 flex overflow-hidden">
+            <div className="flex-1 flex overflow-hidden bg-gray-900">
               {uiVisibility.explorer && <Explorer />}
-              {uiVisibility.toolbox && <StudioSidebar />}
               
-              <div className="flex-1 relative overflow-hidden">
+              <div className="flex-1 relative overflow-hidden flex flex-col">
                 <KeyboardControls map={controls}>
                   <Canvas
                     shadows
@@ -121,7 +120,7 @@ export function StudioEditor() {
                       alpha: true
                     }}
                   >
-                    <color attach="background" args={["#0f0f1e"]} />
+                    <color attach="background" args={["#0a0a0a"]} />
                     <Suspense fallback={null}>
                       <StudioScene />
                     </Suspense>
@@ -131,10 +130,15 @@ export function StudioEditor() {
                 <ViewportHints />
               </div>
               
-              {selectedObjectId && uiVisibility.properties && <PropertiesPanel />}
+              <div className="flex flex-col border-l border-gray-700">
+                {uiVisibility.toolbox && <StudioSidebar />}
+                {selectedObjectId && uiVisibility.properties && <PropertiesPanel />}
+              </div>
             </div>
             
-            <OutputPanel />
+            <div className="border-t border-gray-700 bg-gray-900">
+              <OutputPanel />
+            </div>
             <StatusBar />
           </div>
           <AIAssistant />

@@ -77,9 +77,9 @@ export function Explorer() {
   };
 
   return (
-    <div className="w-64 bg-slate-800 border-r border-slate-700 overflow-hidden flex flex-col">
-      <div className="p-3 border-b border-slate-700 bg-slate-900/50">
-        <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Explorer</h2>
+    <div className="w-64 bg-gray-800 border-r border-gray-700 overflow-hidden flex flex-col">
+      <div className="p-3 border-b border-gray-700 bg-gray-900">
+        <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Explorer</h2>
       </div>
 
       <div className="flex-1 overflow-y-auto">

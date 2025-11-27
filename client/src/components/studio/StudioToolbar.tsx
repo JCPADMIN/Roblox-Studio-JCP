@@ -159,11 +159,11 @@ export function StudioToolbar() {
   };
   
   return (
-    <div className="bg-slate-800 border-b border-slate-700 px-4 py-2 flex items-center justify-between">
+    <div className="bg-gray-800 border-b border-gray-700 px-4 py-2 flex items-center justify-between">
       <div className="flex items-center gap-4">
         <button
           onClick={() => setMode("home")}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-700 transition"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-700 transition"
         >
           <div className="w-8 h-8 bg-gradient-to-br from-red-500 to-red-700 rounded-lg flex items-center justify-center">
             <Gamepad2 className="w-5 h-5 text-white" />
@@ -172,7 +172,7 @@ export function StudioToolbar() {
         
         <div className="h-6 w-px bg-slate-600" />
         
-        <div className="flex items-center gap-1 bg-slate-900 rounded-lg p-1">
+        <div className="flex items-center gap-1 bg-gray-900 rounded-lg p-1">
           {tools.map((tool) => (
             <button
               key={tool.id}
@@ -180,7 +180,7 @@ export function StudioToolbar() {
               className={`p-2 rounded-md transition ${
                 currentTool === tool.id
                   ? "bg-blue-600 text-white"
-                  : "text-slate-400 hover:bg-slate-700 hover:text-white"
+                  : "text-gray-400 hover:bg-gray-700 hover:text-white"
               }`}
               title={tool.label}
             >
@@ -196,7 +196,7 @@ export function StudioToolbar() {
           className={`p-2 rounded-md transition flex items-center gap-2 ${
             gridSnap
               ? "bg-green-600/20 text-green-400"
-              : "text-slate-400 hover:bg-slate-700"
+              : "text-gray-400 hover:bg-gray-700"
           }`}
           title="Toggle Grid Snap"
         >
@@ -206,7 +206,7 @@ export function StudioToolbar() {
         
         <button
           onClick={() => setShowSettingsPanel(true)}
-          className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition"
+          className="p-2 rounded-md text-gray-400 hover:bg-gray-700 hover:text-white transition"
           title="World Settings"
         >
           <Settings className="w-5 h-5" />
@@ -214,7 +214,7 @@ export function StudioToolbar() {
         
         <button
           onClick={() => setShowLightingPanel(true)}
-          className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition"
+          className="p-2 rounded-md text-gray-400 hover:bg-gray-700 hover:text-white transition"
           title="Lighting Settings"
         >
           <Sun className="w-5 h-5" />
@@ -226,7 +226,7 @@ export function StudioToolbar() {
             
             <button
               onClick={() => copyObject(selectedObjectId)}
-              className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition"
+              className="p-2 rounded-md text-gray-400 hover:bg-gray-700 hover:text-white transition"
               title="Copy (Ctrl+C)"
             >
               <Copy className="w-5 h-5" />
@@ -234,7 +234,7 @@ export function StudioToolbar() {
             
             <button
               onClick={() => duplicateObject(selectedObjectId)}
-              className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition"
+              className="p-2 rounded-md text-gray-400 hover:bg-gray-700 hover:text-white transition"
               title="Duplicate (Ctrl+D)"
             >
               <Clipboard className="w-5 h-5" />
@@ -245,7 +245,7 @@ export function StudioToolbar() {
             <div className="relative">
               <button
                 onClick={() => setShowColorPicker(!showColorPicker)}
-                className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition flex items-center gap-2"
+                className="p-2 rounded-md text-gray-400 hover:bg-gray-700 hover:text-white transition flex items-center gap-2"
                 title="Change Color"
               >
                 <Palette className="w-5 h-5" />
@@ -253,7 +253,7 @@ export function StudioToolbar() {
               </button>
               
               {showColorPicker && (
-                <div className="absolute top-full mt-1 left-0 bg-slate-900 border border-slate-600 rounded-lg p-3 z-10">
+                <div className="absolute top-full mt-1 left-0 bg-gray-900 border border-gray-600 rounded-lg p-3 z-10">
                   <input
                     type="color"
                     value={selectedObject?.color || "#ffffff"}
@@ -269,7 +269,7 @@ export function StudioToolbar() {
               className={`p-2 rounded-md transition ${
                 selectedObject?.anchored === false
                   ? "bg-yellow-600/20 text-yellow-400"
-                  : "text-slate-400 hover:bg-slate-700 hover:text-white"
+                  : "text-gray-400 hover:bg-gray-700 hover:text-white"
               }`}
               title={`${selectedObject?.anchored === false ? "Anchored: OFF" : "Anchored: ON"}`}
             >
@@ -278,7 +278,7 @@ export function StudioToolbar() {
             
             <button
               onClick={() => deleteObject(selectedObjectId)}
-              className="p-2 rounded-md text-slate-400 hover:bg-red-600/20 hover:text-red-400 transition"
+              className="p-2 rounded-md text-gray-400 hover:bg-red-600/20 hover:text-red-400 transition"
               title="Delete (Del)"
             >
               <Trash2 className="w-5 h-5" />
@@ -312,7 +312,7 @@ export function StudioToolbar() {
         
         <button
           onClick={() => setShowSaveDialog(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition text-white"
+          className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition text-white"
         >
           <Save className="w-4 h-4" />
           Save
@@ -329,19 +329,19 @@ export function StudioToolbar() {
       
       {showSaveDialog && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-slate-800 rounded-xl p-6 w-96 shadow-xl border border-slate-700">
+          <div className="bg-gray-800 rounded-xl p-6 w-96 shadow-xl border border-gray-700">
             <h2 className="text-xl font-bold text-white mb-4">Save World</h2>
             <input
               type="text"
               value={worldName}
               onChange={(e) => setWorldName(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-white mb-4 focus:outline-none focus:border-blue-500"
+              className="w-full px-4 py-3 bg-gray-900 border border-gray-600 rounded-lg text-white mb-4 focus:outline-none focus:border-blue-500"
               placeholder="World name..."
             />
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setShowSaveDialog(false)}
-                className="px-4 py-2 text-slate-400 hover:text-white transition"
+                className="px-4 py-2 text-gray-400 hover:text-white transition"
               >
                 Cancel
               </button>
@@ -366,16 +366,16 @@ export function StudioToolbar() {
       
       {showShareDialog && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-slate-800 rounded-xl p-6 w-[500px] shadow-xl border border-slate-700">
+          <div className="bg-gray-800 rounded-xl p-6 w-[500px] shadow-xl border border-gray-700">
             <h2 className="text-xl font-bold text-white mb-4">Share World</h2>
-            <p className="text-slate-400 text-sm mb-4">
+            <p className="text-gray-400 text-sm mb-4">
               Copy this code and share it with others. They can import it in the Gallery.
             </p>
             <div className="relative">
               <textarea
                 value={shareCode}
                 readOnly
-                className="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-white text-xs font-mono h-32 focus:outline-none resize-none"
+                className="w-full px-4 py-3 bg-gray-900 border border-gray-600 rounded-lg text-white text-xs font-mono h-32 focus:outline-none resize-none"
               />
               <button
                 onClick={copyShareCode}
@@ -387,7 +387,7 @@ export function StudioToolbar() {
             <div className="flex justify-end gap-3 mt-4">
               <button
                 onClick={() => setShowShareDialog(false)}
-                className="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-white transition"
+                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white transition"
               >
                 Close
               </button>

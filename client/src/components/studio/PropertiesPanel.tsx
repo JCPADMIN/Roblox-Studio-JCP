@@ -112,29 +112,29 @@ export function PropertiesPanel() {
   };
   
   return (
-    <div className="w-80 bg-slate-800 border-l border-slate-700 p-3 overflow-auto flex flex-col">
+    <div className="w-80 bg-gray-800 border-l border-gray-700 p-3 overflow-auto flex flex-col">
       <div className="mb-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Properties</h2>
+          <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Properties</h2>
           <button
             onClick={() => selectObject(null)}
-            className="p-1 text-slate-400 hover:text-white transition"
+            className="p-1 text-gray-400 hover:text-white transition"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="px-3 py-2 bg-slate-700/50 rounded border border-slate-600">
+        <div className="px-3 py-2 bg-gray-700/50 rounded border border-gray-600">
           <input
             type="text"
             value={selectedObject.name}
             onChange={(e) => handleNameChange(e.target.value)}
-            className="w-full bg-slate-800 text-sm text-white font-semibold border-0 outline-none placeholder-slate-500"
+            className="w-full bg-gray-800 text-sm text-white font-semibold border-0 outline-none placeholder-slate-500"
           />
-          <p className="text-xs text-slate-500 mt-1">{selectedObject.type.toUpperCase()}</p>
+          <p className="text-xs text-gray-500 mt-1">{selectedObject.type.toUpperCase()}</p>
         </div>
       </div>
       
-      <div className="flex gap-1 mb-3 border-b border-slate-700 overflow-x-auto">
+      <div className="flex gap-1 mb-3 border-b border-gray-700 overflow-x-auto">
         {["properties", "script", "assets", "gui"].map((tab) => (
           <button
             key={tab}
@@ -142,7 +142,7 @@ export function PropertiesPanel() {
             className={`px-3 py-1.5 text-xs font-medium transition whitespace-nowrap rounded-t ${
               activeTab === tab
                 ? "bg-blue-600 text-white"
-                : "text-slate-400 hover:text-slate-300 hover:bg-slate-700/30"
+                : "text-gray-400 hover:text-gray-300 hover:bg-gray-700/30"
             }`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -154,31 +154,31 @@ export function PropertiesPanel() {
         {activeTab === "properties" && (
           <>
             {/* Transform Section */}
-            <div className="bg-slate-700/30 rounded border border-slate-600">
+            <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
                 onClick={() => toggleSection("transform")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.transform ? "" : "-rotate-90"}`} />
                 <Move className="w-4 h-4 text-blue-400" />
-                <span className="text-sm font-semibold text-slate-300">Transform</span>
+                <span className="text-sm font-semibold text-gray-300">Transform</span>
               </button>
               
               {expandedSections.transform && (
-                <div className="px-3 py-3 space-y-3 border-t border-slate-600">
+                <div className="px-3 py-3 space-y-3 border-t border-gray-600">
                   {/* Position */}
                   <div>
-                    <label className="text-xs font-semibold text-slate-300 block mb-1.5">Position</label>
+                    <label className="text-xs font-semibold text-gray-300 block mb-1.5">Position</label>
                     <div className="grid grid-cols-3 gap-2">
                       {["X", "Y", "Z"].map((axis, i) => (
                         <div key={axis} className="space-y-1">
-                          <label className="text-xs text-slate-500 block">{axis}</label>
+                          <label className="text-xs text-gray-500 block">{axis}</label>
                           <input
                             type="number"
                             value={selectedObject.position[i].toFixed(2)}
                             onChange={(e) => handlePositionChange(i, e.target.value)}
                             step="0.1"
-                            className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
+                            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
                           />
                         </div>
                       ))}
@@ -187,17 +187,17 @@ export function PropertiesPanel() {
 
                   {/* Rotation */}
                   <div>
-                    <label className="text-xs font-semibold text-slate-300 block mb-1.5">Rotation</label>
+                    <label className="text-xs font-semibold text-gray-300 block mb-1.5">Rotation</label>
                     <div className="grid grid-cols-3 gap-2">
                       {["X", "Y", "Z"].map((axis, i) => (
                         <div key={`rot-${axis}`} className="space-y-1">
-                          <label className="text-xs text-slate-500 block">{axis}</label>
+                          <label className="text-xs text-gray-500 block">{axis}</label>
                           <input
                             type="number"
                             value={selectedObject.rotation[i].toFixed(1)}
                             onChange={(e) => handleRotationChange(i, e.target.value)}
                             step="1"
-                            className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
+                            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
                           />
                         </div>
                       ))}
@@ -206,18 +206,18 @@ export function PropertiesPanel() {
 
                   {/* Size */}
                   <div>
-                    <label className="text-xs font-semibold text-slate-300 block mb-1.5">Size</label>
+                    <label className="text-xs font-semibold text-gray-300 block mb-1.5">Size</label>
                     <div className="grid grid-cols-3 gap-2">
                       {["X", "Y", "Z"].map((axis, i) => (
                         <div key={`scale-${axis}`} className="space-y-1">
-                          <label className="text-xs text-slate-500 block">{axis}</label>
+                          <label className="text-xs text-gray-500 block">{axis}</label>
                           <input
                             type="number"
                             value={Math.max(0.1, selectedObject.scale[i]).toFixed(2)}
                             onChange={(e) => handleScaleChange(i, e.target.value)}
                             step="0.1"
                             min="0.1"
-                            className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
+                            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs hover:border-slate-500 focus:border-blue-500 focus:outline-none transition"
                           />
                         </div>
                       ))}
@@ -228,58 +228,58 @@ export function PropertiesPanel() {
             </div>
 
             {/* Appearance Section */}
-            <div className="bg-slate-700/30 rounded border border-slate-600">
+            <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
                 onClick={() => toggleSection("appearance")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.appearance ? "" : "-rotate-90"}`} />
                 <Palette className="w-4 h-4 text-green-400" />
-                <span className="text-sm font-semibold text-slate-300">Appearance</span>
+                <span className="text-sm font-semibold text-gray-300">Appearance</span>
               </button>
               
               {expandedSections.appearance && (
-                <div className="px-3 py-3 space-y-2 border-t border-slate-600">
+                <div className="px-3 py-3 space-y-2 border-t border-gray-600">
                   <div>
-                    <label className="text-xs text-slate-500 block mb-1">Color</label>
+                    <label className="text-xs text-gray-500 block mb-1">Color</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
                         value={selectedObject.color}
                         onChange={(e) => handleColorChange(e.target.value)}
-                        className="w-12 h-8 rounded cursor-pointer border border-slate-600"
+                        className="w-12 h-8 rounded cursor-pointer border border-gray-600"
                       />
                       <input
                         type="text"
                         value={selectedObject.color}
                         onChange={(e) => handleColorChange(e.target.value)}
-                        className="flex-1 px-2 py-1 bg-slate-900 border border-slate-600 rounded text-white text-xs font-mono"
+                        className="flex-1 px-2 py-1 bg-gray-900 border border-gray-600 rounded text-white text-xs font-mono"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="text-xs text-slate-500 block mb-1">Type</label>
-                    <p className="px-2 py-1 bg-slate-900/50 rounded text-white text-xs">{selectedObject.type.toUpperCase()}</p>
+                    <label className="text-xs text-gray-500 block mb-1">Type</label>
+                    <p className="px-2 py-1 bg-gray-900/50 rounded text-white text-xs">{selectedObject.type.toUpperCase()}</p>
                   </div>
                 </div>
               )}
             </div>
 
             {/* Material Section */}
-            <div className="bg-slate-700/30 rounded border border-slate-600">
+            <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
                 onClick={() => toggleSection("material")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.material ? "" : "-rotate-90"}`} />
                 <Palette className="w-4 h-4 text-purple-400" />
-                <span className="text-sm font-semibold text-slate-300">Material</span>
+                <span className="text-sm font-semibold text-gray-300">Material</span>
               </button>
               
               {expandedSections.material && (
-                <div className="px-3 py-3 space-y-3 border-t border-slate-600">
+                <div className="px-3 py-3 space-y-3 border-t border-gray-600">
                   <div>
-                    <label className="text-xs text-slate-500 block mb-1">Transparency</label>
+                    <label className="text-xs text-gray-500 block mb-1">Transparency</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="range"
@@ -288,14 +288,14 @@ export function PropertiesPanel() {
                         step="0.1"
                         value={selectedObject.transparency ?? 0}
                         onChange={(e) => handleTransparencyChange(e.target.value)}
-                        className="flex-1 h-2 bg-slate-700 rounded cursor-pointer"
+                        className="flex-1 h-2 bg-gray-700 rounded cursor-pointer"
                       />
-                      <span className="text-xs text-slate-400 w-10 text-right">{((selectedObject.transparency ?? 0) * 100).toFixed(0)}%</span>
+                      <span className="text-xs text-gray-400 w-10 text-right">{((selectedObject.transparency ?? 0) * 100).toFixed(0)}%</span>
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-xs text-slate-500 block mb-1">Reflectance</label>
+                    <label className="text-xs text-gray-500 block mb-1">Reflectance</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="range"
@@ -304,14 +304,14 @@ export function PropertiesPanel() {
                         step="0.1"
                         value={selectedObject.reflectance ?? 0}
                         onChange={(e) => handleReflectanceChange(e.target.value)}
-                        className="flex-1 h-2 bg-slate-700 rounded cursor-pointer"
+                        className="flex-1 h-2 bg-gray-700 rounded cursor-pointer"
                       />
-                      <span className="text-xs text-slate-400 w-10 text-right">{((selectedObject.reflectance ?? 0) * 100).toFixed(0)}%</span>
+                      <span className="text-xs text-gray-400 w-10 text-right">{((selectedObject.reflectance ?? 0) * 100).toFixed(0)}%</span>
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-xs text-slate-500 block mb-1">Roughness</label>
+                    <label className="text-xs text-gray-500 block mb-1">Roughness</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="range"
@@ -320,14 +320,14 @@ export function PropertiesPanel() {
                         step="0.1"
                         value={selectedObject.roughness ?? 0.7}
                         onChange={(e) => handleRoughnessChange(e.target.value)}
-                        className="flex-1 h-2 bg-slate-700 rounded cursor-pointer"
+                        className="flex-1 h-2 bg-gray-700 rounded cursor-pointer"
                       />
-                      <span className="text-xs text-slate-400 w-10 text-right">{((selectedObject.roughness ?? 0.7) * 100).toFixed(0)}%</span>
+                      <span className="text-xs text-gray-400 w-10 text-right">{((selectedObject.roughness ?? 0.7) * 100).toFixed(0)}%</span>
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-xs text-slate-500 block mb-1">Metalness</label>
+                    <label className="text-xs text-gray-500 block mb-1">Metalness</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="range"
@@ -336,9 +336,9 @@ export function PropertiesPanel() {
                         step="0.1"
                         value={selectedObject.metalness ?? 0}
                         onChange={(e) => handleMetalnessChange(e.target.value)}
-                        className="flex-1 h-2 bg-slate-700 rounded cursor-pointer"
+                        className="flex-1 h-2 bg-gray-700 rounded cursor-pointer"
                       />
-                      <span className="text-xs text-slate-400 w-10 text-right">{((selectedObject.metalness ?? 0) * 100).toFixed(0)}%</span>
+                      <span className="text-xs text-gray-400 w-10 text-right">{((selectedObject.metalness ?? 0) * 100).toFixed(0)}%</span>
                     </div>
                   </div>
                 </div>
@@ -346,18 +346,18 @@ export function PropertiesPanel() {
             </div>
 
             {/* Behavior Section */}
-            <div className="bg-slate-700/30 rounded border border-slate-600">
+            <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
                 onClick={() => toggleSection("behavior")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.behavior ? "" : "-rotate-90"}`} />
                 <Lock className="w-4 h-4 text-yellow-400" />
-                <span className="text-sm font-semibold text-slate-300">Behavior</span>
+                <span className="text-sm font-semibold text-gray-300">Behavior</span>
               </button>
               
               {expandedSections.behavior && (
-                <div className="px-3 py-3 space-y-2 border-t border-slate-600">
+                <div className="px-3 py-3 space-y-2 border-t border-gray-600">
                   <button
                     onClick={handleToggleAnchored}
                     disabled={isBaseplate}
@@ -370,7 +370,7 @@ export function PropertiesPanel() {
                     {selectedObject.anchored ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
                     {selectedObject.anchored ? "Anchored" : "Unanchored"}
                   </button>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-gray-500">
                     {selectedObject.anchored ? "Object stays in place" : "Object falls with gravity"}
                   </p>
 
@@ -385,7 +385,7 @@ export function PropertiesPanel() {
                     {selectedObject.canCollide !== false ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
                     {selectedObject.canCollide !== false ? "Can Collide" : "No Collision"}
                   </button>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-gray-500">
                     {selectedObject.canCollide !== false ? "Object blocks other objects" : "Passes through objects"}
                   </p>
                 </div>
@@ -393,20 +393,20 @@ export function PropertiesPanel() {
             </div>
 
             {/* Physics Section */}
-            <div className="bg-slate-700/30 rounded border border-slate-600">
+            <div className="bg-gray-700/30 rounded border border-gray-600">
               <button
                 onClick={() => toggleSection("physics")}
-                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-slate-700/50 transition"
+                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-700/50 transition"
               >
                 <ChevronDown className={`w-4 h-4 transition ${expandedSections.physics ? "" : "-rotate-90"}`} />
                 <Move className="w-4 h-4 text-cyan-400" />
-                <span className="text-sm font-semibold text-slate-300">Physics</span>
+                <span className="text-sm font-semibold text-gray-300">Physics</span>
               </button>
               
               {expandedSections.physics && !selectedObject.anchored && (
-                <div className="px-3 py-3 space-y-3 border-t border-slate-600">
+                <div className="px-3 py-3 space-y-3 border-t border-gray-600">
                   <div>
-                    <label className="text-xs text-slate-500 block mb-1">Mass ({(selectedObject.mass ?? 1).toFixed(2)})</label>
+                    <label className="text-xs text-gray-500 block mb-1">Mass ({(selectedObject.mass ?? 1).toFixed(2)})</label>
                     <input
                       type="range"
                       min="0.1"
@@ -414,12 +414,12 @@ export function PropertiesPanel() {
                       step="0.1"
                       value={selectedObject.mass ?? 1}
                       onChange={(e) => handleMassChange(e.target.value)}
-                      className="w-full h-2 bg-slate-700 rounded cursor-pointer"
+                      className="w-full h-2 bg-gray-700 rounded cursor-pointer"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs text-slate-500 block mb-1">Elasticity ({((selectedObject.elasticity ?? 0.5) * 100).toFixed(0)}%)</label>
+                    <label className="text-xs text-gray-500 block mb-1">Elasticity ({((selectedObject.elasticity ?? 0.5) * 100).toFixed(0)}%)</label>
                     <input
                       type="range"
                       min="0"
@@ -427,12 +427,12 @@ export function PropertiesPanel() {
                       step="0.1"
                       value={selectedObject.elasticity ?? 0.5}
                       onChange={(e) => handleElasticityChange(e.target.value)}
-                      className="w-full h-2 bg-slate-700 rounded cursor-pointer"
+                      className="w-full h-2 bg-gray-700 rounded cursor-pointer"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs text-slate-500 block mb-1">Friction ({((selectedObject.friction ?? 0.3) * 100).toFixed(0)}%)</label>
+                    <label className="text-xs text-gray-500 block mb-1">Friction ({((selectedObject.friction ?? 0.3) * 100).toFixed(0)}%)</label>
                     <input
                       type="range"
                       min="0"
@@ -440,13 +440,13 @@ export function PropertiesPanel() {
                       step="0.1"
                       value={selectedObject.friction ?? 0.3}
                       onChange={(e) => handleFrictionChange(e.target.value)}
-                      className="w-full h-2 bg-slate-700 rounded cursor-pointer"
+                      className="w-full h-2 bg-gray-700 rounded cursor-pointer"
                     />
                   </div>
                 </div>
               )}
               {expandedSections.physics && selectedObject.anchored && (
-                <div className="px-3 py-3 text-xs text-slate-400 border-t border-slate-600">
+                <div className="px-3 py-3 text-xs text-gray-400 border-t border-gray-600">
                   Physics disabled for anchored objects
                 </div>
               )}

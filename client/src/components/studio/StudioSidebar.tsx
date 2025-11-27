@@ -63,15 +63,15 @@ export function StudioSidebar() {
   };
   
   return (
-    <div className="w-64 bg-slate-800 border-r border-slate-700 flex flex-col">
-      <div className="p-3 border-b border-slate-700 space-y-3">
-        <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Toolbox</h2>
+    <div className="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
+      <div className="p-3 border-b border-gray-700 space-y-3">
+        <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Toolbox</h2>
         
         {/* Shapes organized by category */}
         <div className="space-y-2">
           {shapeCategories.map((category) => (
             <div key={category.category} className="space-y-1">
-              <h3 className="text-xs text-slate-500 font-semibold uppercase tracking-wide px-1">
+              <h3 className="text-xs text-gray-500 font-semibold uppercase tracking-wide px-1">
                 {category.category}
               </h3>
               <div className="grid grid-cols-4 gap-1">
@@ -82,7 +82,7 @@ export function StudioSidebar() {
                     className={`p-2 rounded flex flex-col items-center gap-1 transition ${
                       objectToAdd === obj.type && currentTool === "add"
                         ? "bg-blue-600 text-white"
-                        : "bg-slate-700 text-slate-300 hover:bg-slate-600 hover:text-white"
+                        : "bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white"
                     }`}
                     title={`Add ${obj.label}`}
                   >
@@ -97,11 +97,11 @@ export function StudioSidebar() {
       </div>
       
       {/* Objects list separator */}
-      <div className="border-t border-slate-700/50" />
+      <div className="border-t border-gray-700/50" />
       
       <div className="flex-1 overflow-auto p-3 flex flex-col">
         <div className="mb-3 space-y-2">
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
             <Layers className="w-3.5 h-3.5" />
             Objects ({filteredObjects.length})
           </h3>
@@ -110,12 +110,12 @@ export function StudioSidebar() {
             placeholder="Search objects..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+            className="w-full px-2 py-1 bg-gray-900 border border-gray-600 rounded text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
           />
         </div>
         <div className="space-y-0.5 flex-1 overflow-auto">
           {filteredObjects.length === 0 ? (
-            <div className="text-xs text-slate-500 text-center py-4">
+            <div className="text-xs text-gray-500 text-center py-4">
               No objects yet
             </div>
           ) : (
@@ -131,11 +131,11 @@ export function StudioSidebar() {
                   className={`w-full px-2 py-1.5 rounded flex items-center gap-2 transition text-left text-xs ${
                     selectedObjectId === obj.id
                       ? "bg-blue-600 text-white"
-                      : "text-slate-300 hover:bg-slate-700/50"
+                      : "text-gray-300 hover:bg-gray-700/50"
                   }`}
                 >
                   <div
-                    className="w-3 h-3 rounded flex-shrink-0 border border-slate-600"
+                    className="w-3 h-3 rounded flex-shrink-0 border border-gray-600"
                     style={{ backgroundColor: obj.color }}
                   />
                   <Icon className="w-3.5 h-3.5 flex-shrink-0" />

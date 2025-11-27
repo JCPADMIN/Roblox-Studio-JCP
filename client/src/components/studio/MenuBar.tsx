@@ -113,7 +113,7 @@ export function MenuBar() {
 
   return (
     <>
-      <div className="h-8 bg-slate-900 border-b border-slate-700 flex items-center px-2 gap-1 text-sm text-slate-300">
+      <div className="h-8 bg-gray-900 border-b border-gray-700 flex items-center px-3 gap-2 text-sm text-gray-300">
         {/* File Menu */}
         <div className="relative">
           <button
