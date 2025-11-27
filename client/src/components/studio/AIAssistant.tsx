@@ -24,10 +24,52 @@ export function AIAssistant() {
 
   const executeAICommand = (response: any) => {
     try {
-      // DISABLED: AI command execution removed due to instability
+      // Safely execute AI commands with validation
+      if (response.commands && Array.isArray(response.commands)) {
+        response.commands.forEach((cmd: any) => {
+          try {
+            switch(cmd.type) {
+              case 'addObject':
+                // Validate object data before adding
+                if (cmd.objectType && cmd.position && cmd.position.length === 3) {
+                  const newPos: [number, number, number] = [
+                    Number(cmd.position[0]) || 0,
+                    Number(cmd.position[1]) || 0,
+                    Number(cmd.position[2]) || 0
+                  ];
+                  addObject(cmd.objectType, newPos);
+                }
+                break;
+              case 'updateObject':
+                if (selectedObject && cmd.updates) {
+                  // Validate updates
+                  const safeUpdates: any = {};
+                  if (cmd.updates.color && typeof cmd.updates.color === 'string') {
+                    safeUpdates.color = cmd.updates.color;
+                  }
+                  if (cmd.updates.name && typeof cmd.updates.name === 'string') {
+                    safeUpdates.name = cmd.updates.name;
+                  }
+                  if (Object.keys(safeUpdates).length > 0) {
+                    updateObject(selectedObject.id, safeUpdates);
+                  }
+                }
+                break;
+              case 'updateLighting':
+                if (cmd.settings && typeof cmd.settings === 'object') {
+                  updateWorldSettings(cmd.settings);
+                }
+                break;
+            }
+          } catch (error) {
+            console.error('Error executing AI command:', cmd.type, error);
+          }
+        });
+      }
+      
       // Apply script if generated and object is selected
       if (response.code && selectedObject) {
-        const applyCode = confirm(`\nGenerated Lua code. Apply to ${selectedObject.name}?`);
+        const applyCode = confirm(`Generated Lua code. Apply to "${selectedObject.name}"?\n\n${response.code.substring(0, 100)}...`);
         if (applyCode) {
           updateObject(selectedObject.id, { script: response.code });
         }
