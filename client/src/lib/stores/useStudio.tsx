@@ -357,10 +357,23 @@ export const useStudio = create<StudioState>()(
     },
     
     newWorld: () => {
+      const shareId = `world_${Math.random().toString(36).substring(2, 12)}`;
       set({
         objects: [...defaultObjects],
         selectedObjectId: null,
-        currentWorld: null,
+        currentWorld: {
+          id: generateId(),
+          name: "Untitled World",
+          description: "",
+          objects: [...defaultObjects],
+          settings: { ...defaultSettings },
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          owner: "Player",
+          collaborators: [],
+          shareId,
+          isPublic: false
+        },
         currentTool: "select",
         worldSettings: { ...defaultSettings }
       });
@@ -406,7 +419,9 @@ export const useStudio = create<StudioState>()(
         createdAt: currentWorld?.createdAt || Date.now(),
         updatedAt: Date.now(),
         owner: currentWorld?.owner || "Player",
-        collaborators: currentWorld?.collaborators || []
+        collaborators: currentWorld?.collaborators || [],
+        shareId: currentWorld?.shareId || `world_${Math.random().toString(36).substring(2, 12)}`,
+        isPublic: currentWorld?.isPublic || false
       };
     },
     
@@ -463,7 +478,9 @@ export const useStudio = create<StudioState>()(
           createdAt: data.createdAt || Date.now(),
           updatedAt: Date.now(),
           owner: data.owner || "Player",
-          collaborators: data.collaborators || []
+          collaborators: data.collaborators || [],
+          shareId: data.shareId || `world_${Math.random().toString(36).substring(2, 12)}`,
+          isPublic: data.isPublic || false
         };
         
         get().loadWorld(world);

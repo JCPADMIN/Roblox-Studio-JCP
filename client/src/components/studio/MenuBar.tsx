@@ -317,10 +317,10 @@ export function MenuBar() {
       <ShareDialog
         isOpen={showShareDialog}
         onClose={() => setShowShareDialog(false)}
-        worldName="My World"
-        shareId="demo-share-id-12345"
-        isPublic={false}
-        onTogglePublic={() => {}}
+        worldName={currentWorld?.name || "My World"}
+        shareId={currentWorld?.shareId || "world_unknown"}
+        isPublic={currentWorld?.isPublic || false}
+        onTogglePublic={setWorldPublic}
       />
     </div>
   );
