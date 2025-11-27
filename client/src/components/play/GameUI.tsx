@@ -19,12 +19,18 @@ export function GameUI({ score = 0, coins = 0, timeElapsed = 0 }: GameUIProps) {
 
   return (
     <>
-      {/* Top Center - Timer Only */}
-      <div className="fixed top-1 sm:top-2 md:top-4 left-1/2 transform -translate-x-1/2 z-20 pointer-events-none">
+      {/* Top Center - Timer and Coins */}
+      <div className="fixed top-1 sm:top-2 md:top-4 left-1/2 transform -translate-x-1/2 z-20 pointer-events-none flex gap-2 sm:gap-3">
         <div className="bg-slate-900/80 backdrop-blur-md px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 rounded-lg border border-slate-700/50 shadow-lg flex items-center gap-2 text-white text-xs sm:text-sm md:text-base">
           <span className="text-base sm:text-lg md:text-xl">⏱️</span>
           <span className="font-bold">{formatTime(timeElapsed)}</span>
         </div>
+        {coins > 0 && (
+          <div className="bg-gradient-to-r from-yellow-600/80 to-yellow-700/80 backdrop-blur-md px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 rounded-lg border border-yellow-500/50 shadow-lg flex items-center gap-2 text-white text-xs sm:text-sm md:text-base font-bold">
+            <span className="text-base sm:text-lg md:text-xl">🪙</span>
+            <span>{coins}</span>
+          </div>
+        )}
       </div>
 
       {/* Top Right - Shop and Music Buttons */}

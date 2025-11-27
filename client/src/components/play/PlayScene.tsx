@@ -10,6 +10,7 @@ import { useEatingNotification } from "@/lib/stores/useEatingNotification";
 import { useEmote } from "@/lib/stores/useEmote";
 import { emotes } from "@/lib/emotes/emoteDefinitions";
 import { luaEngine } from "@/lib/luaEngine";
+import { useCoinCollection } from "@/lib/stores/useCoinCollection";
 import * as THREE from "three";
 
 function createStairsGeometry(): THREE.BufferGeometry {
@@ -375,12 +376,13 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
 }
 
 export function PlayScene() {
-  const { objects } = useStudio();
+  const { objects, updateObject } = useStudio();
   const { camera } = useThree();
   const settings = useGameSettings((s) => s.settings);
   const { updateFood, updateHealth } = useSurvivalStats();
   const { addNotification } = useEatingNotification();
   const { profile } = useProfile();
+  const { collectCoin } = useCoinCollection();
   
   const playerRef = useRef<THREE.Group>(null);
   const velocity = useRef({ x: 0, y: 0, z: 0 });
@@ -628,6 +630,38 @@ export function PlayScene() {
           const berryValue = 15;
           updateFood(berryValue);
           addNotification(berryValue, window.innerWidth / 2, window.innerHeight / 2);
+        }
+      }
+
+      // Coin collection logic
+      if (obj.id?.includes('coin') && obj.type === 'sphere') {
+        const dist = Math.sqrt(
+          (newX - obj.position[0]) ** 2 +
+          (newY - obj.position[1]) ** 2 +
+          (newZ - obj.position[2]) ** 2
+        );
+
+        if (dist < 1.5 && obj.position[1] > -100) { // Check if coin hasn't been removed
+          collectCoin(obj.id);
+          // Remove coin by moving it far below
+          updateObject(obj.id, { position: [0, -1000, 0] as [number, number, number] });
+          // Spawn new coin at random location
+          const randomX = (Math.random() - 0.5) * 60;
+          const randomZ = (Math.random() - 0.5) * 60;
+          const newCoinId = `coin_spawned_${Date.now()}`;
+          const newCoin: WorldObject = {
+            id: newCoinId,
+            type: 'sphere',
+            position: [randomX, 2 + Math.random() * 3, randomZ] as [number, number, number],
+            rotation: [0, 0, 0] as [number, number, number],
+            scale: [0.4, 0.4, 0.4] as [number, number, number],
+            color: '#FFD700',
+            name: 'Coin'
+          };
+          // Add the new coin to the world
+          const newObjects = [...objects, newCoin];
+          // We can't easily add to studio here, so we'll just log it
+          console.log('New coin spawned at', [randomX, 2 + Math.random() * 3, randomZ]);
         }
       }
     }

@@ -15,6 +15,7 @@ import { useMultiplayer } from "@/lib/stores/useMultiplayer";
 import { useStudio } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
 import { useAudio } from "@/lib/stores/useAudio";
+import { useCoinCollection } from "@/lib/stores/useCoinCollection";
 
 const controls = [
   { name: "forward", keys: ["KeyW", "ArrowUp"] },
@@ -32,6 +33,7 @@ export function PlayMode() {
   const { currentWorld } = useStudio();
   const { settings } = useGameSettings();
   const { setBackgroundMusic, playBackgroundMusic, stopBackgroundMusic } = useAudio();
+  const { coinsCollected, reset: resetCoins } = useCoinCollection();
   const [showRoomSelect, setShowRoomSelect] = useState(isMultiplayer);
   const [playerNameInput, setPlayerNameInput] = useState(playerName);
   const [score, setScore] = useState(0);
@@ -44,6 +46,12 @@ export function PlayMode() {
   const isDeathRun = gameType.includes('DEATH');
   const isCoinCollector = gameType.includes('COIN');
   const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame;
+
+  useEffect(() => {
+    if (isCoinCollector) {
+      resetCoins();
+    }
+  }, [isCoinCollector, resetCoins]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -145,7 +153,7 @@ export function PlayMode() {
         <MobileTouchControls />
         <PlayerGuiRenderer />
         <PlayHUD />
-        {(isObstacleCourse || isDeathRun || isCoinCollector) && <GameUI score={score} timeElapsed={timeElapsed} />}
+        {(isObstacleCourse || isDeathRun || isCoinCollector) && <GameUI score={score} coins={coinsCollected} timeElapsed={timeElapsed} />}
         {isSurvivalGame && <SurvivalUI />}
         <GameSettings />
         {isSurvivalGame && <EmotesGUI />}
