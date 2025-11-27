@@ -24,6 +24,20 @@ const CHECKPOINTS_COUNT = 8;
 const CAR_SPEED = 0.3;
 const CAR_FRICTION = 0.92;
 const MAX_SPEED = 0.5;
+const NITRO_SPEED_BOOST = 0.15;
+const POWER_UP_COUNT = 5;
+const OBSTACLE_COUNT = 8;
+
+interface PowerUp {
+  id: number;
+  position: [number, number, number];
+  collected: boolean;
+}
+
+interface Obstacle {
+  id: number;
+  position: [number, number, number];
+}
 
 function CarGameScene() {
   const { camera } = useThree();
@@ -41,12 +55,18 @@ function CarGameScene() {
   const [lapTime, setLapTime] = useState(0);
   const [checkpointsPassed, setCheckpointsPassed] = useState(0);
   const [lapCount, setLapCount] = useState(0);
+  const [powerUps, setPowerUps] = useState<PowerUp[]>([]);
+  const [obstacles] = useState<Obstacle[]>([]);
+  const [nitro, setLocalNitro] = useState(100);
+  const [isBoostActive, setIsBoostActive] = useState(false);
+  const [score, setScore] = useState(0);
   const startTimeRef = useRef(Date.now());
+  const engineSoundRef = useRef<HTMLAudioElement | null>(null);
   
   // Update global car game state for HUD
-  const { setSpeed, setLapCount: setGlobalLapCount, setCheckpointsPassed: setGlobalCheckpoints, setLapTime: setGlobalLapTime } = useCarGame();
+  const { setSpeed, setLapCount: setGlobalLapCount, setCheckpointsPassed: setGlobalCheckpoints, setLapTime: setGlobalLapTime, setNitro: setGlobalNitro, setScore: setGlobalScore } = useCarGame();
 
-  // Initialize checkpoints
+  // Initialize checkpoints, power-ups, and obstacles
   useEffect(() => {
     const newCheckpoints: Checkpoint[] = [];
     for (let i = 0; i < CHECKPOINTS_COUNT; i++) {
@@ -62,6 +82,23 @@ function CarGameScene() {
       });
     }
     setCheckpoints(newCheckpoints);
+
+    // Initialize power-ups
+    const newPowerUps: PowerUp[] = [];
+    for (let i = 0; i < POWER_UP_COUNT; i++) {
+      const angle = (i / POWER_UP_COUNT) * Math.PI * 2;
+      const dist = TRACK_RADIUS - 5;
+      newPowerUps.push({
+        id: i,
+        position: [Math.cos(angle) * dist, 0.5, Math.sin(angle) * dist],
+        collected: false,
+      });
+    }
+    setPowerUps(newPowerUps);
+
+    // Initialize engine sound
+    engineSoundRef.current = new Audio('/sounds/hit.mp3');
+    engineSoundRef.current.volume = 0.3;
   }, []);
 
   // Get keyboard state
@@ -79,6 +116,16 @@ function CarGameScene() {
     let accel = 0;
     if (keys.forward) accel = 1;
     if (keys.backward) accel = -0.5;
+
+    // Nitro boost (Space key)
+    if (keys.jump && nitro > 10) {
+      accel = 1.5;
+      setLocalNitro((n) => n - 1);
+      setIsBoostActive(true);
+    } else {
+      setIsBoostActive(false);
+      setLocalNitro((n) => Math.min(100, n + 0.3)); // Regenerate slowly
+    }
 
     // Update car physics
     setCarState((prev) => {
@@ -171,6 +218,29 @@ function CarGameScene() {
     setGlobalLapCount(lapCount);
     setGlobalCheckpoints(checkpointsPassed);
     setGlobalLapTime(newLapTime);
+    setGlobalNitro(nitro);
+    setGlobalScore(score);
+
+    // Check power-up collisions
+    if (carRef.current) {
+      setPowerUps((prev) =>
+        prev.map((pu) => {
+          if (!pu.collected) {
+            const carPos = carRef.current!.position;
+            const dist = Math.sqrt(
+              (carPos.x - pu.position[0]) ** 2 + (carPos.z - pu.position[2]) ** 2
+            );
+            if (dist < 2) {
+              setLocalNitro((n) => Math.min(100, n + 30));
+              setScore((s) => s + 100);
+              engineSoundRef.current?.play();
+              return { ...pu, collected: true };
+            }
+          }
+          return pu;
+        })
+      );
+    }
 
     // Update car mesh
     if (carRef.current) {
@@ -265,6 +335,30 @@ function CarGameScene() {
         </mesh>
       ))}
 
+      {/* Power-ups (Speed Boost) */}
+      {powerUps.map((pu) => !pu.collected && (
+        <mesh key={`powerup_${pu.id}`} position={pu.position} castShadow>
+          <boxGeometry args={[0.6, 0.6, 0.6]} />
+          <meshStandardMaterial 
+            color="#FFD700" 
+            emissive="#FFA500"
+            wireframe={false}
+          />
+        </mesh>
+      ))}
+
+      {/* Obstacles (Cones) */}
+      {[...Array(OBSTACLE_COUNT)].map((_, i) => {
+        const angle = (i / OBSTACLE_COUNT) * Math.PI * 2 + 0.15;
+        const dist = TRACK_RADIUS;
+        return (
+          <mesh key={`obstacle_${i}`} position={[Math.cos(angle) * dist, 0.4, Math.sin(angle) * dist]} castShadow>
+            <coneGeometry args={[0.4, 1, 8]} />
+            <meshStandardMaterial color="#FF6B35" />
+          </mesh>
+        );
+      })}
+
       {/* Car */}
       <group ref={carRef} castShadow>
         {/* Body */}
@@ -329,11 +423,15 @@ export function CarGameHUD({
   lapCount,
   checkpointsPassed,
   lapTime,
+  nitro,
+  score,
 }: {
   speed: number;
   lapCount: number;
   checkpointsPassed: number;
   lapTime: number;
+  nitro: number;
+  score: number;
 }) {
   return (
     <div className="absolute inset-0 pointer-events-none">
@@ -341,6 +439,24 @@ export function CarGameHUD({
       <div className="absolute bottom-8 left-8 bg-black/70 text-white px-6 py-4 rounded-lg font-bold text-xl border-2 border-red-500">
         <div className="text-gray-400 text-xs uppercase">Speed</div>
         <div className="text-3xl text-red-400">{Math.round(speed * 100)} km/h</div>
+      </div>
+
+      {/* Nitro Bar */}
+      <div className="absolute bottom-8 left-8 ml-40 bg-black/70 text-white px-6 py-4 rounded-lg font-bold border-2 border-orange-500 w-32">
+        <div className="text-gray-400 text-xs uppercase">Nitro</div>
+        <div className="w-full bg-gray-700 rounded h-4 mt-2 overflow-hidden">
+          <div 
+            className="bg-gradient-to-r from-orange-500 to-yellow-400 h-full transition-all duration-100"
+            style={{ width: `${Math.max(0, nitro)}%` }}
+          />
+        </div>
+        <div className="text-xs text-orange-300 mt-1">Press SPACE</div>
+      </div>
+
+      {/* Score */}
+      <div className="absolute top-8 left-8 bg-black/70 text-white px-6 py-4 rounded-lg font-bold border-2 border-purple-500">
+        <div className="text-gray-400 text-xs uppercase">Score</div>
+        <div className="text-3xl text-purple-400">{score}</div>
       </div>
 
       {/* Lap info */}
@@ -357,20 +473,17 @@ export function CarGameHUD({
       </div>
 
       {/* Controls */}
-      <div className="absolute top-8 left-8 bg-black/70 text-white px-4 py-3 rounded-lg text-sm border-2 border-green-500">
-        <div className="font-bold text-green-400 mb-2">🏎️ CAR RACING</div>
+      <div className="absolute top-8 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-4 py-3 rounded-lg text-sm border-2 border-green-500">
+        <div className="font-bold text-green-400 mb-2">🏎️ RACING CONTROLS</div>
         <div className="text-xs space-y-1">
-          <div><span className="text-green-300">W/↑</span> - Forward</div>
-          <div><span className="text-green-300">S/↓</span> - Reverse</div>
-          <div><span className="text-green-300">A/←</span> - Left</div>
-          <div><span className="text-green-300">D/→</span> - Right</div>
+          <div><span className="text-green-300">W/↑</span> Forward • <span className="text-green-300">S/↓</span> Reverse</div>
+          <div><span className="text-green-300">A/←</span> Turn Left • <span className="text-green-300">D/→</span> Turn Right</div>
+          <div><span className="text-yellow-300">SPACE</span> NITRO BOOST • <span className="text-orange-300">🟡 Collect</span> Power-ups</div>
         </div>
       </div>
     </div>
   );
 }
-
-export { CarGameScene };
 
 export function CarGame() {
   return (
@@ -380,3 +493,5 @@ export function CarGame() {
     </>
   );
 }
+
+export { CarGameScene };

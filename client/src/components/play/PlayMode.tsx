@@ -38,7 +38,7 @@ export function PlayMode() {
   const { coinsCollected, reset: resetCoins } = useCoinCollection();
   const [showRoomSelect, setShowRoomSelect] = useState(isMultiplayer);
   const [playerNameInput, setPlayerNameInput] = useState(playerName);
-  const [score, setScore] = useState(0);
+  const [gameScore, setGameScore] = useState(0);
   const [timeElapsed, setTimeElapsed] = useState(0);
 
   // Determine game type
@@ -50,7 +50,7 @@ export function PlayMode() {
   const isCarGame = gameType.includes('RACING') || gameType.includes('CAR') || gameType.includes('RACE');
   const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame || isCarGame;
   
-  const { speed: carSpeed, lapCount, checkpointsPassed, lapTime: carLapTime } = useCarGame();
+  const { speed: carSpeed, lapCount, checkpointsPassed, lapTime: carLapTime, nitro, score } = useCarGame();
 
   useEffect(() => {
     if (isCoinCollector) {
@@ -167,8 +167,8 @@ export function PlayMode() {
         {!isCarGame && <MobileTouchControls />}
         {!isCarGame && <PlayerGuiRenderer />}
         {!isCarGame && <PlayHUD />}
-        {isCarGame && <CarGameHUD speed={carSpeed} lapCount={lapCount} checkpointsPassed={checkpointsPassed} lapTime={carLapTime} />}
-        {(isObstacleCourse || isDeathRun || isCoinCollector) && <GameUI score={score} coins={coinsCollected} timeElapsed={timeElapsed} />}
+        {isCarGame && <CarGameHUD speed={carSpeed} lapCount={lapCount} checkpointsPassed={checkpointsPassed} lapTime={carLapTime} nitro={nitro} score={score} />}
+        {(isObstacleCourse || isDeathRun || isCoinCollector) && <GameUI score={gameScore} coins={coinsCollected} timeElapsed={timeElapsed} />}
         {isSurvivalGame && <SurvivalUI />}
         <GameSettings />
         {isSurvivalGame && <EmotesGUI />}

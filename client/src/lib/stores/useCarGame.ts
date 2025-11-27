@@ -5,10 +5,14 @@ interface CarGameState {
   lapCount: number;
   checkpointsPassed: number;
   lapTime: number;
+  nitro: number;
+  score: number;
   setSpeed: (speed: number) => void;
   setLapCount: (count: number) => void;
   setCheckpointsPassed: (count: number) => void;
   setLapTime: (time: number) => void;
+  setNitro: (nitro: number) => void;
+  setScore: (score: number) => void;
   reset: () => void;
 }
 
@@ -17,9 +21,13 @@ export const useCarGame = create<CarGameState>((set) => ({
   lapCount: 0,
   checkpointsPassed: 0,
   lapTime: 0,
+  nitro: 100,
+  score: 0,
   setSpeed: (speed) => set({ speed }),
   setLapCount: (count) => set({ lapCount: count }),
   setCheckpointsPassed: (count) => set({ checkpointsPassed: count }),
   setLapTime: (time) => set({ lapTime: time }),
-  reset: () => set({ speed: 0, lapCount: 0, checkpointsPassed: 0, lapTime: 0 }),
+  setNitro: (nitro) => set({ nitro: Math.max(0, Math.min(100, nitro)) }),
+  setScore: (score) => set({ score }),
+  reset: () => set({ speed: 0, lapCount: 0, checkpointsPassed: 0, lapTime: 0, nitro: 100, score: 0 }),
 }));
