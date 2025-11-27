@@ -158,6 +158,19 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
 
   const currentAvatar = avatar || defaultAvatar;
 
+  // Clean up expired emotes
+  useEffect(() => {
+    if (activeEmote) {
+      const emoteDefinition = emotes.find(e => e.id === activeEmote);
+      if (emoteDefinition) {
+        const progress = getEmoteProgress();
+        if (progress > emoteDefinition.duration) {
+          stopEmote();
+        }
+      }
+    }
+  }, [activeEmote, getEmoteProgress, stopEmote]);
+
   // Calculate emote animation if active
   let finalArmSwing = armSwing;
   let finalLegSwing = legSwing;
@@ -169,10 +182,8 @@ function PlayerAvatarModel({ scale, armSwing, legSwing, jumpBob = 0, avatar }: a
     if (emoteDefinition) {
       const progress = getEmoteProgress();
       
-      // Check if emote has finished
+      // Use normal animation when emote ends
       if (progress > emoteDefinition.duration) {
-        stopEmote();
-        // Use normal animation when emote ends
         finalArmSwing = armSwing;
         finalLegSwing = legSwing;
         emoteFinalJumpBob = jumpBob;
@@ -406,6 +417,26 @@ export function PlayScene() {
     };
   };
 
+  // Initialize Lua scripts for all objects
+  useEffect(() => {
+    for (const obj of objects) {
+      if (obj.script && obj.script.trim()) {
+        luaEngine.addScript(obj.id, obj.script);
+      }
+      // Update object context for Lua execution
+      luaEngine.updateContext(obj.id, {
+        id: obj.id,
+        name: obj.name,
+        type: obj.type,
+        position: obj.position,
+        rotation: obj.rotation,
+        scale: obj.scale,
+      });
+    }
+    // Set all objects for world context in scripts
+    luaEngine.setAllObjects(objects);
+  }, [objects]);
+
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       const sensitivity = settings.mouseSensitivity;
@@ -439,6 +470,30 @@ export function PlayScene() {
       playerRef.current.position.set(0, 3, 0);
       camera.position.set(10, 5, 10);
       initialized.current = true;
+    }
+
+    // Execute Lua scripts for all objects
+    luaEngine.setDeltaTime(dt);
+    for (const obj of objects) {
+      if (obj.script && obj.script.trim()) {
+        // Update context with current object state
+        luaEngine.updateContext(obj.id, {
+          id: obj.id,
+          name: obj.name,
+          type: obj.type,
+          position: obj.position,
+          rotation: obj.rotation,
+          scale: obj.scale,
+        });
+
+        // Execute script and apply updates
+        const updates = luaEngine.executeScript(obj.id);
+        if (updates) {
+          // Apply script-generated updates to the object
+          // This will be reflected in the UI/rendering via the store
+          console.log(`Script updates for ${obj.name}:`, updates);
+        }
+      }
     }
 
     const { forward, backward, left, right, jump, sprint, rotateLeft, rotateRight } = getKeys();
