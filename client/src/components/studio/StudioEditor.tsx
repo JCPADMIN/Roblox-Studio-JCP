@@ -5,6 +5,7 @@ import { StudioScene } from "./StudioScene";
 import { StudioToolbar } from "./StudioToolbar";
 import { StudioSidebar } from "./StudioSidebar";
 import { PropertiesPanel } from "./PropertiesPanel";
+import { Explorer } from "./Explorer";
 import { AIAssistant } from "./AIAssistant";
 import { useStudio } from "@/lib/stores/useStudio";
 
@@ -27,6 +28,7 @@ export function StudioEditor() {
       <StudioToolbar />
       
       <div className="flex-1 flex overflow-hidden">
+        <Explorer />
         <StudioSidebar />
         
         <div className="flex-1 relative">

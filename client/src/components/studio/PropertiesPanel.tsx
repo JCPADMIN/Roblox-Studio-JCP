@@ -53,33 +53,39 @@ export function PropertiesPanel() {
   };
   
   return (
-    <div className="w-72 bg-slate-800 border-l border-slate-700 p-4 overflow-auto">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-white">Inspector</h2>
-        <button
-          onClick={() => selectObject(null)}
-          className="p-1 text-slate-400 hover:text-white transition"
-        >
-          <X className="w-5 h-5" />
-        </button>
+    <div className="w-80 bg-slate-800 border-l border-slate-700 p-4 overflow-auto">
+      <div className="mb-4">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Properties</h2>
+          <button
+            onClick={() => selectObject(null)}
+            className="p-1 text-slate-400 hover:text-white transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="px-3 py-2 bg-slate-700/50 rounded border border-slate-600">
+          <p className="text-sm text-white font-semibold truncate">{selectedObject.name}</p>
+          <p className="text-xs text-slate-400">{selectedObject.type}</p>
+        </div>
       </div>
       
-      <div className="flex gap-1 mb-4 border-b border-slate-700 overflow-x-auto">
+      <div className="flex gap-0.5 mb-4 border-b border-slate-700 overflow-x-auto">
         <button
           onClick={() => setActiveTab("properties")}
-          className={`px-3 py-2 text-xs font-medium transition whitespace-nowrap ${
+          className={`px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
             activeTab === "properties"
-              ? "text-blue-400 border-b-2 border-blue-400"
+              ? "bg-blue-600 text-white rounded-t"
               : "text-slate-400 hover:text-slate-300"
           }`}
         >
-          Props
+          Properties
         </button>
         <button
           onClick={() => setActiveTab("script")}
-          className={`px-3 py-2 text-xs font-medium transition whitespace-nowrap ${
+          className={`px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
             activeTab === "script"
-              ? "text-blue-400 border-b-2 border-blue-400"
+              ? "bg-blue-600 text-white rounded-t"
               : "text-slate-400 hover:text-slate-300"
           }`}
         >
@@ -87,9 +93,9 @@ export function PropertiesPanel() {
         </button>
         <button
           onClick={() => setActiveTab("assets")}
-          className={`px-3 py-2 text-xs font-medium transition whitespace-nowrap ${
+          className={`px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
             activeTab === "assets"
-              ? "text-blue-400 border-b-2 border-blue-400"
+              ? "bg-blue-600 text-white rounded-t"
               : "text-slate-400 hover:text-slate-300"
           }`}
         >
@@ -97,9 +103,9 @@ export function PropertiesPanel() {
         </button>
         <button
           onClick={() => setActiveTab("gui")}
-          className={`px-3 py-2 text-xs font-medium transition whitespace-nowrap ${
+          className={`px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${
             activeTab === "gui"
-              ? "text-blue-400 border-b-2 border-blue-400"
+              ? "bg-blue-600 text-white rounded-t"
               : "text-slate-400 hover:text-slate-300"
           }`}
         >
@@ -138,20 +144,9 @@ export function PropertiesPanel() {
                 </div>
               )}
             </div>
-            <div>
-              <label className="block text-sm text-slate-400 mb-1">Name</label>
-              <input
-                type="text"
-                value={selectedObject.name}
-                onChange={(e) => handleNameChange(e.target.value)}
-                disabled={isBaseplate}
-                className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50"
-              />
-            </div>
             
-            <div>
-              <label className="text-sm text-slate-400 mb-2 flex items-center gap-2">
-                <Move className="w-4 h-4" />
+            <div className="border-t border-slate-700 pt-3">
+              <label className="text-xs font-bold text-slate-300 uppercase tracking-wide mb-2 flex items-center gap-2">
                 Position
               </label>
               <div className="grid grid-cols-3 gap-2">
