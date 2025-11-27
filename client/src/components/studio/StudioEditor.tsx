@@ -12,6 +12,7 @@ import { OutputPanel } from "./OutputPanel";
 import { StatusBar } from "./StatusBar";
 import { ViewportHints } from "./ViewportHints";
 import { GuiEditorFullscreen } from "./GuiEditorFullscreen";
+import { LightingSettings } from "./LightingSettings";
 import { useStudio } from "@/lib/stores/useStudio";
 
 const controls = [
@@ -130,8 +131,17 @@ export function StudioEditor() {
                 <ViewportHints />
               </div>
               
-              <div className="flex flex-col border-l border-gray-700">
-                {uiVisibility.toolbox && <StudioSidebar />}
+              <div className="flex flex-col border-l border-gray-700 w-80">
+                {uiVisibility.toolbox && (
+                  <div className="flex-1 overflow-hidden flex flex-col">
+                    <div className="flex-1 overflow-y-auto border-b border-gray-700">
+                      <StudioSidebar />
+                    </div>
+                    <div className="flex-1 overflow-hidden border-t border-gray-700">
+                      <LightingSettings />
+                    </div>
+                  </div>
+                )}
                 {selectedObjectId && uiVisibility.properties && <PropertiesPanel />}
               </div>
             </div>

@@ -138,6 +138,7 @@ interface StudioState {
   setGridSnap: (snap: boolean) => void;
   setGridSize: (size: number) => void;
   setWorldSettings: (settings: Partial<WorldSettings>) => void;
+  updateWorldSettings: (settings: Partial<WorldSettings>) => void;
   newWorld: () => void;
   loadWorld: (world: World) => void;
   setCurrentWorld: (world: World) => void;
@@ -332,6 +333,12 @@ export const useStudio = create<StudioState>()(
     setGridSize: (size) => set({ gridSize: size }),
     
     setWorldSettings: (settings) => {
+      set((state) => ({
+        worldSettings: { ...state.worldSettings, ...settings }
+      }));
+    },
+
+    updateWorldSettings: (settings) => {
       set((state) => ({
         worldSettings: { ...state.worldSettings, ...settings }
       }));
