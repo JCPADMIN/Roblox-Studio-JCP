@@ -29,15 +29,16 @@ export function ViewportHints() {
     <div className="absolute inset-0 pointer-events-none">
       {/* Top Left: Controls Info */}
       <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-4 py-3 rounded-lg text-white/80 text-sm font-mono space-y-1 border border-slate-600/50">
-        <div className="text-slate-300 font-bold mb-2">Camera Controls</div>
-        <div><span className="text-cyan-400">Right-click</span> + Drag: Rotate</div>
-        <div><span className="text-cyan-400">Middle-click</span> + Drag: Pan</div>
-        <div><span className="text-cyan-400">Scroll</span>: Zoom</div>
+        <div className="text-slate-300 font-bold mb-2">🎮 Camera Controls (Roblox Style)</div>
+        <div><span className="text-cyan-400">Right-click</span> + Drag: Rotate view</div>
+        <div><span className="text-cyan-400">Middle-click</span> + Drag: Pan camera</div>
+        <div><span className="text-cyan-400">Scroll</span>: Zoom in/out</div>
+        <div><span className="text-yellow-400">F</span>: Frame selected object</div>
         <div className="mt-2 pt-2 border-t border-slate-600">
-          <div className="text-slate-300 font-bold text-xs mb-1">Tools</div>
+          <div className="text-slate-300 font-bold text-xs mb-1">⌨️ Tools</div>
           <div><span className="text-green-400">V</span> = Select | <span className="text-green-400">G</span> = Move</div>
           <div><span className="text-green-400">R</span> = Rotate | <span className="text-green-400">S</span> = Scale</div>
-          <div><span className="text-green-400">A</span> = Add | <span className="text-green-400">F</span> = Frame</div>
+          <div><span className="text-green-400">A</span> = Add | <span className="text-green-400">Q</span> = Rotate (alt)</div>
         </div>
       </div>
 
