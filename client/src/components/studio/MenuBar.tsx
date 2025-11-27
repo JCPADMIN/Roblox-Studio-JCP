@@ -159,11 +159,11 @@ export function MenuBar() {
           </button>
           {showEditMenu && (
             <div className="absolute top-full left-0 mt-1 bg-gray-800 border border-gray-700 rounded shadow-lg z-50 min-w-40">
-              <button disabled className="w-full text-left px-4 py-2 text-sm text-gray-500 cursor-not-allowed opacity-50">
-                ↶ Undo
+              <button onClick={() => { undo(); setShowEditMenu(false); }} disabled={!canUndo()} className={`w-full text-left px-4 py-2 text-sm transition ${!canUndo() ? 'text-gray-500 cursor-not-allowed opacity-50' : 'text-gray-300 hover:bg-gray-700'}`}>
+                ↶ Undo (Ctrl+Z)
               </button>
-              <button disabled className="w-full text-left px-4 py-2 text-sm text-gray-500 cursor-not-allowed opacity-50">
-                ↷ Redo
+              <button onClick={() => { redo(); setShowEditMenu(false); }} disabled={!canRedo()} className={`w-full text-left px-4 py-2 text-sm transition ${!canRedo() ? 'text-gray-500 cursor-not-allowed opacity-50' : 'text-gray-300 hover:bg-gray-700'}`}>
+                ↷ Redo (Ctrl+Y)
               </button>
               <div className="border-t border-gray-700" />
               <button onClick={handleCopy} disabled={!selectedObjectId} className={`w-full text-left px-4 py-2 text-sm transition ${!selectedObjectId ? 'text-gray-500 cursor-not-allowed opacity-50' : 'text-gray-300 hover:bg-gray-700'}`}>

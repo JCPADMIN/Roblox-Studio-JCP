@@ -105,7 +105,8 @@ export function StudioToolbar() {
         </button>
 
         {showInsertMenu && (
-          <div className="absolute top-full left-0 mt-1 bg-gray-800 border border-gray-700 rounded shadow-lg z-50 w-40">
+          <div className="absolute top-full left-0 mt-1 bg-gray-800 border border-gray-700 rounded shadow-lg z-50 w-48 max-h-96 overflow-y-auto">
+            <div className="px-3 py-2 text-xs font-bold text-gray-400 border-b border-gray-700">Basic Parts</div>
             {[
               { type: "cube", label: "Part" },
               { type: "sphere", label: "Sphere" },
@@ -113,6 +114,33 @@ export function StudioToolbar() {
               { type: "wedge", label: "Wedge" },
               { type: "cone", label: "Cone" },
               { type: "torus", label: "Torus" },
+              { type: "platform", label: "Platform" },
+              { type: "ramp", label: "Ramp" },
+            ].map((item) => (
+              <button
+                key={item.type}
+                onClick={() => handleInsertShape(item.type)}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
+              >
+                {item.label}
+              </button>
+            ))}
+            <div className="px-3 py-2 text-xs font-bold text-gray-400 border-t border-gray-700">Vehicles</div>
+            {[
+              { type: "car", label: "🚗 Car" },
+            ].map((item) => (
+              <button
+                key={item.type}
+                onClick={() => handleInsertShape(item.type)}
+                className="w-full text-left px-4 py-2 text-sm text-green-400 hover:bg-green-900/30 transition font-semibold"
+              >
+                {item.label}
+              </button>
+            ))}
+            <div className="px-3 py-2 text-xs font-bold text-gray-400 border-t border-gray-700">Structures</div>
+            {[
+              { type: "stairs", label: "Stairs" },
+              { type: "arch", label: "Arch" },
             ].map((item) => (
               <button
                 key={item.type}

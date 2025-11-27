@@ -89,6 +89,8 @@ function ObjectGeometry({ type }: { type: string }) {
       return <boxGeometry args={[0.8, 0.6, 1.2]} />;
     case "door":
       return <boxGeometry args={[0.4, 1.2, 0.1]} />;
+    case "car":
+      return <boxGeometry args={[2, 1.2, 4]} />;
     default:
       return <boxGeometry args={[1, 1, 1]} />;
   }
