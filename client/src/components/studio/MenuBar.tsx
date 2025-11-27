@@ -1,11 +1,12 @@
 import { useStudio } from "@/lib/stores/useStudio";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
 export function MenuBar() {
   const { 
     setMode, 
     toggleUIVisibility, 
+    setUIVisibility,
     selectedObjectId, 
     deleteObject, 
     duplicateObject, 
@@ -15,11 +16,13 @@ export function MenuBar() {
     selectObject,
     newWorld,
     exportWorldAsJson,
-    importWorldFromJson
+    importWorldFromJson,
+    uiVisibility
   } = useStudio();
   const [activeTab, setActiveTab] = useState("home");
   const [showFileMenu, setShowFileMenu] = useState(false);
   const [showEditMenu, setShowEditMenu] = useState(false);
+  const [showViewMenu, setShowViewMenu] = useState(false);
 
   const handleNewWorld = () => {
     if (confirm("Create a new world? Any unsaved changes will be lost.")) {
@@ -164,7 +167,6 @@ export function MenuBar() {
           { id: "script", label: "Script" },
           { id: "avatar", label: "Avatar" },
           { id: "test", label: "Test", onClick: () => setMode("play") },
-          { id: "view", label: "View" },
           { id: "plugins", label: "Plugins" }
         ].map((tab) => (
           <button
@@ -182,6 +184,78 @@ export function MenuBar() {
             {tab.label}
           </button>
         ))}
+
+        {/* View Tab with Dropdown */}
+        <div className="relative">
+          <button
+            onClick={() => {
+              setActiveTab("view");
+              setShowViewMenu(!showViewMenu);
+            }}
+            className={`px-4 py-1 text-sm rounded transition flex items-center gap-1 ${
+              activeTab === "view"
+                ? "text-blue-400 bg-blue-500/20 font-semibold"
+                : "text-gray-400 hover:bg-gray-800"
+            }`}
+          >
+            View
+            <ChevronDown className={`w-3 h-3 transition ${showViewMenu ? "rotate-180" : ""}`} />
+          </button>
+
+          {showViewMenu && (
+            <div className="absolute top-full left-0 mt-1 bg-gray-800 border border-gray-700 rounded shadow-lg z-50 min-w-48">
+              <button
+                onClick={() => {
+                  toggleUIVisibility("explorer");
+                  setShowViewMenu(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2"
+              >
+                {uiVisibility.explorer ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 opacity-50" />}
+                Explorer {uiVisibility.explorer ? "✓" : ""}
+              </button>
+              <button
+                onClick={() => {
+                  toggleUIVisibility("toolbox");
+                  setShowViewMenu(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2"
+              >
+                {uiVisibility.toolbox ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 opacity-50" />}
+                Toolbox {uiVisibility.toolbox ? "✓" : ""}
+              </button>
+              <button
+                onClick={() => {
+                  toggleUIVisibility("properties");
+                  setShowViewMenu(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition flex items-center gap-2"
+              >
+                {uiVisibility.properties ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 opacity-50" />}
+                Properties {uiVisibility.properties ? "✓" : ""}
+              </button>
+              <div className="border-t border-gray-700" />
+              <button
+                onClick={() => {
+                  setUIVisibility({ explorer: true, toolbox: true, properties: true });
+                  setShowViewMenu(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm text-blue-300 hover:bg-gray-700 transition"
+              >
+                Show All
+              </button>
+              <button
+                onClick={() => {
+                  setUIVisibility({ explorer: false, toolbox: false, properties: false });
+                  setShowViewMenu(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm text-gray-400 hover:bg-gray-700 transition"
+              >
+                Hide All
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
