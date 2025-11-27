@@ -18,7 +18,7 @@ export function PropertiesPanel() {
   
   const selectedObject = objects.find((obj) => obj.id === selectedObjectId);
   
-  if (!selectedObject) return null;
+  if (!selectedObject || !selectedObject.position || !selectedObject.rotation || !selectedObject.scale) return null;
   
   const isBaseplate = selectedObject.id === "baseplate";
   

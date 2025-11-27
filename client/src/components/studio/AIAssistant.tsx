@@ -23,35 +23,46 @@ export function AIAssistant() {
   }, [messages]);
 
   const executeAICommand = (response: any) => {
-    // Execute any commands returned by AI
-    if (response.commands) {
-      response.commands.forEach((cmd: any) => {
-        switch(cmd.type) {
-          case 'addObject':
-            addObject(cmd.objectType, cmd.position);
-            break;
-          case 'updateObject':
-            if (selectedObject) {
-              updateObject(selectedObject.id, cmd.updates);
+    try {
+      // Execute any commands returned by AI
+      if (response.commands && Array.isArray(response.commands)) {
+        response.commands.forEach((cmd: any) => {
+          try {
+            switch(cmd.type) {
+              case 'addObject':
+                if (cmd.objectType && cmd.position) {
+                  addObject(cmd.objectType, cmd.position);
+                }
+                break;
+              case 'updateObject':
+                if (selectedObject && cmd.updates) {
+                  updateObject(selectedObject.id, cmd.updates);
+                }
+                break;
+              case 'addProp':
+                console.log('Adding prop:', cmd.propName);
+                break;
+              case 'updateLighting':
+                if (cmd.settings) {
+                  updateWorldSettings(cmd.settings);
+                }
+                break;
             }
-            break;
-          case 'addProp':
-            console.log('Adding prop:', cmd.propName);
-            // This will be handled by prop library integration
-            break;
-          case 'updateLighting':
-            updateWorldSettings(cmd.settings);
-            break;
-        }
-      });
-    }
-    
-    // Apply script if generated and object is selected
-    if (response.code && selectedObject) {
-      const applyCode = confirm(`\nGenerated Lua code. Apply to ${selectedObject.name}?`);
-      if (applyCode) {
-        updateObject(selectedObject.id, { script: response.code });
+          } catch (error) {
+            console.error('Error executing AI command:', error);
+          }
+        });
       }
+      
+      // Apply script if generated and object is selected
+      if (response.code && selectedObject) {
+        const applyCode = confirm(`\nGenerated Lua code. Apply to ${selectedObject.name}?`);
+        if (applyCode) {
+          updateObject(selectedObject.id, { script: response.code });
+        }
+      }
+    } catch (error) {
+      console.error('Error executing AI commands:', error);
     }
   };
 
