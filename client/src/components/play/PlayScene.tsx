@@ -605,11 +605,11 @@ export function PlayScene() {
     }
     
     isGrounded.current = false;
-    let groundLevel = 0;
+    let groundLevel = -1000;
     
     for (const obj of objects) {
       if (obj.type === "spawn") continue;
-      if (obj.anchored === false) continue;
+      if (obj.anchored !== true && obj.id !== "baseplate") continue;
       const box = getObjectAABB(obj);
       const overlapX = newX + playerRadius > box.minX && newX - playerRadius < box.maxX;
       const overlapZ = newZ + playerRadius > box.minZ && newZ - playerRadius < box.maxZ;
