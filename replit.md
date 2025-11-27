@@ -7,13 +7,26 @@ A comprehensive 3D Roblox Studio clone with a fully functional world builder int
 
 ## Latest Session Accomplishments (Nov 27, 2025)
 
+### GUI Editor - Fullscreen Visual Builder ✨
+- **Fullscreen GUI Editor** - Dedicated distraction-free interface for building UIs
+  - Hides all studio panels (explorer, toolbox, properties, 3D viewport)
+  - Centers GUI canvas with full editing controls
+  - Real-time preview of all elements
+- **Interactive Canvas** - Drag-to-move, corner-drag-to-resize, click-to-select
+- **Grid Snapping** - Optional 10px grid alignment for precise positioning
+- **Element Types** - Button, Label, Textbox, Frame, Image (expandable)
+- **Properties Panel** - Right sidebar with live editing for position, size, colors, text, borders
+- **Quick Access** - Launch from Properties Panel → GUI tab → "Open Fullscreen GUI Editor"
+- **Keyboard Control** - Press ESC to return to main studio
+- **Element Management** - Duplicate, delete, and organize GUI elements
+
 ### Studio Interface Complete
 - **MenuBar** - File (New, Export, Import), Edit (Copy/Paste/Delete), View (Panel toggles, Fullscreen), Insert (All shapes), Test (Play/Stop)
 - **Explorer Panel** - Hierarchical workspace with Services (ServerScriptService, PlayerGui, ReplicatedStorage)
   - **Right-click context menu**: Rename, Copy, Duplicate, Delete objects
   - **Inline rename** - Double-click or right-click to rename objects
 - **Properties Panel** - Transform (Position/Rotation/Size), Appearance (Color picker with hex), Behavior (Anchored toggle)
-  - **Tabs**: Properties, Script, Assets, GUI (for future expansion)
+  - **Tabs**: Properties, Script, Assets, GUI (now with fullscreen editor button)
   - **Collapsible sections** for clean organization
 - **Toolbar** - Tool selection (Select/Move/Rotate/Scale/Add), Copy/Paste buttons, Delete, Color picker, Anchored toggle
 - **Toolbox** - Quick-add buttons for all shapes (Cube, Sphere, Cylinder, Platform, Wedge, Cone, Torus, Ramp, Stairs, Spawn)
@@ -66,7 +79,9 @@ A comprehensive 3D Roblox Studio clone with a fully functional world builder int
 ```
 client/src/
 ├── components/studio/
-│   ├── StudioEditor.tsx       # Main editor container
+│   ├── StudioEditor.tsx       # Main editor container with GUI editor state
+│   ├── GuiEditorFullscreen.tsx # Fullscreen GUI builder (NEW)
+│   ├── GuiBuilder.tsx         # Basic GUI element panel
 │   ├── MenuBar.tsx            # Menu system (File, Edit, View, Insert, Test)
 │   ├── StudioToolbar.tsx      # Tool buttons and quick actions
 │   ├── Explorer.tsx           # Hierarchy panel with context menu
@@ -77,13 +92,14 @@ client/src/
 │   ├── TransformGizmo.tsx     # Position/Rotation/Scale visual aids
 ├── components/play/
 │   ├── PlayMode.tsx           # Game mode container
-│   ├── PlayScene.tsx          # Game world rendering
+│   ├── PlayScene.tsx          # Game world rendering (with fixed falling)
 │   ├── PlayHUD.tsx            # In-game UI and buttons
 │   ├── EmotesGUI.tsx          # Emote menu system
 │   ├── SurvivalUI.tsx         # Health/food/stamina bars
 │   ├── GameUI.tsx             # Timer and shop UI
 ├── lib/stores/
 │   ├── useStudio.tsx          # Main state management
+│   ├── usePlayerGui.tsx       # GUI element management (NEW)
 │   ├── useGameSettings.ts     # Player preferences
 │   ├── useProfile.tsx         # Player profiles
 ```
