@@ -169,24 +169,66 @@ export function Explorer() {
                   <button onClick={() => { addObject("platform"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
                     <Box className="w-3 h-3" /> Platform
                   </button>
+                  <div className="border-t border-slate-600" />
+                  <button onClick={() => { addObject("wedge"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Wedge
+                  </button>
+                  <button onClick={() => { addObject("ramp"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Ramp
+                  </button>
+                  <button onClick={() => { addObject("stairs"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Stairs
+                  </button>
+                  <button onClick={() => { addObject("cone"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Circle className="w-3 h-3" /> Cone
+                  </button>
+                  <button onClick={() => { addObject("torus"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Package className="w-3 h-3" /> Torus
+                  </button>
+                  <button onClick={() => { addObject("arch"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Box className="w-3 h-3" /> Arch
+                  </button>
+                  <button onClick={() => { addObject("spawn"); setAddMenu(null); }} className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                    <Circle className="w-3 h-3" /> SpawnLocation
+                  </button>
                 </>
               )}
               {addMenu.service === "serverScripts" && (
-                <button
-                  onClick={() => {
-                    addServerScript(`Script ${Date.now()}`, "-- Server Script\nprint('Hello from server!')");
-                    setAddMenu(null);
-                  }}
-                  className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
-                >
-                  <Code className="w-3 h-3" /> New Script
-                </button>
+                <>
+                  <button
+                    onClick={() => {
+                      addServerScript(`Script ${Date.now()}`, "-- Server Script\nprint('Hello from server!')");
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <Code className="w-3 h-3" /> Script
+                  </button>
+                  <button
+                    onClick={() => {
+                      addServerScript(`LocalScript ${Date.now()}`, "-- Local Script\nprint('Hello from client!')");
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <Code className="w-3 h-3" /> LocalScript
+                  </button>
+                  <button
+                    onClick={() => {
+                      addServerScript(`Module ${Date.now()}`, "-- Module\nlocal module = {}\nreturn module");
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <Package className="w-3 h-3" /> ModuleScript
+                  </button>
+                </>
               )}
               {addMenu.service === "playerGui" && (
                 <>
                   <button
                     onClick={() => {
-                      addGuiElement({ name: "TextLabel", type: "TextLabel", position: [0, 0], size: [200, 50], properties: { text: "Label", font: "Arial", fontSize: 14, textColor: "#ffffff" } });
+                      addGuiElement({ name: `TextLabel_${Date.now()}`, type: "TextLabel", position: [0, 0], size: [200, 50], properties: { text: "Label", font: "Arial", fontSize: 14, textColor: "#ffffff", backgroundColor: "#333333" } });
                       setAddMenu(null);
                     }}
                     className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
@@ -195,7 +237,7 @@ export function Explorer() {
                   </button>
                   <button
                     onClick={() => {
-                      addGuiElement({ name: "TextButton", type: "TextButton", position: [0, 0], size: [100, 40], properties: { text: "Button", font: "Arial", fontSize: 14, textColor: "#ffffff" } });
+                      addGuiElement({ name: `TextButton_${Date.now()}`, type: "TextButton", position: [0, 0], size: [100, 40], properties: { text: "Button", font: "Arial", fontSize: 14, textColor: "#ffffff", backgroundColor: "#0066ff" } });
                       setAddMenu(null);
                     }}
                     className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
@@ -204,12 +246,21 @@ export function Explorer() {
                   </button>
                   <button
                     onClick={() => {
-                      addGuiElement({ name: "Frame", type: "Frame", position: [0, 0], size: [300, 300], properties: { backgroundColor: "#1e1e1e" } });
+                      addGuiElement({ name: `Frame_${Date.now()}`, type: "Frame", position: [0, 0], size: [300, 300], properties: { backgroundColor: "#1e1e1e", borderSize: 1, borderColor: "#666666" } });
                       setAddMenu(null);
                     }}
                     className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
                   >
                     <LayoutGrid className="w-3 h-3" /> Frame
+                  </button>
+                  <button
+                    onClick={() => {
+                      addGuiElement({ name: `ImageLabel_${Date.now()}`, type: "ImageLabel", position: [0, 0], size: [100, 100], properties: { image: "", backgroundColor: "#222222" } });
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <LayoutGrid className="w-3 h-3" /> ImageLabel
                   </button>
                 </>
               )}
@@ -217,7 +268,7 @@ export function Explorer() {
                 <>
                   <button
                     onClick={() => {
-                      addReplicatedData("RemoteEvent", { type: "event" });
+                      addReplicatedData(`RemoteEvent_${Date.now()}`, { eventType: "FireClient", enabled: true });
                       setAddMenu(null);
                     }}
                     className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
@@ -226,7 +277,7 @@ export function Explorer() {
                   </button>
                   <button
                     onClick={() => {
-                      addReplicatedData("RemoteFunction", { type: "function" });
+                      addReplicatedData(`RemoteFunction_${Date.now()}`, { functionType: "Invoke", enabled: true });
                       setAddMenu(null);
                     }}
                     className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
@@ -235,12 +286,21 @@ export function Explorer() {
                   </button>
                   <button
                     onClick={() => {
-                      addReplicatedData("Asset", { type: "asset" });
+                      addReplicatedData(`ModuleScript_${Date.now()}`, { code: "local module = {}\nreturn module" });
                       setAddMenu(null);
                     }}
                     className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
                   >
-                    <Package className="w-3 h-3" /> Asset
+                    <Package className="w-3 h-3" /> ModuleScript
+                  </button>
+                  <button
+                    onClick={() => {
+                      addReplicatedData(`Asset_${Date.now()}`, { assetType: "Model", url: "" });
+                      setAddMenu(null);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700 flex items-center gap-2"
+                  >
+                    <Box className="w-3 h-3" /> Asset
                   </button>
                 </>
               )}

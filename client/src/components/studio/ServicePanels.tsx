@@ -59,8 +59,9 @@ export function ServerScriptPanel() {
 }
 
 export function PlayerGuiPanel() {
-  const { playerGui, addGuiElement, deleteGuiElement } = useStudio();
+  const { playerGui, addGuiElement, updateGuiElement, deleteGuiElement } = useStudio();
   const [elementType, setElementType] = useState<'TextLabel' | 'TextButton' | 'Frame' | 'ImageLabel'>('TextLabel');
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
     <div className="space-y-3">
@@ -92,19 +93,54 @@ export function PlayerGuiPanel() {
       </div>
 
       {playerGui.map((element) => (
-        <div key={element.id} className="bg-slate-700 rounded-lg p-2 space-y-1">
+        <div key={element.id} className="bg-slate-700 rounded-lg p-3 space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <p className="text-white text-sm font-semibold">{element.name}</p>
+            <div className="flex-1 min-w-0">
+              <p className="text-white text-sm font-semibold truncate">{element.name}</p>
               <p className="text-slate-300 text-xs">{element.type}</p>
             </div>
-            <button
-              onClick={() => deleteGuiElement(element.id)}
-              className="p-1 hover:bg-red-600/50 rounded"
-            >
-              <Trash2 className="w-4 h-4 text-red-400" />
-            </button>
+            <div className="flex gap-1">
+              <button
+                onClick={() => setEditingId(editingId === element.id ? null : element.id)}
+                className="p-1 hover:bg-blue-600/50 rounded"
+              >
+                <Code className="w-4 h-4 text-blue-400" />
+              </button>
+              <button
+                onClick={() => deleteGuiElement(element.id)}
+                className="p-1 hover:bg-red-600/50 rounded"
+              >
+                <Trash2 className="w-4 h-4 text-red-400" />
+              </button>
+            </div>
           </div>
+          
+          {editingId === element.id && (
+            <div className="bg-slate-800 p-2 rounded space-y-2 border border-slate-600">
+              <div className="space-y-1">
+                <label className="text-xs text-slate-400 block">Text</label>
+                <input
+                  type="text"
+                  value={element.properties.text || ''}
+                  onChange={(e) => updateGuiElement(element.id, { properties: { ...element.properties, text: e.target.value } })}
+                  className="w-full bg-slate-600 text-white px-2 py-1 rounded text-xs"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-slate-400 block">Position</label>
+                <input
+                  type="text"
+                  value={`${element.position[0]}, ${element.position[1]}`}
+                  onChange={(e) => {
+                    const [x, y] = e.target.value.split(',').map(v => parseInt(v.trim()) || 0);
+                    updateGuiElement(element.id, { position: [x, y] });
+                  }}
+                  className="w-full bg-slate-600 text-white px-2 py-1 rounded text-xs"
+                  placeholder="x, y"
+                />
+              </div>
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -112,9 +148,10 @@ export function PlayerGuiPanel() {
 }
 
 export function ReplicatedStoragePanel() {
-  const { replicatedStorage, addReplicatedData, deleteReplicatedData } = useStudio();
+  const { replicatedStorage, addReplicatedData, updateReplicatedData, deleteReplicatedData } = useStudio();
   const [newKey, setNewKey] = useState('');
   const [newValue, setNewValue] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
     <div className="space-y-3">
@@ -148,19 +185,35 @@ export function ReplicatedStoragePanel() {
       </div>
 
       {replicatedStorage.map((data) => (
-        <div key={data.id} className="bg-slate-700 rounded-lg p-2 space-y-1">
+        <div key={data.id} className="bg-slate-700 rounded-lg p-3 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex-1 min-w-0">
               <p className="text-white text-sm font-semibold truncate">{data.key}</p>
-              <p className="text-slate-300 text-xs truncate">{String(data.value)}</p>
+              <p className="text-slate-300 text-xs">{data.type}</p>
             </div>
-            <button
-              onClick={() => deleteReplicatedData(data.id)}
-              className="p-1 hover:bg-red-600/50 rounded flex-shrink-0"
-            >
-              <Trash2 className="w-4 h-4 text-red-400" />
-            </button>
+            <div className="flex gap-1">
+              <button
+                onClick={() => setEditingId(editingId === data.id ? null : data.id)}
+                className="p-1 hover:bg-blue-600/50 rounded"
+              >
+                <Code className="w-4 h-4 text-blue-400" />
+              </button>
+              <button
+                onClick={() => deleteReplicatedData(data.id)}
+                className="p-1 hover:bg-red-600/50 rounded"
+              >
+                <Trash2 className="w-4 h-4 text-red-400" />
+              </button>
+            </div>
           </div>
+          
+          {editingId === data.id && (
+            <div className="bg-slate-800 p-2 rounded space-y-2 border border-slate-600">
+              <div className="text-xs text-slate-300 break-words">
+                {typeof data.value === 'object' ? JSON.stringify(data.value, null, 2) : String(data.value)}
+              </div>
+            </div>
+          )}
         </div>
       ))}
     </div>
