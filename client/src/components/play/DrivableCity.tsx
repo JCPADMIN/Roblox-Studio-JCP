@@ -1,6 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useRef, useState, useEffect } from "react";
-import { KeyboardControls } from "@react-three/drei";
 import * as THREE from "three";
 import { generateCity, CityData } from "@/lib/games/cityGenerator";
 
@@ -8,7 +7,7 @@ interface CitySceneProps {
   cityData: CityData;
 }
 
-function CityScene({ cityData }: CitySceneProps) {
+function CitySceneContent({ cityData }: CitySceneProps) {
   const carRef = useRef<THREE.Group>(null);
   const [carPos, setCarPos] = useState<[number, number, number]>([0, 1, 0]);
   const [carVel, setCarVel] = useState<[number, number, number]>([0, 0, 0]);
@@ -82,7 +81,7 @@ function CityScene({ cityData }: CitySceneProps) {
   });
 
   return (
-    <Canvas camera={{ position: [0, 8, 15], fov: 60 }}>
+    <>
       <ambientLight intensity={0.9} />
       <directionalLight position={[50, 50, 30]} intensity={1} castShadow />
       <color attach="background" args={["#87CEEB"]} />
@@ -139,7 +138,7 @@ function CityScene({ cityData }: CitySceneProps) {
           <meshStandardMaterial color="#222222" />
         </mesh>
       </group>
-    </Canvas>
+    </>
   );
 }
 
@@ -148,9 +147,9 @@ export function DrivableCity() {
 
   return (
     <div className="w-full h-full bg-gradient-to-b from-blue-300 to-blue-100 relative">
-      <Suspense fallback={null}>
-        <CityScene cityData={cityData} />
-      </Suspense>
+      <Canvas camera={{ position: [0, 8, 15], fov: 60 }}>
+        <CitySceneContent cityData={cityData} />
+      </Canvas>
 
       {/* HUD */}
       <div className="absolute top-6 left-6 bg-black/70 text-white px-6 py-4 rounded-lg font-bold z-10">
