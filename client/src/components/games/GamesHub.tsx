@@ -85,6 +85,16 @@ export function GamesHub() {
       type: 'builtin',
       generator: () => []
     },
+    {
+      id: 'citydrive',
+      name: 'City Drive',
+      description: 'Drive freely through a procedurally generated city with roads and buildings',
+      icon: '🏙️',
+      playerCount: 8,
+      difficulty: 'Easy',
+      type: 'builtin',
+      generator: () => []
+    },
   ];
 
   const handlePlayGame = (game: Game) => {

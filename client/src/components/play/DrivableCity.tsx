@@ -1,0 +1,174 @@
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Suspense, useRef, useState, useEffect } from "react";
+import { KeyboardControls } from "@react-three/drei";
+import * as THREE from "three";
+import { generateCity, CityData } from "@/lib/games/cityGenerator";
+
+interface CitySceneProps {
+  cityData: CityData;
+}
+
+function CityScene({ cityData }: CitySceneProps) {
+  const carRef = useRef<THREE.Group>(null);
+  const [carPos, setCarPos] = useState<[number, number, number]>([0, 1, 0]);
+  const [carVel, setCarVel] = useState<[number, number, number]>([0, 0, 0]);
+  const [carRot, setCarRot] = useState(0);
+  const { camera } = useThree();
+  const keysPressed = useRef<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      keysPressed.current[e.key.toLowerCase()] = true;
+    };
+    const handleKeyUp = (e: KeyboardEvent) => {
+      keysPressed.current[e.key.toLowerCase()] = false;
+    };
+    
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+    
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+    };
+  }, []);
+
+  useFrame(() => {
+    if (!carRef.current) return;
+
+    // Car controls
+    const keys = keysPressed.current;
+    let acc = 0;
+    let steering = 0;
+
+    if (keys["w"] || keys["arrowup"]) acc = 0.3;
+    if (keys["s"] || keys["arrowdown"]) acc = -0.15;
+    if (keys["a"] || keys["arrowleft"]) steering = 0.05;
+    if (keys["d"] || keys["arrowright"]) steering = -0.05;
+
+    // Update car physics
+    setCarVel((prev) => {
+      let speed = Math.sqrt(prev[0] ** 2 + prev[2] ** 2);
+      speed = Math.min(speed + acc, 0.5);
+      speed *= 0.95; // Friction
+      return [
+        Math.sin(carRot) * speed,
+        prev[1],
+        Math.cos(carRot) * speed
+      ];
+    });
+
+    setCarRot((prev) => prev + steering * (Math.sqrt(carVel[0] ** 2 + carVel[2] ** 2) / 0.5));
+
+    // Update position
+    setCarPos((prev) => {
+      const newX = Math.max(-120, Math.min(120, prev[0] + carVel[0]));
+      const newZ = Math.max(-120, Math.min(120, prev[2] + carVel[2]));
+      return [newX, 1, newZ];
+    });
+
+    // Update car visual
+    if (carRef.current) {
+      carRef.current.position.set(carPos[0], carPos[1], carPos[2]);
+      carRef.current.rotation.y = carRot;
+
+      // Follow camera
+      camera.position.lerp(
+        new THREE.Vector3(carPos[0] + Math.sin(carRot + Math.PI / 2) * 8, carPos[1] + 6, carPos[2] + Math.cos(carRot + Math.PI / 2) * 8),
+        0.1
+      );
+      camera.lookAt(carPos[0], carPos[1] + 1, carPos[2]);
+    }
+  });
+
+  return (
+    <Canvas camera={{ position: [0, 8, 15], fov: 60 }}>
+      <ambientLight intensity={0.9} />
+      <directionalLight position={[50, 50, 30]} intensity={1} castShadow />
+      <color attach="background" args={["#87CEEB"]} />
+
+      {/* Ground */}
+      <mesh position={[0, -1, 0]} scale={[300, 1, 300]} receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#90EE90" />
+      </mesh>
+
+      {/* Roads */}
+      {cityData.roads.map((road, idx) => (
+        <mesh key={`road_${idx}`} position={road.position} scale={road.scale} receiveShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={road.color} />
+        </mesh>
+      ))}
+
+      {/* Buildings */}
+      {cityData.buildings.map((building) => (
+        <mesh key={building.id} position={building.position} scale={building.scale} castShadow receiveShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color={building.color} />
+        </mesh>
+      ))}
+
+      {/* Player car */}
+      <group ref={carRef} castShadow>
+        {/* Body */}
+        <mesh position={[0, 0, 0]}>
+          <boxGeometry args={[2, 1, 4]} />
+          <meshStandardMaterial color="#FF0000" />
+        </mesh>
+        {/* Cabin */}
+        <mesh position={[0, 0.8, -0.5]}>
+          <boxGeometry args={[1.6, 0.8, 1.5]} />
+          <meshStandardMaterial color="#DD0000" />
+        </mesh>
+        {/* Wheels */}
+        <mesh position={[-0.8, -0.5, -1]}>
+          <cylinderGeometry args={[0.4, 0.4, 0.4, 16]} />
+          <meshStandardMaterial color="#222222" />
+        </mesh>
+        <mesh position={[0.8, -0.5, -1]}>
+          <cylinderGeometry args={[0.4, 0.4, 0.4, 16]} />
+          <meshStandardMaterial color="#222222" />
+        </mesh>
+        <mesh position={[-0.8, -0.5, 1]}>
+          <cylinderGeometry args={[0.4, 0.4, 0.4, 16]} />
+          <meshStandardMaterial color="#222222" />
+        </mesh>
+        <mesh position={[0.8, -0.5, 1]}>
+          <cylinderGeometry args={[0.4, 0.4, 0.4, 16]} />
+          <meshStandardMaterial color="#222222" />
+        </mesh>
+      </group>
+    </Canvas>
+  );
+}
+
+export function DrivableCity() {
+  const [cityData] = useState(() => generateCity());
+
+  return (
+    <div className="w-full h-full bg-gradient-to-b from-blue-300 to-blue-100 relative">
+      <Suspense fallback={null}>
+        <CityScene cityData={cityData} />
+      </Suspense>
+
+      {/* HUD */}
+      <div className="absolute top-6 left-6 bg-black/70 text-white px-6 py-4 rounded-lg font-bold z-10">
+        <div className="text-yellow-400 text-xl mb-3">🚗 CITY DRIVE</div>
+        <div className="text-sm space-y-1">
+          <div><span className="text-green-300">W/↑</span> Forward • <span className="text-green-300">S/↓</span> Reverse</div>
+          <div><span className="text-green-300">A/←</span> Turn Left • <span className="text-green-300">D/→</span> Turn Right</div>
+          <div className="text-xs text-gray-300 mt-2">Explore the city!</div>
+        </div>
+      </div>
+
+      {/* Speed display */}
+      <div className="absolute bottom-8 left-8 bg-black/70 text-white px-6 py-4 rounded-lg font-bold border-2 border-red-500 z-10">
+        <div className="text-gray-400 text-xs uppercase">Speed</div>
+        <div className="text-3xl text-red-400">0 km/h</div>
+      </div>
+    </div>
+  );
+}
+
+export default DrivableCity;

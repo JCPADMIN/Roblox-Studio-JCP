@@ -13,6 +13,7 @@ import { PlayerList } from "./PlayerList";
 import { EmotesGUI } from "./EmotesGUI";
 import { CarGameScene, CarGameHUD } from "./CarGame";
 import CarDealership from "./CarDealership";
+import DrivableCity from "./DrivableCity";
 import { useMultiplayer } from "@/lib/stores/useMultiplayer";
 import { useStudio } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
@@ -50,7 +51,8 @@ export function PlayMode() {
   const isCoinCollector = gameType.includes('COIN');
   const isCarGame = gameType.includes('RACING') || gameType.includes('CAR') || gameType.includes('RACE');
   const isDealership = gameType.includes('DEALERSHIP') || gameType.includes('SHOWROOM');
-  const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame || isCarGame || isDealership;
+  const isCityDrive = gameType.includes('CITY') || gameType.includes('DRIVE');
+  const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame || isCarGame || isDealership || isCityDrive;
   
   const { speed: carSpeed, lapCount, checkpointsPassed, lapTime: carLapTime, nitro, score } = useCarGame();
 
@@ -97,9 +99,13 @@ export function PlayMode() {
     setShowRoomSelect(false);
   };
 
-  // Dealership doesn't use Canvas wrapper
+  // Special game modes don't use Canvas wrapper
   if (isDealership) {
     return <CarDealership />;
+  }
+
+  if (isCityDrive) {
+    return <DrivableCity />;
   }
 
   return (
