@@ -75,6 +75,16 @@ export function GamesHub() {
       type: 'builtin',
       generator: generateSurvivalGame
     },
+    {
+      id: 'dealership',
+      name: 'Dealership',
+      description: 'Browse and purchase premium vehicles in an elegant 3D showroom',
+      icon: '🏪',
+      playerCount: 10,
+      difficulty: 'Easy',
+      type: 'builtin',
+      generator: () => ({ name: 'Dealership' })
+    },
   ];
 
   const handlePlayGame = (game: Game) => {

@@ -12,6 +12,7 @@ import { MultiplayerChat } from "./MultiplayerChat";
 import { PlayerList } from "./PlayerList";
 import { EmotesGUI } from "./EmotesGUI";
 import { CarGameScene, CarGameHUD } from "./CarGame";
+import CarDealership from "./CarDealership";
 import { useMultiplayer } from "@/lib/stores/useMultiplayer";
 import { useStudio } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
@@ -48,7 +49,8 @@ export function PlayMode() {
   const isDeathRun = gameType.includes('DEATH');
   const isCoinCollector = gameType.includes('COIN');
   const isCarGame = gameType.includes('RACING') || gameType.includes('CAR') || gameType.includes('RACE');
-  const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame || isCarGame;
+  const isDealership = gameType.includes('DEALERSHIP') || gameType.includes('SHOWROOM');
+  const isBuiltInGame = isObstacleCourse || isDeathRun || isCoinCollector || isSurvivalGame || isCarGame || isDealership;
   
   const { speed: carSpeed, lapCount, checkpointsPassed, lapTime: carLapTime, nitro, score } = useCarGame();
 
@@ -94,6 +96,11 @@ export function PlayMode() {
     await joinRoom('default', currentWorld);
     setShowRoomSelect(false);
   };
+
+  // Dealership doesn't use Canvas wrapper
+  if (isDealership) {
+    return <CarDealership />;
+  }
 
   return (
     <div className="w-full h-full relative">
