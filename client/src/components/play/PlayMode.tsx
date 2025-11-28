@@ -14,6 +14,7 @@ import { EmotesGUI } from "./EmotesGUI";
 import { CarGameScene, CarGameHUD } from "./CarGame";
 import CarDealership from "./CarDealership";
 import DrivableCity from "./DrivableCity";
+import { MultiplayerTestPanel } from "./MultiplayerTestPanel";
 import { useMultiplayer } from "@/lib/stores/useMultiplayer";
 import { useStudio } from "@/lib/stores/useStudio";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
@@ -199,6 +200,7 @@ export function PlayMode() {
           <>
             <MultiplayerChat />
             <PlayerList />
+            <MultiplayerTestPanel />
           </>
         )}
       </KeyboardControls>
