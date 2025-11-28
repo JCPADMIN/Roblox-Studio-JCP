@@ -2,7 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { useKeyboardControls } from "@react-three/drei";
 import * as THREE from "three";
-import { useCarGame } from "@/lib/stores/useCarGame";
+import { useCarGame, TrackType } from "@/lib/stores/useCarGame";
 import { useGameSettings } from "@/lib/stores/useGameSettings";
 
 interface Checkpoint {
@@ -77,7 +77,7 @@ function CarGameScene() {
   const engineSoundRef = useRef<HTMLAudioElement | null>(null);
   
   // Update global car game state for HUD
-  const { setSpeed, setLapCount: setGlobalLapCount, setCheckpointsPassed: setGlobalCheckpoints, setLapTime: setGlobalLapTime, setNitro: setGlobalNitro, setScore: setGlobalScore } = useCarGame();
+  const { setSpeed, setLapCount: setGlobalLapCount, setCheckpointsPassed: setGlobalCheckpoints, setLapTime: setGlobalLapTime, setNitro: setGlobalNitro, setScore: setGlobalScore, saveBestTime, trackType } = useCarGame();
 
   // Initialize checkpoints, power-ups, and obstacles
   useEffect(() => {
@@ -616,6 +616,25 @@ export function CarGameHUD({
       <div className="absolute top-8 right-8 bg-black/70 text-white px-6 py-4 rounded-lg font-bold border-2 border-yellow-500">
         <div className="text-gray-400 text-xs uppercase">Time</div>
         <div className="text-2xl text-yellow-400">{lapTime}s</div>
+      </div>
+
+      {/* Leaderboard - Best Times */}
+      <div className="absolute top-1/2 right-8 transform -translate-y-1/2 bg-black/80 text-white px-4 py-3 rounded-lg font-bold border-2 border-cyan-500 max-w-xs">
+        <div className="text-cyan-400 text-sm mb-2">🏆 BEST TIMES</div>
+        <div className="space-y-1 text-xs">
+          <div className="flex justify-between gap-2">
+            <span>🔵 Circular:</span>
+            <span className="text-green-400">--:--</span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span>🟡 Figure-8:</span>
+            <span className="text-green-400">--:--</span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span>🔴 Street:</span>
+            <span className="text-green-400">--:--</span>
+          </div>
+        </div>
       </div>
 
       {/* Controls */}
