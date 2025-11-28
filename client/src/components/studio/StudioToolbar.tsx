@@ -2,7 +2,11 @@ import { useStudio } from "@/lib/stores/useStudio";
 import { Play, Pause, MousePointer, Move, RotateCcw, Maximize2, Copy, Trash2, ChevronDown, Grid3X3, Lightbulb, Settings } from "lucide-react";
 import { useState } from "react";
 
-export function StudioToolbar() {
+interface StudioToolbarProps {
+  onLightingClick?: () => void;
+}
+
+export function StudioToolbar({ onLightingClick }: StudioToolbarProps) {
   const { addObject, setMode, setTool, currentTool, selectedObjectId, deleteObject, copyObject, pasteObject, clipboard } = useStudio();
   const [showInsertMenu, setShowInsertMenu] = useState(false);
 
@@ -113,6 +117,7 @@ export function StudioToolbar() {
               { type: "cylinder", label: "Cylinder" },
               { type: "wedge", label: "Wedge" },
               { type: "cone", label: "Cone" },
+              { type: "pyramid", label: "🔺 Pyramid" },
               { type: "torus", label: "Torus" },
               { type: "platform", label: "Platform" },
               { type: "ramp", label: "Ramp" },
@@ -159,7 +164,11 @@ export function StudioToolbar() {
 
       {/* Utility buttons */}
       <div className="flex items-center gap-1 border-l border-gray-700 pl-2">
-        <button className="p-2.5 text-gray-400 hover:bg-gray-800 rounded transition" title="Lighting">
+        <button 
+          onClick={onLightingClick}
+          className="p-2.5 text-gray-400 hover:bg-yellow-900/30 hover:text-yellow-400 rounded transition" 
+          title="Lighting Controls"
+        >
           <Lightbulb className="w-4 h-4" />
         </button>
         <button className="p-2.5 text-gray-400 hover:bg-gray-800 rounded transition" title="Settings">
