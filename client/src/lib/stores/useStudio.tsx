@@ -214,7 +214,7 @@ const defaultObjects: WorldObject[] = [
 
 export const useStudio = create<StudioState>()(
   subscribeWithSelector((set, get) => ({
-    mode: "studio",
+    mode: "home",
     currentTool: "select",
     selectedObjectId: null,
     selectedGuiElementId: null,

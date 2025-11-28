@@ -5,8 +5,36 @@ import * as THREE from "three";
 import { useCarDealership, DealershipCar } from "@/lib/stores/useCarDealership";
 
 function CarModel({ modelPath }: { modelPath: string }) {
-  const { scene } = useGLTF(modelPath);
-  return <primitive object={scene.clone()} scale={2} />;
+  try {
+    const { scene } = useGLTF(modelPath);
+    return <primitive object={scene.clone()} scale={2} />;
+  } catch {
+    // Fallback placeholder car while model loads
+    return (
+      <group>
+        <mesh position={[0, 0.5, 0]}>
+          <boxGeometry args={[2, 1, 4]} />
+          <meshStandardMaterial color="#FF4444" />
+        </mesh>
+        <mesh position={[-0.8, 0, -1]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.4, 0.4, 0.4, 16]} />
+          <meshStandardMaterial color="#333333" />
+        </mesh>
+        <mesh position={[0.8, 0, -1]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.4, 0.4, 0.4, 16]} />
+          <meshStandardMaterial color="#333333" />
+        </mesh>
+        <mesh position={[-0.8, 0, 1]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.4, 0.4, 0.4, 16]} />
+          <meshStandardMaterial color="#333333" />
+        </mesh>
+        <mesh position={[0.8, 0, 1]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.4, 0.4, 0.4, 16]} />
+          <meshStandardMaterial color="#333333" />
+        </mesh>
+      </group>
+    );
+  }
 }
 
 function DealershipScene({ selectedCar }: { selectedCar: DealershipCar | null }) {
