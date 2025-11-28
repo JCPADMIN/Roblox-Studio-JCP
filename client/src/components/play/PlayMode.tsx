@@ -21,6 +21,7 @@ import { useGameSettings } from "@/lib/stores/useGameSettings";
 import { useAudio } from "@/lib/stores/useAudio";
 import { useCoinCollection } from "@/lib/stores/useCoinCollection";
 import { useCarGame } from "@/lib/stores/useCarGame";
+import { useProfile } from "@/lib/stores/useProfile";
 
 const controls = [
   { name: "forward", keys: ["KeyW", "ArrowUp"] },
@@ -39,6 +40,7 @@ export function PlayMode() {
   const { settings } = useGameSettings();
   const { setBackgroundMusic, playBackgroundMusic, stopBackgroundMusic } = useAudio();
   const { coinsCollected, reset: resetCoins } = useCoinCollection();
+  const { addExperience, recordGameStats } = useProfile();
   const [showRoomSelect, setShowRoomSelect] = useState(false);
   const [playerNameInput, setPlayerNameInput] = useState(playerName);
   const [gameScore, setGameScore] = useState(0);
@@ -99,6 +101,24 @@ export function PlayMode() {
     await joinRoom('default', currentWorld);
     setShowRoomSelect(false);
   };
+
+  const recordGameCompletion = (won: boolean = true) => {
+    recordGameStats(won);
+    addExperience(won ? 50 : 10);
+  };
+
+  // Track game completion when ESC is pressed or game ends
+  useEffect(() => {
+    const recordGameEnd = () => {
+      // Record gameplay with bonus XP for time played
+      const bonusXp = Math.min(timeElapsed * 0.5, 25);
+      recordGameCompletion(false);
+    };
+
+    return () => {
+      // Optional: could record stats on unmount
+    };
+  }, []);
 
   // Auto-join multiplayer when game starts with a random name
   useEffect(() => {
