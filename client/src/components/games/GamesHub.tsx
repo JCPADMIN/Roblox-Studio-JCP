@@ -83,7 +83,7 @@ export function GamesHub() {
       playerCount: 10,
       difficulty: 'Easy',
       type: 'builtin',
-      generator: () => ({ name: 'Dealership' })
+      generator: () => []
     },
   ];
 
