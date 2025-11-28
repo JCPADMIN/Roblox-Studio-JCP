@@ -33,12 +33,12 @@ const controls = [
 ];
 
 export function PlayMode() {
-  const { isMultiplayer, playerName, setPlayerName, joinRoom } = useMultiplayer();
+  const { isMultiplayer, playerName, setPlayerName, joinRoom, roomId } = useMultiplayer();
   const { currentWorld } = useStudio();
   const { settings } = useGameSettings();
   const { setBackgroundMusic, playBackgroundMusic, stopBackgroundMusic } = useAudio();
   const { coinsCollected, reset: resetCoins } = useCoinCollection();
-  const [showRoomSelect, setShowRoomSelect] = useState(isMultiplayer);
+  const [showRoomSelect, setShowRoomSelect] = useState(false);
   const [playerNameInput, setPlayerNameInput] = useState(playerName);
   const [gameScore, setGameScore] = useState(0);
   const [timeElapsed, setTimeElapsed] = useState(0);
@@ -98,6 +98,16 @@ export function PlayMode() {
     await joinRoom('default', currentWorld);
     setShowRoomSelect(false);
   };
+
+  // Auto-join multiplayer when game starts with a random name
+  useEffect(() => {
+    if (isBuiltInGame && isMultiplayer && !showRoomSelect && !roomId) {
+      const randomName = `Player${Math.floor(Math.random() * 10000)}`;
+      setPlayerName(randomName);
+      joinRoom('default', currentWorld);
+      setShowRoomSelect(false);
+    }
+  }, [isBuiltInGame, isMultiplayer, roomId, showRoomSelect, currentWorld, setPlayerName, joinRoom]);
 
   // Special game modes don't use Canvas wrapper
   if (isDealership) {

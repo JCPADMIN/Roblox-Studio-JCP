@@ -39,7 +39,7 @@ interface MultiplayerState {
 }
 
 export const useMultiplayer = create<MultiplayerState>((set, get) => ({
-  isMultiplayer: false,
+  isMultiplayer: true,
   roomId: null,
   playerId: null,
   playerName: 'Player',
