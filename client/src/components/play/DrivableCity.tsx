@@ -102,10 +102,101 @@ function CitySceneContent({ cityData }: CitySceneProps) {
 
       {/* Buildings */}
       {cityData.buildings.map((building) => (
-        <mesh key={building.id} position={building.position} scale={building.scale} castShadow receiveShadow>
-          <boxGeometry args={[1, 1, 1]} />
-          <meshStandardMaterial color={building.color} />
-        </mesh>
+        <group key={building.id} position={building.position}>
+          {/* Main building body */}
+          <mesh scale={building.scale} castShadow receiveShadow>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial color={building.color} roughness={0.7} metalness={0.1} />
+          </mesh>
+          
+          {/* Roof */}
+          <mesh position={[0, building.scale[1] / 2 + 0.2, 0]} scale={[building.scale[0], 0.4, building.scale[2]]} castShadow>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial color={building.roofColor} roughness={0.8} />
+          </mesh>
+          
+          {/* Windows on front face */}
+          {Array.from({ length: building.windowsPerSide }).map((_, wIdx) => {
+            const winY = (wIdx + 0.5) * (building.scale[1] / building.windowsPerSide) - building.scale[1] / 2 + 0.3;
+            return (
+              <mesh
+                key={`win_front_${wIdx}`}
+                position={[0, winY, building.scale[2] / 2 + 0.1]}
+                castShadow
+              >
+                <boxGeometry args={[0.6, 0.6, 0.1]} />
+                <meshStandardMaterial color={building.windowColor} emissive={building.windowColor} emissiveIntensity={0.3} metalness={0.8} />
+              </mesh>
+            );
+          })}
+          
+          {/* Windows on back face */}
+          {Array.from({ length: building.windowsPerSide }).map((_, wIdx) => {
+            const winY = (wIdx + 0.5) * (building.scale[1] / building.windowsPerSide) - building.scale[1] / 2 + 0.3;
+            return (
+              <mesh
+                key={`win_back_${wIdx}`}
+                position={[0, winY, -building.scale[2] / 2 - 0.1]}
+                castShadow
+              >
+                <boxGeometry args={[0.6, 0.6, 0.1]} />
+                <meshStandardMaterial color={building.windowColor} emissive={building.windowColor} emissiveIntensity={0.3} metalness={0.8} />
+              </mesh>
+            );
+          })}
+          
+          {/* Windows on right face */}
+          {Array.from({ length: building.windowsPerSide }).map((_, wIdx) => {
+            const winY = (wIdx + 0.5) * (building.scale[1] / building.windowsPerSide) - building.scale[1] / 2 + 0.3;
+            return (
+              <mesh
+                key={`win_right_${wIdx}`}
+                position={[building.scale[0] / 2 + 0.1, winY, 0]}
+                castShadow
+              >
+                <boxGeometry args={[0.1, 0.6, 0.6]} />
+                <meshStandardMaterial color={building.windowColor} emissive={building.windowColor} emissiveIntensity={0.3} metalness={0.8} />
+              </mesh>
+            );
+          })}
+          
+          {/* Windows on left face */}
+          {Array.from({ length: building.windowsPerSide }).map((_, wIdx) => {
+            const winY = (wIdx + 0.5) * (building.scale[1] / building.windowsPerSide) - building.scale[1] / 2 + 0.3;
+            return (
+              <mesh
+                key={`win_left_${wIdx}`}
+                position={[-building.scale[0] / 2 - 0.1, winY, 0]}
+                castShadow
+              >
+                <boxGeometry args={[0.1, 0.6, 0.6]} />
+                <meshStandardMaterial color={building.windowColor} emissive={building.windowColor} emissiveIntensity={0.3} metalness={0.8} />
+              </mesh>
+            );
+          })}
+          
+          {/* Door on front face */}
+          <mesh position={[0, -building.scale[1] / 2 + 1, building.scale[2] / 2 + 0.1]} castShadow>
+            <boxGeometry args={[0.5, 2, 0.1]} />
+            <meshStandardMaterial color={building.doorColor} roughness={0.6} />
+          </mesh>
+          
+          {/* Balconies if enabled */}
+          {building.hasBalconies && Array.from({ length: Math.floor(building.windowsPerSide / 2) }).map((_, bIdx) => {
+            const balconyY = (bIdx * 2 + 1.5) * (building.scale[1] / building.windowsPerSide) - building.scale[1] / 2 + 0.3;
+            return (
+              <mesh
+                key={`balcony_${bIdx}`}
+                position={[0, balconyY, building.scale[2] / 2 + 0.3]}
+                castShadow
+                receiveShadow
+              >
+                <boxGeometry args={[building.scale[0] - 1, 0.2, 0.6]} />
+                <meshStandardMaterial color="#8B8B7A" roughness={0.7} metalness={0.2} />
+              </mesh>
+            );
+          })}
+        </group>
       ))}
 
       {/* Player car */}
