@@ -12,6 +12,7 @@ function CitySceneContent({ cityData }: CitySceneProps) {
   const [carPos, setCarPos] = useState<[number, number, number]>([0, 1, 0]);
   const [carVel, setCarVel] = useState<[number, number, number]>([0, 0, 0]);
   const [carRot, setCarRot] = useState(0);
+  const [cameraAngle, setCameraAngle] = useState(0);
   const { camera } = useThree();
   const keysPressed = useRef<Record<string, boolean>>({});
 
@@ -35,15 +36,27 @@ function CitySceneContent({ cityData }: CitySceneProps) {
   useFrame(() => {
     if (!carRef.current) return;
 
-    // Car controls
+    // Car controls (WASD only)
     const keys = keysPressed.current;
     let acc = 0;
     let steering = 0;
 
-    if (keys["w"] || keys["arrowup"]) acc = 0.3;
-    if (keys["s"] || keys["arrowdown"]) acc = -0.15;
-    if (keys["a"] || keys["arrowleft"]) steering = 0.05;
-    if (keys["d"] || keys["arrowright"]) steering = -0.05;
+    if (keys["w"]) acc = 0.3;
+    if (keys["s"]) acc = -0.15;
+    if (keys["a"]) steering = 0.05;
+    if (keys["d"]) steering = -0.05;
+
+    // Camera rotation (arrow keys)
+    let cameraRotSpeed = 0;
+    if (keys["arrowleft"]) cameraRotSpeed = 0.05;
+    if (keys["arrowright"]) cameraRotSpeed = -0.05;
+
+    // Arrow keys also work for forward/reverse (up/down)
+    if (keys["arrowup"]) acc = 0.3;
+    if (keys["arrowdown"]) acc = -0.15;
+
+    // Update camera angle
+    setCameraAngle((prev) => prev + cameraRotSpeed);
 
     // Update car physics
     setCarVel((prev) => {
@@ -66,14 +79,17 @@ function CitySceneContent({ cityData }: CitySceneProps) {
       return [newX, 1, newZ];
     });
 
-    // Update car visual
+    // Update car visual and camera
     if (carRef.current) {
       carRef.current.position.set(carPos[0], carPos[1], carPos[2]);
       carRef.current.rotation.y = carRot;
 
-      // Follow camera
+      // Camera orbits around car with arrow key rotation
+      const baseAngle = carRot + Math.PI / 2;
+      const finalAngle = baseAngle + cameraAngle;
+      
       camera.position.lerp(
-        new THREE.Vector3(carPos[0] + Math.sin(carRot + Math.PI / 2) * 8, carPos[1] + 6, carPos[2] + Math.cos(carRot + Math.PI / 2) * 8),
+        new THREE.Vector3(carPos[0] + Math.sin(finalAngle) * 8, carPos[1] + 6, carPos[2] + Math.cos(finalAngle) * 8),
         0.1
       );
       camera.lookAt(carPos[0], carPos[1] + 1, carPos[2]);
@@ -247,7 +263,8 @@ export function DrivableCity() {
         <div className="text-yellow-400 text-xl mb-3">🚗 CITY DRIVE</div>
         <div className="text-sm space-y-1">
           <div><span className="text-green-300">W/↑</span> Forward • <span className="text-green-300">S/↓</span> Reverse</div>
-          <div><span className="text-green-300">A/←</span> Turn Left • <span className="text-green-300">D/→</span> Turn Right</div>
+          <div><span className="text-green-300">A</span> Turn Left • <span className="text-green-300">D</span> Turn Right</div>
+          <div><span className="text-cyan-300">←/→</span> Rotate Camera</div>
           <div className="text-xs text-gray-300 mt-2">Explore the city!</div>
         </div>
       </div>
